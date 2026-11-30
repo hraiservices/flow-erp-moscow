@@ -12,7 +12,7 @@
 //      - supabase.accessToken      (Supabase dashboard -> Account -> Access Tokens -> generate)
 //      - supabase.organizationId   (Supabase dashboard URL when viewing your org: /org/<this>)
 //      - vercel.accessToken        (Vercel dashboard -> Settings -> Tokens -> create)
-//      - vercel.githubRepo         ("your-username/fashion-os-erp" — must already be on GitHub)
+//      - vercel.githubRepo         ("your-username/flow-erp-moscow" — must already be on GitHub)
 //      - vercel.teamId             (only if the project should live under a Vercel team, else "")
 //   That file is gitignored — never commit real tokens.
 //

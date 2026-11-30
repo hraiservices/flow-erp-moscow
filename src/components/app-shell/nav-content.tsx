@@ -434,7 +434,7 @@ function NavContentInner({ onNavigate, collapsed }: { onNavigate?: () => void; c
 // The sidebar's own brand mark — always Fashion Flow, deliberately never the signed-in shop's
 // logo/name (that lives in the dashboard greeting and elsewhere instead). Same marketing-site
 // convention/fallback already used by admin-console-section.tsx and signup/page.tsx.
-const MARKETING_SITE_URL = process.env.NEXT_PUBLIC_MARKETING_SITE_URL || "https://fashionflow.app";
+const MARKETING_SITE_URL = process.env.NEXT_PUBLIC_MARKETING_SITE_URL || "";
 
 export function NavBrand({ collapsed }: { collapsed?: boolean } = {}) {
   return (

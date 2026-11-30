@@ -69,7 +69,7 @@ export function DataExportSection() {
       const bundle = { exportedAt: new Date().toISOString(), tables };
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" }));
-      a.download = `fashion-os-erp-export-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `flow-erp-export-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(a.href);
       toast.success("Export downloaded");
@@ -86,7 +86,7 @@ export function DataExportSection() {
       const tables = await fetchAllTables();
       await exportXLSXMultiSheet(
         Object.entries(tables).map(([name, rows]) => ({ name, rows })),
-        `fashion-os-erp-export-${new Date().toISOString().slice(0, 10)}`
+        `flow-erp-export-${new Date().toISOString().slice(0, 10)}`
       );
       toast.success("Export downloaded");
     } catch (e) {

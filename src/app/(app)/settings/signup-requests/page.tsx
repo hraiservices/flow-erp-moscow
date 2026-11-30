@@ -6,7 +6,7 @@ import { SignupRequestsSection } from "@/components/settings/signup-requests-sec
 
 export default function Page() {
   return (
-    <SettingsPage title="Signup Requests" description="People who asked for their own shop via fashionflow.app/signup">
+    <SettingsPage title="Signup Requests" description="People who asked for their own shop via the public signup page">
       <SettingsGuard allow={({ isSuperAdmin }) => isSuperAdmin}>
         <SignupRequestsSection />
       </SettingsGuard>

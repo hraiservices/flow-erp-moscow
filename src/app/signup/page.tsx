@@ -14,10 +14,10 @@ import { Textarea } from "@/components/ui/textarea";
 // account, since that would hand out real customer/order data to any stranger who fills this
 // form. Falls back to the shop's actual demo instance if the env vars aren't set on this
 // deployment, so the card still works out of the box.
-const DEMO_URL = process.env.NEXT_PUBLIC_DEMO_URL || "https://demo.fashionflow.app/login";
-const DEMO_USER = process.env.NEXT_PUBLIC_DEMO_USER || "9897504343";
-const DEMO_PASSWORD = process.env.NEXT_PUBLIC_DEMO_PASSWORD || "2026";
-const MARKETING_SITE_URL = process.env.NEXT_PUBLIC_MARKETING_SITE_URL || "https://fashionflow.app";
+const DEMO_URL = process.env.NEXT_PUBLIC_DEMO_URL || "";
+const DEMO_USER = process.env.NEXT_PUBLIC_DEMO_USER || "";
+const DEMO_PASSWORD = process.env.NEXT_PUBLIC_DEMO_PASSWORD || "";
+const MARKETING_SITE_URL = process.env.NEXT_PUBLIC_MARKETING_SITE_URL || "";
 
 /** Icon-prefixed labeled field, matching /login's IconField but local to this page — this is a
  *  public lead-capture form (see submit_signup_request in add_signup_requests.sql), NOT account
@@ -136,7 +136,7 @@ export default function SignupRequestPage() {
               <a href={MARKETING_SITE_URL} className="block">
                 <Button type="button" variant="ghost" className="h-10 w-full gap-2 rounded-xl text-sm text-muted-foreground">
                   <ArrowLeft className="size-4" />
-                  Back to fashionflow.app
+                  Back to home
                 </Button>
               </a>
             </div>

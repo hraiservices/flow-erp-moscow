@@ -9,7 +9,7 @@
   "vercel": {
     "accessToken": "your-vercel-personal-access-token",
     "teamId": "",
-    "githubRepo": "your-github-username/fashion-os-erp",
+    "githubRepo": "your-github-username/flow-erp-moscow",
     "productionBranch": "main"
   },
   "appDefaults": {

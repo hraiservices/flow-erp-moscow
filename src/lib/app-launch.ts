@@ -23,13 +23,13 @@
  * "fashionflow.app" marketing/hub site in this codebase (NEXT_PUBLIC_MARKETING_SITE_URL exists
  * as an env var, suggesting one exists elsewhere) — swap this constant if/when that's stood up.
  */
-export const APP_GATEWAY_URL = "https://swaroop.fashionflow.app/launch";
+export const APP_GATEWAY_URL = process.env.NEXT_PUBLIC_APP_GATEWAY_URL || "";
 
 export const SHOP_URL_PREFERENCE_KEY = "ff_shop_url";
 
 /** The subdomain convention every onboarded shop's deployment follows today (see
  *  onboard-customer.mjs) — lets someone type just "swaroop" instead of the full URL. */
-const SHOP_DOMAIN_SUFFIX = ".fashionflow.app";
+const SHOP_DOMAIN_SUFFIX = process.env.NEXT_PUBLIC_SHOP_DOMAIN_SUFFIX || "";
 
 /**
  * Turns whatever someone typed into the "shop code / web address" field into a real https URL.
@@ -48,6 +48,7 @@ export function resolveShopUrl(input: string): string | null {
   // A bare word with no dot at all is assumed to be a shop code under this product's own
   // subdomain convention; anything containing a dot (a custom domain, or already
   // "shop.fashionflow.app") is trusted as a full host on its own.
+  if (!trimmed.includes(".") && !SHOP_DOMAIN_SUFFIX) return null;
   const host = trimmed.includes(".") ? trimmed : `${trimmed}${SHOP_DOMAIN_SUFFIX}`;
   return `https://${host.replace(/\/+$/, "")}`;
 }
