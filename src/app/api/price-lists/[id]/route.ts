@@ -1,0 +1,19 @@
+import { NextResponse } from "next/server";
+import { serverErrorResponse } from "@/lib/server-error";
+import { getServerUser } from "@/lib/auth-server";
+import { createServiceClient } from "@/lib/supabase/service";
+
+/** Delete a price list. Previously ran entirely client-side with no permission check. */
+export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const { user } = await getServerUser();
+  if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+  if (!user.perms.manageSales) return NextResponse.json({ error: "No permission to manage price lists" }, { status: 403 });
+
+  const db = createServiceClient();
+  if (!db) return NextResponse.json({ error: "Server is not configured — SUPABASE_SERVICE_ROLE_KEY is missing" }, { status: 501 });
+
+  const { error } = await db.from("price_lists").delete().eq("id", id);
+  if (error) return serverErrorResponse(error);
+  return NextResponse.json({ ok: true });
+}

@@ -1,0 +1,994 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Force Tailwind to emit col-span utilities used dynamically in the dashboard grid */
+@source inline("sm:col-span-1 sm:col-span-2 sm:col-span-3 sm:col-span-4");
+
+@custom-variant dark (&:is(.dark *));
+
+/* App-wide reduced-motion safety net — a per-feature `@media (prefers-reduced-motion: reduce)`
+ * block further down this file already turns off a couple of specific animations by name, but
+ * this blanket rule catches everything else (including anything animated via inline styles,
+ * like the route progress bar below, since an !important author rule still wins over a
+ * non-!important inline style). Collapsing every transition/animation to near-zero rather than
+ * `none` keeps end states correct (a toggle still ends up open/closed, a bar still disappears)
+ * without snapping anything invisible mid-flight. Placed first so later, more specific rules in
+ * this file can still override it for an animation that's load-bearing rather than decorative. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Light Weight mode (Settings → Account, or the topbar's lightning-bolt icon) — same blanket
+ * kill-switch as the reduced-motion block above, just toggled by choice instead of an OS
+ * setting. The rest of what Light Weight strips (avatar photos, charts, export menus,
+ * background polling, non-essential table columns) is handled component-by-component via
+ * useLightweightMode()/the .lite-mode class — see lightweight-mode.ts. */
+.lite-mode,
+.lite-mode *,
+.lite-mode *::before,
+.lite-mode *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* backdrop-blur is recomputed by the GPU on every scroll frame for whatever sits under the
+ * topbar/bottom nav/utility rail — a real, measurable compositing cost on budget Android
+ * phones, not just a visual flourish. Flattened to a plain opaque background instead. */
+.lite-mode .backdrop-blur,
+.lite-mode .backdrop-blur-md {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background-color: var(--background) !important;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  /* Base sidebar colors match the "Light" style (Settings → Appearance), the shop-wide
+     default (see DEFAULT_SIDEBAR_STYLE) — a bright white sidebar like classic Zoho Books.
+     This also keeps first paint consistent before ColorThemeLoader's effect (or the cached
+     blocking script in layout.tsx's <head>) applies a `sidebar-<id>` class for a shop that
+     has explicitly picked Dark/Black/Colored instead. --sidebar-accent below is overridden
+     per color theme. */
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.205 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.541 0.221 292.717);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(0 0 0 / 10%);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.205 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.702 0.183 293.541);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+  --sidebar-border: oklch(0 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+/* ── Color themes — swap the brand accent (buttons, focus rings, active sidebar item) ──
+   Everything else (background/card/border/muted) stays the calm neutral grayscale above;
+   only these four tokens change per theme, in both light and dark mode. */
+.theme-default {
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.708 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar-accent: oklch(0.446 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+}
+.dark.theme-default {
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --ring: oklch(0.556 0 0);
+  --sidebar-primary: oklch(0.922 0 0);
+  --sidebar-primary-foreground: oklch(0.205 0 0);
+  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar-accent: oklch(0.446 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+}
+
+.theme-violet {
+  --primary: oklch(0.541 0.221 292.717);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.541 0.221 292.717);
+  --sidebar-primary: oklch(0.541 0.221 292.717);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-ring: oklch(0.541 0.221 292.717);
+  --sidebar-accent: oklch(0.702 0.183 293.541);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+.dark.theme-violet {
+  --primary: oklch(0.702 0.183 293.541);
+  --primary-foreground: oklch(0.145 0 0);
+  --ring: oklch(0.702 0.183 293.541);
+  --sidebar-primary: oklch(0.702 0.183 293.541);
+  --sidebar-primary-foreground: oklch(0.145 0 0);
+  --sidebar-ring: oklch(0.702 0.183 293.541);
+  --sidebar-accent: oklch(0.702 0.183 293.541);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+
+.theme-blue {
+  --primary: oklch(0.546 0.215 262.881);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.546 0.215 262.881);
+  --sidebar-primary: oklch(0.546 0.215 262.881);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-ring: oklch(0.546 0.215 262.881);
+  --sidebar-accent: oklch(0.707 0.165 254.624);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+.dark.theme-blue {
+  --primary: oklch(0.707 0.165 254.624);
+  --primary-foreground: oklch(0.145 0 0);
+  --ring: oklch(0.707 0.165 254.624);
+  --sidebar-primary: oklch(0.707 0.165 254.624);
+  --sidebar-primary-foreground: oklch(0.145 0 0);
+  --sidebar-ring: oklch(0.707 0.165 254.624);
+  --sidebar-accent: oklch(0.707 0.165 254.624);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+
+.theme-indigo {
+  --primary: oklch(0.457 0.24 277.023);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.457 0.24 277.023);
+  --sidebar-primary: oklch(0.457 0.24 277.023);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-ring: oklch(0.457 0.24 277.023);
+  --sidebar-accent: oklch(0.673 0.182 276.935);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+.dark.theme-indigo {
+  --primary: oklch(0.673 0.182 276.935);
+  --primary-foreground: oklch(0.145 0 0);
+  --ring: oklch(0.673 0.182 276.935);
+  --sidebar-primary: oklch(0.673 0.182 276.935);
+  --sidebar-primary-foreground: oklch(0.145 0 0);
+  --sidebar-ring: oklch(0.673 0.182 276.935);
+  --sidebar-accent: oklch(0.673 0.182 276.935);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+
+.theme-sky {
+  --primary: oklch(0.588 0.158 241.966);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.588 0.158 241.966);
+  --sidebar-primary: oklch(0.588 0.158 241.966);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-ring: oklch(0.588 0.158 241.966);
+  --sidebar-accent: oklch(0.746 0.16 232.661);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+.dark.theme-sky {
+  --primary: oklch(0.746 0.16 232.661);
+  --primary-foreground: oklch(0.145 0 0);
+  --ring: oklch(0.746 0.16 232.661);
+  --sidebar-primary: oklch(0.746 0.16 232.661);
+  --sidebar-primary-foreground: oklch(0.145 0 0);
+  --sidebar-ring: oklch(0.746 0.16 232.661);
+  --sidebar-accent: oklch(0.746 0.16 232.661);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+
+.theme-cyan {
+  --primary: oklch(0.609 0.126 221.723);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.609 0.126 221.723);
+  --sidebar-primary: oklch(0.609 0.126 221.723);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-ring: oklch(0.609 0.126 221.723);
+  --sidebar-accent: oklch(0.789 0.154 211.53);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+.dark.theme-cyan {
+  --primary: oklch(0.789 0.154 211.53);
+  --primary-foreground: oklch(0.145 0 0);
+  --ring: oklch(0.789 0.154 211.53);
+  --sidebar-primary: oklch(0.789 0.154 211.53);
+  --sidebar-primary-foreground: oklch(0.145 0 0);
+  --sidebar-ring: oklch(0.789 0.154 211.53);
+  --sidebar-accent: oklch(0.789 0.154 211.53);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+
+.theme-teal {
+  --primary: oklch(0.6 0.118 184.704);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.6 0.118 184.704);
+  --sidebar-primary: oklch(0.6 0.118 184.704);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-ring: oklch(0.6 0.118 184.704);
+  --sidebar-accent: oklch(0.777 0.152 181.912);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+.dark.theme-teal {
+  --primary: oklch(0.777 0.152 181.912);
+  --primary-foreground: oklch(0.145 0 0);
+  --ring: oklch(0.777 0.152 181.912);
+  --sidebar-primary: oklch(0.777 0.152 181.912);
+  --sidebar-primary-foreground: oklch(0.145 0 0);
+  --sidebar-ring: oklch(0.777 0.152 181.912);
+  --sidebar-accent: oklch(0.777 0.152 181.912);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+
+.theme-emerald {
+  --primary: oklch(0.596 0.145 163.225);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.596 0.145 163.225);
+  --sidebar-primary: oklch(0.596 0.145 163.225);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-ring: oklch(0.596 0.145 163.225);
+  --sidebar-accent: oklch(0.765 0.177 163.223);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+.dark.theme-emerald {
+  --primary: oklch(0.765 0.177 163.223);
+  --primary-foreground: oklch(0.145 0 0);
+  --ring: oklch(0.765 0.177 163.223);
+  --sidebar-primary: oklch(0.765 0.177 163.223);
+  --sidebar-primary-foreground: oklch(0.145 0 0);
+  --sidebar-ring: oklch(0.765 0.177 163.223);
+  --sidebar-accent: oklch(0.765 0.177 163.223);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+
+.theme-amber {
+  --primary: oklch(0.681 0.162 75.834);
+  --primary-foreground: oklch(0.145 0 0);
+  --ring: oklch(0.681 0.162 75.834);
+  --sidebar-primary: oklch(0.681 0.162 75.834);
+  --sidebar-primary-foreground: oklch(0.145 0 0);
+  --sidebar-ring: oklch(0.681 0.162 75.834);
+  --sidebar-accent: oklch(0.828 0.189 84.429);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+.dark.theme-amber {
+  --primary: oklch(0.828 0.189 84.429);
+  --primary-foreground: oklch(0.145 0 0);
+  --ring: oklch(0.828 0.189 84.429);
+  --sidebar-primary: oklch(0.828 0.189 84.429);
+  --sidebar-primary-foreground: oklch(0.145 0 0);
+  --sidebar-ring: oklch(0.828 0.189 84.429);
+  --sidebar-accent: oklch(0.828 0.189 84.429);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+
+.theme-orange {
+  --primary: oklch(0.646 0.222 41.116);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.646 0.222 41.116);
+  --sidebar-primary: oklch(0.646 0.222 41.116);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-ring: oklch(0.646 0.222 41.116);
+  --sidebar-accent: oklch(0.75 0.183 55.934);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+.dark.theme-orange {
+  --primary: oklch(0.75 0.183 55.934);
+  --primary-foreground: oklch(0.145 0 0);
+  --ring: oklch(0.75 0.183 55.934);
+  --sidebar-primary: oklch(0.75 0.183 55.934);
+  --sidebar-primary-foreground: oklch(0.145 0 0);
+  --sidebar-ring: oklch(0.75 0.183 55.934);
+  --sidebar-accent: oklch(0.75 0.183 55.934);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+
+.theme-rose {
+  --primary: oklch(0.586 0.216 15.341);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.586 0.216 15.341);
+  --sidebar-primary: oklch(0.586 0.216 15.341);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-ring: oklch(0.586 0.216 15.341);
+  --sidebar-accent: oklch(0.712 0.194 13.428);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+.dark.theme-rose {
+  --primary: oklch(0.712 0.194 13.428);
+  --primary-foreground: oklch(0.145 0 0);
+  --ring: oklch(0.712 0.194 13.428);
+  --sidebar-primary: oklch(0.712 0.194 13.428);
+  --sidebar-primary-foreground: oklch(0.145 0 0);
+  --sidebar-ring: oklch(0.712 0.194 13.428);
+  --sidebar-accent: oklch(0.712 0.194 13.428);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+
+.theme-pink {
+  --primary: oklch(0.592 0.249 0.584);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.592 0.249 0.584);
+  --sidebar-primary: oklch(0.592 0.249 0.584);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-ring: oklch(0.592 0.249 0.584);
+  --sidebar-accent: oklch(0.718 0.202 349.761);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+.dark.theme-pink {
+  --primary: oklch(0.718 0.202 349.761);
+  --primary-foreground: oklch(0.145 0 0);
+  --ring: oklch(0.718 0.202 349.761);
+  --sidebar-primary: oklch(0.718 0.202 349.761);
+  --sidebar-primary-foreground: oklch(0.145 0 0);
+  --sidebar-ring: oklch(0.718 0.202 349.761);
+  --sidebar-accent: oklch(0.718 0.202 349.761);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+
+.theme-slate {
+  --primary: oklch(0.446 0.043 257.281);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.446 0.043 257.281);
+  --sidebar-primary: oklch(0.446 0.043 257.281);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-ring: oklch(0.446 0.043 257.281);
+  --sidebar-accent: oklch(0.704 0.04 256.788);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+.dark.theme-slate {
+  --primary: oklch(0.704 0.04 256.788);
+  --primary-foreground: oklch(0.145 0 0);
+  --ring: oklch(0.704 0.04 256.788);
+  --sidebar-primary: oklch(0.704 0.04 256.788);
+  --sidebar-primary-foreground: oklch(0.145 0 0);
+  --sidebar-ring: oklch(0.704 0.04 256.788);
+  --sidebar-accent: oklch(0.704 0.04 256.788);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+
+.theme-lime {
+  --primary: oklch(0.648 0.2 131.684);
+  --primary-foreground: oklch(0.145 0 0);
+  --ring: oklch(0.648 0.2 131.684);
+  --sidebar-primary: oklch(0.648 0.2 131.684);
+  --sidebar-primary-foreground: oklch(0.145 0 0);
+  --sidebar-ring: oklch(0.648 0.2 131.684);
+  --sidebar-accent: oklch(0.841 0.238 128.85);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+.dark.theme-lime {
+  --primary: oklch(0.841 0.238 128.85);
+  --primary-foreground: oklch(0.145 0 0);
+  --ring: oklch(0.841 0.238 128.85);
+  --sidebar-primary: oklch(0.841 0.238 128.85);
+  --sidebar-primary-foreground: oklch(0.145 0 0);
+  --sidebar-ring: oklch(0.841 0.238 128.85);
+  --sidebar-accent: oklch(0.841 0.238 128.85);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+
+.theme-fuchsia {
+  --primary: oklch(0.591 0.293 322.896);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.591 0.293 322.896);
+  --sidebar-primary: oklch(0.591 0.293 322.896);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-ring: oklch(0.591 0.293 322.896);
+  --sidebar-accent: oklch(0.74 0.238 322.16);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+.dark.theme-fuchsia {
+  --primary: oklch(0.74 0.238 322.16);
+  --primary-foreground: oklch(0.145 0 0);
+  --ring: oklch(0.74 0.238 322.16);
+  --sidebar-primary: oklch(0.74 0.238 322.16);
+  --sidebar-primary-foreground: oklch(0.145 0 0);
+  --sidebar-ring: oklch(0.74 0.238 322.16);
+  --sidebar-accent: oklch(0.74 0.238 322.16);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+
+.theme-red {
+  --primary: oklch(0.577 0.245 27.325);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.577 0.245 27.325);
+  --sidebar-primary: oklch(0.577 0.245 27.325);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-ring: oklch(0.577 0.245 27.325);
+  --sidebar-accent: oklch(0.704 0.191 22.216);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+.dark.theme-red {
+  --primary: oklch(0.704 0.191 22.216);
+  --primary-foreground: oklch(0.145 0 0);
+  --ring: oklch(0.704 0.191 22.216);
+  --sidebar-primary: oklch(0.704 0.191 22.216);
+  --sidebar-primary-foreground: oklch(0.145 0 0);
+  --sidebar-ring: oklch(0.704 0.191 22.216);
+  --sidebar-accent: oklch(0.704 0.191 22.216);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+
+.theme-purple {
+  --primary: oklch(0.496 0.265 301.924);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.496 0.265 301.924);
+  --sidebar-primary: oklch(0.496 0.265 301.924);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-ring: oklch(0.496 0.265 301.924);
+  --sidebar-accent: oklch(0.627 0.265 303.9);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+.dark.theme-purple {
+  --primary: oklch(0.627 0.265 303.9);
+  --primary-foreground: oklch(0.145 0 0);
+  --ring: oklch(0.627 0.265 303.9);
+  --sidebar-primary: oklch(0.627 0.265 303.9);
+  --sidebar-primary-foreground: oklch(0.145 0 0);
+  --sidebar-ring: oklch(0.627 0.265 303.9);
+  --sidebar-accent: oklch(0.627 0.265 303.9);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+
+.theme-brown {
+  --primary: oklch(0.485 0.065 45.5);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.485 0.065 45.5);
+  --sidebar-primary: oklch(0.485 0.065 45.5);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-ring: oklch(0.485 0.065 45.5);
+  --sidebar-accent: oklch(0.65 0.08 48);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+.dark.theme-brown {
+  --primary: oklch(0.65 0.08 48);
+  --primary-foreground: oklch(0.145 0 0);
+  --ring: oklch(0.65 0.08 48);
+  --sidebar-primary: oklch(0.65 0.08 48);
+  --sidebar-primary-foreground: oklch(0.145 0 0);
+  --sidebar-ring: oklch(0.65 0.08 48);
+  --sidebar-accent: oklch(0.65 0.08 48);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+}
+
+/* Sidebar background styles — applied as `sidebar-<id>` on <html>, independent of the color theme (`theme-<id>`) which controls the active-pill accent above. */
+.sidebar-dark {
+  --sidebar: oklch(0.205 0.02 258);
+  --sidebar-foreground: oklch(0.929 0.005 258);
+  --sidebar-border: oklch(1 0 0 / 10%);
+}
+.dark.sidebar-dark {
+  --sidebar: oklch(0.16 0.02 258);
+  --sidebar-foreground: oklch(0.929 0.005 258);
+  --sidebar-border: oklch(1 0 0 / 8%);
+}
+
+.sidebar-black {
+  --sidebar: oklch(0.145 0 0);
+  --sidebar-foreground: oklch(0.929 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+}
+.dark.sidebar-black {
+  --sidebar: oklch(0.11 0 0);
+  --sidebar-foreground: oklch(0.929 0 0);
+  --sidebar-border: oklch(1 0 0 / 8%);
+}
+
+.sidebar-light {
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0 0 0 / 10%);
+}
+.dark.sidebar-light {
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0 0 0 / 10%);
+}
+
+/* "Colored" sidebar style — a dark tint of whichever accent theme is active, so it needs one combinator rule per theme. */
+.sidebar-colored {
+  --sidebar: oklch(0.205 0.02 258);
+  --sidebar-foreground: oklch(0.929 0.005 258);
+  --sidebar-border: oklch(1 0 0 / 10%);
+}
+.theme-default.sidebar-colored { --sidebar: oklch(0.24 0 0); --sidebar-foreground: oklch(0.929 0.005 258); --sidebar-border: oklch(1 0 0 / 10%); }
+.theme-violet.sidebar-colored { --sidebar: oklch(0.32 0.09 292.717); --sidebar-foreground: oklch(0.929 0.005 258); --sidebar-border: oklch(1 0 0 / 10%); }
+.theme-blue.sidebar-colored { --sidebar: oklch(0.32 0.09 262.881); --sidebar-foreground: oklch(0.929 0.005 258); --sidebar-border: oklch(1 0 0 / 10%); }
+.theme-indigo.sidebar-colored { --sidebar: oklch(0.3 0.1 277.023); --sidebar-foreground: oklch(0.929 0.005 258); --sidebar-border: oklch(1 0 0 / 10%); }
+.theme-sky.sidebar-colored { --sidebar: oklch(0.32 0.08 241.966); --sidebar-foreground: oklch(0.929 0.005 258); --sidebar-border: oklch(1 0 0 / 10%); }
+.theme-cyan.sidebar-colored { --sidebar: oklch(0.3 0.07 221.723); --sidebar-foreground: oklch(0.929 0.005 258); --sidebar-border: oklch(1 0 0 / 10%); }
+.theme-teal.sidebar-colored { --sidebar: oklch(0.3 0.06 184.704); --sidebar-foreground: oklch(0.929 0.005 258); --sidebar-border: oklch(1 0 0 / 10%); }
+.theme-emerald.sidebar-colored { --sidebar: oklch(0.3 0.07 163.225); --sidebar-foreground: oklch(0.929 0.005 258); --sidebar-border: oklch(1 0 0 / 10%); }
+.theme-amber.sidebar-colored { --sidebar: oklch(0.32 0.07 75.834); --sidebar-foreground: oklch(0.929 0.005 258); --sidebar-border: oklch(1 0 0 / 10%); }
+.theme-orange.sidebar-colored { --sidebar: oklch(0.32 0.08 41.116); --sidebar-foreground: oklch(0.929 0.005 258); --sidebar-border: oklch(1 0 0 / 10%); }
+.theme-rose.sidebar-colored { --sidebar: oklch(0.32 0.09 15.341); --sidebar-foreground: oklch(0.929 0.005 258); --sidebar-border: oklch(1 0 0 / 10%); }
+.theme-pink.sidebar-colored { --sidebar: oklch(0.32 0.1 349.761); --sidebar-foreground: oklch(0.929 0.005 258); --sidebar-border: oklch(1 0 0 / 10%); }
+.theme-slate.sidebar-colored { --sidebar: oklch(0.28 0.02 257.281); --sidebar-foreground: oklch(0.929 0.005 258); --sidebar-border: oklch(1 0 0 / 10%); }
+.theme-lime.sidebar-colored { --sidebar: oklch(0.3 0.08 131.684); --sidebar-foreground: oklch(0.929 0.005 258); --sidebar-border: oklch(1 0 0 / 10%); }
+.theme-fuchsia.sidebar-colored { --sidebar: oklch(0.32 0.1 322.896); --sidebar-foreground: oklch(0.929 0.005 258); --sidebar-border: oklch(1 0 0 / 10%); }
+.theme-red.sidebar-colored { --sidebar: oklch(0.32 0.09 27.325); --sidebar-foreground: oklch(0.929 0.005 258); --sidebar-border: oklch(1 0 0 / 10%); }
+.theme-purple.sidebar-colored { --sidebar: oklch(0.3 0.1 301.924); --sidebar-foreground: oklch(0.929 0.005 258); --sidebar-border: oklch(1 0 0 / 10%); }
+.theme-brown.sidebar-colored { --sidebar: oklch(0.3 0.03 45.5); --sidebar-foreground: oklch(0.929 0.005 258); --sidebar-border: oklch(1 0 0 / 10%); }
+
+/* Density — compact mode shrinks the standard table cell/head padding everywhere, keyed off the
+   data-slot attributes table.tsx already renders, so no per-table changes are needed. */
+.density-compact [data-slot="table-cell"] {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+.density-compact [data-slot="table-head"] {
+  height: 2rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    /* Kill the default gray/blue flash Android/iOS draw on every tap — without this every
+       button and link looks like a tapped mobile-web link instead of a native control, since
+       we already give interactive elements their own deliberate :active state (see button.tsx). */
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground;
+    overscroll-behavior-y: none;
+  }
+  html {
+    @apply bg-background font-sans;
+    overscroll-behavior-y: none;
+    /* Android's WebView/Chrome "font boosting" inflates text size in narrow columns to keep it
+       legible, independent of any CSS font-size — it isn't reproducible in a desktop browser,
+       which doesn't apply the heuristic, only on-device. Left on, it was inflating the delivery
+       date/time fields (a two-column grid row) enough to overflow their box and overlap the
+       neighboring field, while wider single-column fields never triggered it. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  /* --text-scale default — so a device that hasn't opened Settings → Account → Text size yet
+     (no CSS var set) still resolves cleanly instead of relying only on var()'s own fallback. */
+  :root {
+    --text-scale: 1;
+  }
+  /* App-wide baseline bump for legibility (elderly/low-vision users), every screen size — every
+     rem-based Tailwind text/spacing utility scales off this root size, so this alone raises body
+     text, paragraph spacing, and most padding/gaps everywhere without having to touch each screen
+     individually. Components with a real accessibility priority (Orders board/list cards) get
+     additional hand-tuned size bumps on top of this, since their text mixes in fixed-px classes
+     that don't scale with root rem. */
+  /*
+   * Two independent knobs feed into the root font-size, both as CSS vars set by JS (never a
+   * literal font-size on <html> directly, or it would win over every rule here regardless of
+   * screen width):
+   *   --base-font-size — the shop-wide size chosen in Settings → Font (default 16px). This is
+   *     the ceiling on a phone and the starting point everywhere wider.
+   *   --text-scale — this device's own personal calibration from Settings → Account → Text
+   *     size (default 1, i.e. no change). Multiplies whatever the width-based result below is.
+   *
+   * On phones, text fluidly shrinks from --base-font-size down to (--base-font-size - 2px) as
+   * the viewport narrows from ~480px to ~360px, instead of a single flat size for every phone.
+   * A wide-viewport phone (big-screen Android flagships commonly report ~400-480px of CSS
+   * width) was getting the exact same literal px size as a much narrower one, which is what
+   * made a comfortable desktop-tuned size feel oversized specifically on larger phones. The
+   * 1.6667vw + 8px formula is just the two-point line through (360px → base-2) and
+   * (480px → base) — see Utopia.fyi's fluid-type approach for the general technique.
+   */
+  html {
+    font-size: calc(
+      clamp(calc(var(--base-font-size, 16px) - 2px), 1.6667vw + 8px, var(--base-font-size, 16px)) * var(--text-scale, 1)
+    );
+  }
+  @media (min-width: 640px) {
+    html {
+      font-size: calc(var(--base-font-size, 16px) * 1.125 * var(--text-scale, 1));
+    }
+  }
+  /* Long-pressing a button/link/icon shouldn't pop the browser's text-selection callout —
+     native apps never let you "select" a control's label. Real text content isn't touched
+     since inputs/textareas and anything explicitly opted in keep the default. */
+  button,
+  a,
+  svg,
+  [role="button"],
+  [role="tab"],
+  [role="menuitem"] {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  /* Tailwind's preflight resets <button> to cursor: default (matching native browser chrome,
+     not a bug) — so every clickable button/tab/menu-item/checkbox/radio in the app showed the
+     plain arrow on hover instead of the hand a mouse user expects from something clickable.
+     Links already get the hand from the browser; disabled/aria-disabled controls correctly
+     keep not-allowed instead. */
+  button:not(:disabled):not([aria-disabled="true"]),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="menuitem"]:not([aria-disabled="true"]),
+  [role="checkbox"]:not([aria-disabled="true"]),
+  [role="radio"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]),
+  label:has(input[type="checkbox"]),
+  label:has(input[type="radio"]),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+/* Universal print support — app shell chrome and interactive-only UI carry `print:hidden`
+   in their own components; this covers the page-level defaults so every screen gets sane
+   print output for free without per-page CSS. */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  /* The app pins <body> to the viewport (fixed + overflow-hidden) and scrolls everything one
+     level down on #scroll-root instead, to contain mobile Safari's rubber-band bounce (see
+     layout.tsx) — but a fixed, overflow-hidden body clips print output to a single viewport-
+     height "page" no matter what any individual report does with its own overflow. Printing
+     needs the whole document to flow normally instead. */
+  body {
+    position: static !important;
+    inset: auto !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+  #scroll-root {
+    height: auto !important;
+    overflow: visible !important;
+  }
+  /* Anything explicitly opted out (sidebar, topbar, mobile tab bar, action buttons,
+     search bars, pagination, etc.) via Tailwind's print:hidden is already handled by
+     that utility — these are the few things not easily reached with a class because
+     they're rendered by portals or third-party primitives. */
+  [data-radix-popper-content-wrapper],
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+  /* Printed cards/tables shouldn't carry shadows or sticky positioning. */
+  .print\:static {
+    position: static !important;
+  }
+  a[href]::after {
+    content: none !important;
+  }
+  table {
+    break-inside: auto;
+  }
+  tr,
+  td,
+  th {
+    break-inside: avoid;
+  }
+  thead {
+    display: table-header-group;
+  }
+  /* Any inner scrollable region (order history, activity feeds, long option lists, etc.) is
+     built with a fixed max-height + overflow-y-auto so it stays a small scrollable box on
+     screen — printing it as-is silently drops everything outside whatever scroll position the
+     box happened to be at, instead of paginating the full content across sheets. This forces
+     every such box back to its natural full height for print, so nothing gets truncated. */
+  [class*="overflow-y-auto"],
+  [class*="overflow-auto"] {
+    overflow: visible !important;
+    max-height: none !important;
+  }
+}
+
+/* Login screen — animated aurora background blobs + logo float/glow. Scoped to their own
+   classes rather than generic names so they can't accidentally collide with anything else. */
+@keyframes login-blob-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(4%, -6%) scale(1.08); }
+  66% { transform: translate(-3%, 4%) scale(0.95); }
+}
+@keyframes login-logo-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes login-logo-glow {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.12); }
+}
+@keyframes login-card-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-login-blob {
+  animation: login-blob-drift 16s ease-in-out infinite;
+}
+.animate-login-blob-slow {
+  animation: login-blob-drift 22s ease-in-out infinite reverse;
+}
+.animate-login-logo-float {
+  animation: login-logo-float 4.5s ease-in-out infinite;
+}
+.animate-login-logo-glow {
+  animation: login-logo-glow 3s ease-in-out infinite;
+}
+.animate-login-card-in {
+  animation: login-card-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-login-blob,
+  .animate-login-blob-slow,
+  .animate-login-logo-float,
+  .animate-login-logo-glow,
+  .animate-login-card-in {
+    animation: none;
+  }
+}
+
+/* Sign-in progress overlay — dark "AI processing" aesthetic, deliberately distinct from the
+   light login card behind it: drifting mesh blobs, a spinning dual conic-gradient ring with
+   orbiting particles around the logo, shimmering gradient text, and a shimmer sweep on the
+   progress bar. Scoped to their own classes for the same reason as the login-* set above. */
+@keyframes ai-mesh-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-4%, 5%) scale(1.15); }
+}
+@keyframes ai-ring-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes ai-ring-spin-reverse {
+  to { transform: rotate(-360deg); }
+}
+@keyframes ai-core-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.06); opacity: 0.85; }
+}
+@keyframes ai-orbit-dot {
+  from { transform: rotate(0deg) translateX(var(--orbit-radius, 48px)) rotate(0deg); }
+  to { transform: rotate(360deg) translateX(var(--orbit-radius, 48px)) rotate(-360deg); }
+}
+@keyframes ai-text-shimmer {
+  to { background-position: 200% 50%; }
+}
+@keyframes ai-bar-shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(350%); }
+}
+.animate-ai-mesh {
+  animation: ai-mesh-drift 10s ease-in-out infinite;
+}
+.animate-ai-mesh-slow {
+  animation: ai-mesh-drift 14s ease-in-out infinite reverse;
+}
+.animate-ai-ring-spin {
+  animation: ai-ring-spin 3s linear infinite;
+}
+.animate-ai-ring-spin-reverse {
+  animation: ai-ring-spin-reverse 4.5s linear infinite;
+}
+.animate-ai-core-pulse {
+  animation: ai-core-pulse 2s ease-in-out infinite;
+}
+.animate-ai-orbit-dot {
+  animation: ai-orbit-dot 3.2s linear infinite;
+}
+.animate-ai-text-shimmer {
+  background-size: 200% auto;
+  animation: ai-text-shimmer 2.4s linear infinite;
+}
+.animate-ai-bar-shimmer {
+  animation: ai-bar-shimmer 1.3s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-ai-mesh,
+  .animate-ai-mesh-slow,
+  .animate-ai-ring-spin,
+  .animate-ai-ring-spin-reverse,
+  .animate-ai-core-pulse,
+  .animate-ai-orbit-dot,
+  .animate-ai-text-shimmer,
+  .animate-ai-bar-shimmer {
+    animation: none;
+  }
+}
+
+/* App-wide slim scrollbar — replaces the browser's default (which can render as a bulky
+   classic Windows-style scrollbar with arrow buttons in some embedded webviews) with a
+   minimal themed one everywhere, not just the elements that opt into scrollbar-hide below. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background-color: var(--border);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--muted-foreground);
+}
+::-webkit-scrollbar-button {
+  display: none;
+  height: 0;
+  width: 0;
+}
+
+/* Hides the scrollbar on an overflow-x-auto row while keeping it fully scrollable by touch/drag
+   — for horizontal pill/tab rails where the visible scrollbar track reads as clutter. */
+.scrollbar-hide {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Report tables (src/components/reports/report-shell.tsx `ReportTable`) commonly run 4-12
+   columns wide — real horizontal scroll is expected/fine on desktop, but on a phone it's easy
+   to scroll the row's identifying first column (name/date) out of view and lose track of what
+   you're looking at. Below `sm`, pin just that first column in place while the rest scrolls —
+   applies to every /reports/* page automatically, no per-page changes needed. */
+@media (max-width: 639px) {
+  .report-table-pinned th:first-child,
+  .report-table-pinned td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--card);
+    box-shadow: 1px 0 0 0 var(--border);
+  }
+}
+
+/* Page content fade-in on navigation (see page-fade-in.tsx) — opacity + a tiny translateY
+ * rather than a layout property, so it composites instead of forcing reflow on a mid-range
+ * phone. Kept short (220ms) since this plays on every single page open in the app; anything
+ * longer starts to feel like it's in the way rather than a handoff from the route progress
+ * bar finishing (route-progress-bar.tsx). */
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-page-in {
+  animation: page-fade-in 220ms ease-out both;
+}
+
+/* Collapsible accordion content (SectionShell on the customer page, sidebar group
+ * expand/collapse in nav-content.tsx) — grid-template-rows 0fr/1fr instead of toggling real
+ * height or mounting/unmounting the content outright. Animating height (or display) forces a
+ * layout reflow every frame, which is exactly what stutters on a mid-range Android phone;
+ * grid-template-rows composites more like a transform does. The single child's own
+ * overflow:hidden is what actually clips it to zero at the 0fr row, and its own opacity fade
+ * (slightly faster + no delay closing, a touch of delay opening) keeps the content from
+ * visibly popping at either end of the row's own transition. */
+.collapsible-rows {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 200ms ease;
+}
+.collapsible-rows.is-open {
+  grid-template-rows: 1fr;
+}
+.collapsible-rows > * {
+  overflow: hidden;
+  min-height: 0;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.collapsible-rows.is-open > * {
+  opacity: 1;
+  transition-delay: 60ms;
+}
