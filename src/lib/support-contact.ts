@@ -1,8 +1,7 @@
-/** Fashion Flow's own support contact — shared by the desktop footer and the Get Support tab so
- *  there's one place to update if it ever changes. */
-export const SUPPORT_EMAIL = "connect@fashionflow.app";
-export const SUPPORT_PHONE = "+919897504343";
-export const SUPPORT_WEBSITE = "https://www.fashionflow.app";
+/** Support contact, configured per deployment via env (no built-in defaults). */
+export const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "";
+export const SUPPORT_PHONE = process.env.NEXT_PUBLIC_SUPPORT_PHONE || "";
+export const SUPPORT_WEBSITE = process.env.NEXT_PUBLIC_SUPPORT_WEBSITE || "";
 
 /** wa.me expects digits only, no "+". */
 export function supportWhatsAppHref(): string {

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || "Fashion Flow";
-const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@fashionflow.app";
+const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || "Flow >";
+const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "";
 const LAST_UPDATED = "28 October 2026";
 
 export const metadata: Metadata = {

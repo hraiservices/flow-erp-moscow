@@ -114,7 +114,7 @@ export default async function PublicCustomerStatementPage({ params }: { params: 
         </div>
       )}
 
-      <p className="pt-4 text-center text-xs text-muted-foreground">{shopName || "Your Company"} · Generated from Fashion Flow</p>
+      <p className="pt-4 text-center text-xs text-muted-foreground">{shopName || "Your Company"} · Generated from {"Flow >"}</p>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 {
-  "name": "Fashion Flow",
-  "short_name": "Fashion Flow",
+  "name": "Flow >",
+  "short_name": "Flow >",
   "description": "Complete order & tailor management for boutique shops",
   "start_url": "/dashboard",
   "scope": "/",

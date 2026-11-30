@@ -34,8 +34,8 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 
-const MARKETING_SITE_URL = process.env.NEXT_PUBLIC_MARKETING_SITE_URL || "https://fashionflow.app";
-const DEMO_URL = process.env.NEXT_PUBLIC_DEMO_URL || "https://demo.fashionflow.app/login";
+const MARKETING_SITE_URL = process.env.NEXT_PUBLIC_MARKETING_SITE_URL || "";
+const DEMO_URL = process.env.NEXT_PUBLIC_DEMO_URL || "";
 
 function copy(text: string, label: string) {
   navigator.clipboard.writeText(text);

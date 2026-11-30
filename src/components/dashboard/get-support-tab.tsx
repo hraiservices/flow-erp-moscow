@@ -13,7 +13,7 @@ export function GetSupportTab() {
   return (
     <div className="mx-auto max-w-md space-y-6 py-6 text-center">
       {/* eslint-disable-next-line @next/next/no-img-element -- static public asset, not an optimizable remote image */}
-      <img src="/icon-512.png" alt="Fashion Flow" className="mx-auto size-20 rounded-2xl shadow-sm" />
+      <img src="/icon-512.png" alt="Flow >" className="mx-auto size-20 rounded-2xl shadow-sm" />
 
       <div className="space-y-1">
         <h2 className="text-lg font-semibold">We are here to help you out!</h2>

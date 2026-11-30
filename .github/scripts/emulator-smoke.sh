@@ -7,11 +7,11 @@
 # opens. It notably would not have caught the net::ERR_FAILED that shipped in the first build.
 #
 # Note what this does and does not prove: the emulator hits the real, deployed
-# app.fashionflow.app, so it validates whatever is live at that moment — not the code in the
+# app.example.com, so it validates whatever is live at that moment — not the code in the
 # branch being tested. It is a check on the shell plus production together.
 set -uo pipefail
 
-PKG=app.fashionflow.mobile
+PKG=app.flowmoscow.mobile
 OUT=artifacts
 mkdir -p "$OUT"
 
@@ -87,7 +87,7 @@ if grep -qE "net::ERR_" "$OUT/logcat.txt"; then
 fi
 
 # 3. The offline fallback should NOT be showing — if it is, the remote site never loaded.
-if grep -q "Can.t reach Fashion Flow" "$OUT/logcat.txt"; then
+if grep -q "Can.t reach Flow >" "$OUT/logcat.txt"; then
   echo "::warning::The bundled offline error page appears to have been shown"
 fi
 

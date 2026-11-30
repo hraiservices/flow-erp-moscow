@@ -200,7 +200,7 @@ export default async function PublicInvoicePage({ params }: { params: Promise<{ 
         </div>
       )}
 
-      <p className="pt-4 text-center text-xs text-muted-foreground">{shopName || "Your Company"} · Generated from Fashion Flow</p>
+      <p className="pt-4 text-center text-xs text-muted-foreground">{shopName || "Your Company"} · Generated from {"Flow >"}</p>
     </div>
   );
 }

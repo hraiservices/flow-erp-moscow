@@ -233,7 +233,7 @@ export function InvoiceHtmlPreview({
         </div>
       )}
 
-      <p className="mt-8 text-center text-xs text-gray-400">{shopName || "Your Company"} · Generated from Fashion Flow</p>
+      <p className="mt-8 text-center text-xs text-gray-400">{shopName || "Your Company"} · Generated from {"Flow >"}</p>
     </div>
   );
 }

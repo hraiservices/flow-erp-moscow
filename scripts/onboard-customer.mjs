@@ -12,7 +12,7 @@
 //      - supabase.accessToken      (Supabase dashboard -> Account -> Access Tokens -> generate)
 //      - supabase.organizationId   (Supabase dashboard URL when viewing your org: /org/<this>)
 //      - vercel.accessToken        (Vercel dashboard -> Settings -> Tokens -> create)
-//      - vercel.githubRepo         ("your-username/fashion-os-erp" — must already be on GitHub)
+//      - vercel.githubRepo         ("your-username/flow-erp-moscow" — must already be on GitHub)
 //      - vercel.teamId             (only if the project should live under a Vercel team, else "")
 //   That file is gitignored — never commit real tokens.
 //
@@ -23,7 +23,7 @@
 //                                                          (skip phases already completed if a
 //                                                           previous run failed partway through)
 //   node scripts/onboard-customer.mjs --name="Sharma Tailors" --slug=sharma-tailors \
-//        --app-name="Fashion Flow" --modules=employees,reports --yes
+//        --app-name="Flow >" --modules=employees,reports --yes
 //                                                          (fully non-interactive -- use this if
 //                                                           interactive prompts misbehave in your
 //                                                           terminal, e.g. Git Bash on Windows
@@ -261,20 +261,20 @@ async function triggerVercelDeploy(cfg, projectId, projectName) {
 async function main() {
   const cfg = loadConfig();
 
-  console.log("=== Fashion Flow — New Customer Onboarding ===");
+  console.log("=== Flow > — New Customer Onboarding ===");
   const moduleIds = ["inventory", "purchases", "sales", "employees", "expenses", "pos", "copilot", "reports", "targets"];
   let customerName, slug, appName, modules;
 
   if (NONINTERACTIVE) {
     customerName = flag("name");
     slug = flag("slug") || customerName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-    appName = flag("app-name") || cfg.appDefaults?.appName || "Fashion Flow";
+    appName = flag("app-name") || cfg.appDefaults?.appName || "Flow >";
     const requested = new Set((flag("modules") || "").split(",").map((s) => s.trim()).filter(Boolean));
     modules = Object.fromEntries(moduleIds.map((id) => [id, requested.has(id)]));
   } else {
     customerName = await ask("Customer / shop name (e.g. \"Sharma Tailors\")");
     slug = (await ask("Project slug (lowercase, no spaces)", customerName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""))) || "customer";
-    appName = await ask("App display name shown in the browser tab", cfg.appDefaults?.appName || "Fashion Flow");
+    appName = await ask("App display name shown in the browser tab", cfg.appDefaults?.appName || "Flow >");
 
     console.log("\nWhich modules did they buy? (y/n for each)");
     modules = {};

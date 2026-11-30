@@ -1,5 +1,5 @@
 -- ============================================================================
--- FASHION FLOW — ORDER MEDIA / TOAST STORAGE DIAGNOSTIC (READ-ONLY)
+-- FLOW > — ORDER MEDIA / TOAST STORAGE DIAGNOSTIC (READ-ONLY)
 -- ============================================================================
 -- Confirms and quantifies the finding: orders.images/audios/videos store raw
 -- base64 media inline (src/lib/media.ts — no Supabase Storage bucket is used

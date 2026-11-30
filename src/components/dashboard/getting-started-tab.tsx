@@ -89,7 +89,7 @@ export function GettingStartedTab() {
   return (
     <div className="space-y-4">
       <div className="rounded-xl border bg-card p-4 text-center sm:p-6">
-        <h2 className="text-lg font-semibold">Welcome to Fashion Flow</h2>
+        <h2 className="text-lg font-semibold">Welcome to {"Flow >"}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           {doneCount === STEPS.length ? "You're all set up — nothing left on this list." : `${doneCount} of ${STEPS.length} steps done. Work through these to get the shop ready.`}
         </p>

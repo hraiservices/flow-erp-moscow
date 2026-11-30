@@ -19,7 +19,7 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 export const WA_SUPPORT = "919897504343";
 
 export function buildSupportWhatsAppHref(shopName?: string): string {
-  const text = encodeURIComponent(`Hi, I need support with ${shopName || "Fashion Flow"}`);
+  const text = encodeURIComponent(`Hi, I need support with ${shopName || "Flow >"}`);
   return `https://wa.me/${WA_SUPPORT}?text=${text}`;
 }
 

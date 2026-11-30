@@ -30,7 +30,7 @@ the manual steps do.
    | `supabase.plan` | `"free"` or `"pro"` depending on what tier you provision customers on. |
    | `vercel.accessToken` | Vercel dashboard → **Settings** → **Tokens** → Create. |
    | `vercel.teamId` | Only if new customer projects should live under a Vercel team — leave `""` for your personal account. |
-   | `vercel.githubRepo` | `"your-username/fashion-os-erp"` — the repo must already exist on GitHub and be the one Vercel deploys from. |
+   | `vercel.githubRepo` | `"your-username/flow-erp-moscow"` — the repo must already exist on GitHub and be the one Vercel deploys from. |
    | `vercel.productionBranch` | Usually `"main"`. |
    | `appDefaults.appName` | Default browser-tab name for new deployments (you're asked per-customer too, this is just the pre-filled default). |
 
@@ -86,7 +86,7 @@ everything as flags instead:
 npm run onboard-customer -- \
   --name="Sharma Tailors" \
   --slug=sharma-tailors \
-  --app-name="Fashion Flow" \
+  --app-name="Flow >" \
   --modules=employees,reports \
   --yes
 ```

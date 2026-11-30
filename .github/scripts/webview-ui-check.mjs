@@ -20,7 +20,7 @@ import { writeFileSync } from "node:fs";
 const OUT = "artifacts";
 const MOBILE = process.env.FF_TEST_MOBILE || "";
 const PIN = process.env.FF_TEST_PIN || "";
-const ORIGIN = process.env.FF_ORIGIN || "https://app.fashionflow.app";
+const ORIGIN = process.env.FF_ORIGIN || (() => { throw new Error("Set FF_ORIGIN to the deployment URL to check"); })();
 const CDP = "http://localhost:9222";
 
 const results = [];

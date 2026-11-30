@@ -1,6 +1,6 @@
 /**
  * Lead Type — a single, shop-editable category per lead (Settings > Leads), so a lead for
- * selling the Fashion Flow app itself, a referral, or a wholesale enquiry can be told apart from
+ * selling the Flow > app itself, a referral, or a wholesale enquiry can be told apart from
  * the default stitching-customer lead the Leads screen was originally built around. One per
  * lead, not a free tag list: the point is sorting/filtering/reporting, which wants every lead in
  * exactly one bucket, not an open-ended set that can drift into duplicates and typos.
@@ -13,7 +13,7 @@
 
 export const LEAD_TYPE_SETTING_KEY = "leadTypes";
 
-export const DEFAULT_LEAD_TYPES: string[] = ["Stitching Customer", "App Sale (Fashion Flow)", "Referral / Partner", "Wholesale / Bulk"];
+export const DEFAULT_LEAD_TYPES: string[] = ["Stitching Customer", "App Sale (Flow >)", "Referral / Partner", "Wholesale / Bulk"];
 
 export const MAX_LEAD_TYPES = 20;
 const MAX_TYPE_LENGTH = 40;

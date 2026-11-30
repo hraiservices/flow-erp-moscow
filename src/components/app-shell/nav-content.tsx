@@ -431,10 +431,10 @@ function NavContentInner({ onNavigate, collapsed }: { onNavigate?: () => void; c
   );
 }
 
-// The sidebar's own brand mark — always Fashion Flow, deliberately never the signed-in shop's
+// The sidebar's own brand mark — always Flow >, deliberately never the signed-in shop's
 // logo/name (that lives in the dashboard greeting and elsewhere instead). Same marketing-site
 // convention/fallback already used by admin-console-section.tsx and signup/page.tsx.
-const MARKETING_SITE_URL = process.env.NEXT_PUBLIC_MARKETING_SITE_URL || "https://fashionflow.app";
+const MARKETING_SITE_URL = process.env.NEXT_PUBLIC_MARKETING_SITE_URL || "";
 
 export function NavBrand({ collapsed }: { collapsed?: boolean } = {}) {
   return (
@@ -445,8 +445,8 @@ export function NavBrand({ collapsed }: { collapsed?: boolean } = {}) {
       className={cn("flex items-center gap-3 py-4 transition-opacity hover:opacity-80", collapsed ? "justify-center px-2" : "px-5")}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/icon-512.png" alt="Fashion Flow" className="size-16 shrink-0 rounded-lg object-contain sm:size-[52px]" />
-      {!collapsed && <span className="truncate text-[26px] font-bold tracking-tight sm:text-[22px]">Fashion Flow</span>}
+      <img src="/icon-512.png" alt="Flow >" className="size-16 shrink-0 rounded-lg object-contain sm:size-[52px]" />
+      {!collapsed && <span className="truncate text-[26px] font-bold tracking-tight sm:text-[22px]">{"Flow >"}</span>}
     </a>
   );
 }

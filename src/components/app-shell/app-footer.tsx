@@ -7,7 +7,7 @@ import { SUPPORT_EMAIL, SUPPORT_PHONE } from "@/lib/support-contact";
 export function AppFooter() {
   return (
     <footer className="hidden shrink-0 items-center justify-between gap-4 border-t px-6 py-2 text-xs text-muted-foreground lg:flex print:hidden">
-      <span>Fashion Flow v{APP_VERSION}</span>
+      <span>{"Flow >"} v{APP_VERSION}</span>
       <span className="flex items-center gap-4">
         <a href={`mailto:${SUPPORT_EMAIL}`} className="inline-flex items-center gap-1.5 hover:text-foreground">
           <Mail className="size-3.5" /> {SUPPORT_EMAIL}

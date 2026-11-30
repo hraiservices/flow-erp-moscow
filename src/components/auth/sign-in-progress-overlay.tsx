@@ -11,13 +11,13 @@ import { cn } from "@/lib/utils";
  * hanging (the submit button's own spinner turns off the instant auth succeeds, well before
  * the dashboard is actually ready).
  *
- * A plain white screen with the Fashion Flow wordmark building itself, letter by letter, as the
+ * A plain white screen with the Flow > wordmark building itself, letter by letter, as the
  * percentage climbs: each of the logo's 17 shapes (see brand-logo-pieces.ts) pops in once the
  * counter passes its own threshold, so at 50% about half the logo is there. The last piece, the
  * red arrow, is held back past the cap and lands when the caller flips `done` — the logo
  * completes at the same moment the dashboard is ready to open.
  *
- * It is always the Fashion Flow logo, whichever shop is signing in; the shop's own name is
+ * It is always the Flow > logo, whichever shop is signing in; the shop's own name is
  * shown beneath it ("Preparing <shop>…") so they still see theirs.
  *
  * The percentage is a smooth animated climb, not tied to real request/route-load progress —
@@ -65,7 +65,7 @@ export function SignInProgressOverlay({ shopName, done }: { shopName?: string; d
   return (
     <div role="status" aria-live="polite" className="fixed inset-0 z-50 flex items-center justify-center bg-white">
       <div className="flex flex-col items-center gap-9 px-6">
-        <span className="sr-only">Fashion Flow</span>
+        <span className="sr-only">{"Flow >"}</span>
 
         {/* The wordmark, assembled from its own pieces. Sized by width; the height follows the artwork's aspect ratio. */}
         <div aria-hidden className="relative w-[min(80vw,24rem)]" style={{ aspectRatio: FF_LOGO_ASPECT }}>
@@ -99,7 +99,7 @@ export function SignInProgressOverlay({ shopName, done }: { shopName?: string; d
 }
 
 /** The logo's own colours — F, a, s, h, o, n — as read from the artwork. */
-const LOGO_BAR_COLOURS = "#f80a0a 0%, #0ab156 22%, #096bd0 42%, #fcc10f 62%, #7a32a3 82%, #0bb1fa 100%";
+const LOGO_BAR_COLOURS = "#4338ca 0%, #0891b2 100%";
 
 /**
  * The percentage at which piece `index` lands: spread evenly from 4% to 95%. 95 sits above the

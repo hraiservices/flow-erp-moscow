@@ -1,6 +1,6 @@
 # Mobile App — Phase 1 (PWA)
 
-Fashion Flow is now installable on Android (and desktop Chrome) as a Progressive Web App: a
+Flow > is now installable on Android (and desktop Chrome) as a Progressive Web App: a
 real home-screen icon, full-screen app-like display, an offline fallback for already-visited
 screens, and push notifications — all through the browser, no Play Store, no cost.
 

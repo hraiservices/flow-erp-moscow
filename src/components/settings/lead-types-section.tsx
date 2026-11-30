@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
-/** The categories offered on a lead ("Stitching Customer", "App Sale (Fashion Flow)"…) — one
+/** The categories offered on a lead ("Stitching Customer", "App Sale (Flow >)"…) — one
  *  per lead, used to sort and filter leads that aren't all the same kind of sale. Editable here
  *  so a shop can add a new business line themselves without needing a code change. */
 export function LeadTypesSection() {
@@ -46,7 +46,7 @@ export function LeadTypesSection() {
       <CardHeader>
         <CardTitle>Lead types</CardTitle>
         <CardDescription>
-          What a lead is for, beyond a regular stitching customer — a sale of the Fashion Flow app itself, a referral, a wholesale enquiry, or anything else worth sorting separately.
+          What a lead is for, beyond a regular stitching customer — a sale of the {"Flow >"} app itself, a referral, a wholesale enquiry, or anything else worth sorting separately.
           Shown on the New Lead form, the Leads list filter, and the Targets reports. Renaming one here changes it everywhere it&rsquo;s used; removing one leaves any lead already set to it unchanged, just no longer offered for new leads.
         </CardDescription>
       </CardHeader>

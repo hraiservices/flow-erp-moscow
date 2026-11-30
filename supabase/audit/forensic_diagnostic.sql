@@ -1,5 +1,5 @@
 -- ============================================================================
--- FASHION FLOW — SUPABASE FORENSIC DIAGNOSTIC (READ-ONLY)
+-- FLOW > — SUPABASE FORENSIC DIAGNOSTIC (READ-ONLY)
 -- ============================================================================
 -- Purpose: dump the ACTUAL live definitions this audit needs, so fixes can be
 -- written from real SQL instead of guessed from Advisor summaries.

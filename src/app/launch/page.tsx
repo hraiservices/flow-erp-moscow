@@ -97,7 +97,7 @@ export default function LaunchPage() {
           <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-primary/10">
             <Store className="size-6 text-primary" />
           </div>
-          <h1 className="text-xl font-semibold">Welcome to Fashion Flow</h1>
+          <h1 className="text-xl font-semibold">Welcome to {"Flow >"}</h1>
           <p className="text-sm text-muted-foreground">Enter your shop&rsquo;s code or web address to get started</p>
         </div>
 
@@ -132,7 +132,7 @@ export default function LaunchPage() {
           )}
         </Button>
 
-        <p className="text-center text-xs text-muted-foreground">Don&rsquo;t know your shop code? Ask whoever set up your Fashion Flow account.</p>
+        <p className="text-center text-xs text-muted-foreground">Don&rsquo;t know your shop code? Ask whoever set up your {"Flow >"} account.</p>
       </div>
     </div>
   );
