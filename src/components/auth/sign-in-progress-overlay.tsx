@@ -99,7 +99,7 @@ export function SignInProgressOverlay({ shopName, done }: { shopName?: string; d
 }
 
 /** The logo's own colours — F, a, s, h, o, n — as read from the artwork. */
-const LOGO_BAR_COLOURS = "#f80a0a 0%, #0ab156 22%, #096bd0 42%, #fcc10f 62%, #7a32a3 82%, #0bb1fa 100%";
+const LOGO_BAR_COLOURS = "#4338ca 0%, #0891b2 100%";
 
 /**
  * The percentage at which piece `index` lands: spread evenly from 4% to 95%. 95 sits above the
