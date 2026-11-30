@@ -1,6 +1,6 @@
-# Fashion Flow — Performance Remediation
+# Flow > — Performance Remediation
 
-Companion to `FASHION_FLOW_PERFORMANCE_AUDIT.md`. Tracks exactly what changed, how it was verified, and what's deliberately left for a follow-up decision.
+Companion to `FLOW_PERFORMANCE_AUDIT.md`. Tracks exactly what changed, how it was verified, and what's deliberately left for a follow-up decision.
 
 ---
 
@@ -69,6 +69,6 @@ Already handled in the prior security audit pass (`add_missing_fk_indexes.sql`, 
 - [x] Root cause identified and reproduced with real measurements for the single largest reported anomaly (`user_roles` scan count)
 - [x] Fix applied, verified idempotent, verified semantically identical to the live source, against a real Postgres instance
 - [x] Two concrete over-fetch/N+1 findings fixed and typechecked/linted/tested clean
-- [ ] Live before/after `pg_stat_statements`/`EXPLAIN ANALYZE` numbers from the actual Fashion Flow database — **pending, needs the project owner to run `performance_diagnostic.sql` before and after applying `optimize_rls_function_calls.sql`**
+- [ ] Live before/after `pg_stat_statements`/`EXPLAIN ANALYZE` numbers from the actual Flow > database — **pending, needs the project owner to run `performance_diagnostic.sql` before and after applying `optimize_rls_function_calls.sql`**
 - [ ] `app_settings` server-side caching — deferred pending a decision between the two options above
 - [ ] Remaining audit sections (dashboard waterfall, Realtime, images, frontend re-renders) — not started

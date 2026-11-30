@@ -1,4 +1,4 @@
--- Public lead-capture for the marketing site's "Sign up" link (fashionflow.app/signup). This
+-- Public lead-capture for the marketing site's "Sign up" link (example.com/signup). This
 -- is deliberately NOT the same thing as a real account — see docs/customer-onboarding.md and
 -- scripts/onboard-customer.mjs: each new shop gets its own fully separate Supabase project +
 -- deployment, provisioned by the platform owner (manually or via that script), never a row

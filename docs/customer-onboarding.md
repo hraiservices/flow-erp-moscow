@@ -86,7 +86,7 @@ everything as flags instead:
 npm run onboard-customer -- \
   --name="Sharma Tailors" \
   --slug=sharma-tailors \
-  --app-name="Fashion Flow" \
+  --app-name="Flow >" \
   --modules=employees,reports \
   --yes
 ```

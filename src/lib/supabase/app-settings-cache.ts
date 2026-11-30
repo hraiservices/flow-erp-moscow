@@ -5,7 +5,7 @@ import type { Database, Json } from "@/lib/supabase/database.types";
  * Short-TTL, per-serverless-instance cache for the two app_settings reads that fire on nearly
  * every request (middleware's moduleEntitlements check, getServerUser()'s roleDefaultOverrides
  * read) — confirmed by a live performance audit as ~30% of every request this API serves.
- * See FASHION_FLOW_PERFORMANCE_REMEDIATION.md "Option A" for the tradeoff this accepts.
+ * See FLOW_PERFORMANCE_REMEDIATION.md "Option A" for the tradeoff this accepts.
  *
  * Deliberately scoped to ONLY these two keys, never reused elsewhere: both are already treated
  * as soft/advisory in this codebase (module licensing fails open to DEFAULT_ENTITLEMENTS, role

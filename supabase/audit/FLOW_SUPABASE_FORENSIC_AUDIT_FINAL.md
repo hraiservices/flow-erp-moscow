@@ -1,4 +1,4 @@
-# Fashion Flow — Supabase Forensic Audit & Remediation — FINAL
+# Flow > — Supabase Forensic Audit & Remediation — FINAL
 
 **Project:** `fashion-flow` · **Supabase ref:** `pleuafjkcjhsicmascyj`
 **Audit dates:** 2026-09-19 → 2026-09-20

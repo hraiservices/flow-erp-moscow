@@ -1,5 +1,5 @@
 -- ============================================================================
--- FASHION FLOW — PERFORMANCE FORENSIC DIAGNOSTIC (READ-ONLY)
+-- FLOW > — PERFORMANCE FORENSIC DIAGNOSTIC (READ-ONLY)
 -- ============================================================================
 -- Same rules as the earlier security diagnostic: every statement here is
 -- SELECT-only (pg_stat_statements reads are inherently read-only), safe to
@@ -13,7 +13,7 @@
 -- ============================================================================
 -- The original report gave aggregated stats (calls/mean/max) but not the exact
 -- query TEXT or which role/application ran it. This is the single most
--- important section: it tells us whether these are Fashion Flow application
+-- important section: it tells us whether these are Flow > application
 -- queries, PostgREST's own overhead, or Supabase dashboard/tooling traffic.
 
 SELECT

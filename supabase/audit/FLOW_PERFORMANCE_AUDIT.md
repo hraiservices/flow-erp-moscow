@@ -1,4 +1,4 @@
-# Fashion Flow — Performance Forensic Audit
+# Flow > — Performance Forensic Audit
 
 **Scope:** live Supabase database (via a read-only diagnostic script, since this session has no network path to the project — same constraint as the earlier security audit) + full repository code inspection.
 **Method:** the incoming report gave aggregated `pg_stat_statements` numbers (calls/mean/max) with no query text, no role attribution, and no code tracing. This document replaces those assumptions with evidence: exact file:line citations for every code-side claim, and a from-scratch local Postgres reproduction (not a guess) for the one claim that most needed proving.
@@ -16,7 +16,7 @@ Two of the report's hypotheses are **confirmed, root-caused, and fixed**. Two ar
 | 3 | N+1 in `buildTailorWorksheet()` | **Confirmed + fixed** |
 | 4 | `app_settings` — 46,176 calls | **Root-caused (server-side, uncached); NOT fixed this pass — see Remediation doc §"Deferred"** |
 | 5 | 17 unindexed FKs / 19 unused indexes | **Already addressed in the prior security audit pass** (see `add_missing_fk_indexes.sql`); not re-touched here per "don't blindly index" instruction |
-| 6 | Whether the reported query volume is Fashion Flow traffic or Supabase/tooling traffic | **Resolved — see "Traffic attribution" below. ~66% of total DB time in this window was Supabase/PostgREST/Studio/Auth internal overhead, not application code.** |
+| 6 | Whether the reported query volume is Flow > traffic or Supabase/tooling traffic | **Resolved — see "Traffic attribution" below. ~66% of total DB time in this window was Supabase/PostgREST/Studio/Auth internal overhead, not application code.** |
 
 ---
 
@@ -26,14 +26,14 @@ Live `pg_stat_statements` grouped by executing role, across the full stats windo
 
 | Attribution | Roles | Total calls | Total time | Share of total DB time |
 |---|---|---:|---:|---:|
-| **Fashion Flow's own traffic** | `authenticated` + `anon` + `service_role` | ~403,900 | ~759s | **~34%** |
+| **Flow >'s own traffic** | `authenticated` + `anon` + `service_role` | ~403,900 | ~759s | **~34%** |
 | **Supabase/PostgREST/Studio/Auth internal tooling** | `authenticator` + `postgres` + `supabase_admin` + `supabase_auth_admin` | ~903,400 | ~1,464s | **~66%** |
 
-The single largest total-time consumer in the entire system — `SELECT name FROM pg_timezone_names`, 1,290 calls, mean 463ms, **~597 seconds total, more than all of `app_settings` combined** — runs as `authenticator`, PostgREST's own internal connection role. This is PostgREST's schema-cache-reload machinery (it re-validates timezone strings on every cache reload), not Fashion Flow code. The same is true of a cluster of `postgres`/`supabase_admin`-role entries (`pg_available_extensions` introspection, function/type/domain introspection, an RLS/relation-introspection query averaging 1,485ms per call, a realtime-subscription existence check) — all Supabase Studio/tooling, not the application.
+The single largest total-time consumer in the entire system — `SELECT name FROM pg_timezone_names`, 1,290 calls, mean 463ms, **~597 seconds total, more than all of `app_settings` combined** — runs as `authenticator`, PostgREST's own internal connection role. This is PostgREST's schema-cache-reload machinery (it re-validates timezone strings on every cache reload), not Flow > code. The same is true of a cluster of `postgres`/`supabase_admin`-role entries (`pg_available_extensions` introspection, function/type/domain introspection, an RLS/relation-introspection query averaging 1,485ms per call, a realtime-subscription existence check) — all Supabase Studio/tooling, not the application.
 
 **Caveat, stated plainly:** this audit itself applied a dense sequence of migrations in a short window immediately before this measurement. PostgREST reloads its schema cache on DDL changes, so some fraction of this "tooling overhead" total is very likely inflated by the audit's own migration activity and should settle down now that it's finished — this number should not be read as a permanent steady-state baseline.
 
-**What this changes:** the original report's implicit framing — "Fashion Flow is doing too much repeated database work" as the dominant explanation for the *entire* reported time total — does not hold up once traffic is actually separated by role, exactly as the report's own §13 said to check before concluding anything. Fashion Flow's real, addressable footprint is real (34% of ~2,227s is still ~759 seconds of real application-driven database time over 2 months) but is roughly a third of the picture, not the whole of it. The findings below remain valid and worth fixing on their own merits — they just shouldn't be read as explaining 100% of "the app feels slow."
+**What this changes:** the original report's implicit framing — "Flow > is doing too much repeated database work" as the dominant explanation for the *entire* reported time total — does not hold up once traffic is actually separated by role, exactly as the report's own §13 said to check before concluding anything. Flow >'s real, addressable footprint is real (34% of ~2,227s is still ~759 seconds of real application-driven database time over 2 months) but is roughly a third of the picture, not the whole of it. The findings below remain valid and worth fixing on their own merits — they just shouldn't be read as explaining 100% of "the app feels slow."
 
 ---
 
@@ -131,6 +131,6 @@ There is no caching layer anywhere in the codebase for these server-side reads (
 
 ## Findings not yet resolvable from this session
 
-- **Section 3 of the diagnostic** (which role runs the reported queries) — needed to separate Fashion Flow's own traffic from Supabase dashboard/PostgREST introspection traffic, per the original report's own caution (§13). Not yet received.
+- **Section 3 of the diagnostic** (which role runs the reported queries) — needed to separate Flow >'s own traffic from Supabase dashboard/PostgREST introspection traffic, per the original report's own caution (§13). Not yet received.
 - **Sections 4, 5, 6** (live `EXPLAIN ANALYZE` for the orders query and the `user_roles` lookup, and whether `idx_user_roles_lower_email` — flagged "unused" in the security audit — actually matches the query shape the RLS policies use) — this last one specifically could be an *additional*, independent cause of the seq-scan volume, on top of Finding #1's unwrapped-function cause. Not yet received.
 - **`SELECT *` audit, dashboard request waterfall, realtime subscription audit, image/storage audit** — the original report's §14–§23 are large, multi-screen investigations. Not attempted in this pass given the scope already covered; flagged as follow-up work if the fixes above don't fully resolve the reported slowness.

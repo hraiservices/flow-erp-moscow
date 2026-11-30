@@ -1,9 +1,9 @@
-# Fashion OS / Fashion Flow — Application Architecture
+# Fashion OS / Flow > — Application Architecture
 **Phase 1 of 11 — Forensic Audit**
 **Audit date:** 2026-11-29
 **Method:** Static repository analysis only — no live Supabase connection available in this environment (no credentials configured). Every claim below is grounded in an actual file read or command output, cited by path. Where something cannot be verified without a live database, it is marked **UNVERIFIED (needs live DB)**, not asserted.
 
-**Prior audit context (material to this report):** `supabase/audit/FASHION_FLOW_SUPABASE_FORENSIC_AUDIT_FINAL.md` (dated Sept 2026, committed Oct 27 2026) and `supabase/audit/FASHION_FLOW_PERFORMANCE_AUDIT.md` already conducted a rigorous security + performance forensic pass under the same no-live-DB constraint, and multiple migrations in `supabase/migrations/` implement their fixes. 178 migration files exist, the newest dated 2026-11-25 (4 days before this audit) — meaning real development has continued since that prior audit, and this is a from-scratch audit covering the current state, not a verification of the prior one's fixes specifically (per explicit instruction).
+**Prior audit context (material to this report):** `supabase/audit/FLOW_SUPABASE_FORENSIC_AUDIT_FINAL.md` (dated Sept 2026, committed Oct 27 2026) and `supabase/audit/FLOW_PERFORMANCE_AUDIT.md` already conducted a rigorous security + performance forensic pass under the same no-live-DB constraint, and multiple migrations in `supabase/migrations/` implement their fixes. 178 migration files exist, the newest dated 2026-11-25 (4 days before this audit) — meaning real development has continued since that prior audit, and this is a from-scratch audit covering the current state, not a verification of the prior one's fixes specifically (per explicit instruction).
 
 ---
 

@@ -1,5 +1,5 @@
 # Performance & Scalability Audit
-**Phase 6 of 11.** Static analysis only. Does not redo `supabase/audit/FASHION_FLOW_PERFORMANCE_AUDIT.md` (already found/fixed `user_roles` seq-scans, notification-bell over-fetch, a `buildTailorWorksheet()` N+1; left `app_settings`' 46,176-call volume explicitly deferred). Builds on Phase 2's `fetchWarehouseStock()` unpaginated-query finding.
+**Phase 6 of 11.** Static analysis only. Does not redo `supabase/audit/FLOW_PERFORMANCE_AUDIT.md` (already found/fixed `user_roles` seq-scans, notification-bell over-fetch, a `buildTailorWorksheet()` N+1; left `app_settings`' 46,176-call volume explicitly deferred). Builds on Phase 2's `fetchWarehouseStock()` unpaginated-query finding.
 
 ## Frontend
 
