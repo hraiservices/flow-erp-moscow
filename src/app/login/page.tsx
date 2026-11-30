@@ -91,7 +91,7 @@ export default function LoginPage() {
   const [redirecting, setRedirecting] = useState(false);
   const [redirectDone, setRedirectDone] = useState(false);
 
-  // The sign-in screen builds the Fashion Flow logo from 17 small images. Fetch them now, while the
+  // The sign-in screen builds the Flow > logo from 17 small images. Fetch them now, while the
   // person is still typing their details, so the animation starts the instant they sign in rather
   // than waiting on the network.
   useEffect(() => {
@@ -223,7 +223,7 @@ export default function LoginPage() {
 
       <div className="animate-login-card-in relative z-10 w-full max-w-md">
         {/* Logo — glowing halo behind, gentle float loop. Shows the shop's own logo/name once
-            they've set one in Settings → Personalize; the Fashion Flow wordmark + tagline below
+            they've set one in Settings → Personalize; the Flow > wordmark + tagline below
             are the platform's own default branding, only shown until a shop customizes this. */}
         <div className="mb-6 flex flex-col items-center text-center">
           {shop?.logoDataUrl ? (
@@ -235,13 +235,13 @@ export default function LoginPage() {
                   <img src={shop.logoDataUrl} alt={shop.name || "Company logo"} className="size-full rounded-2xl object-contain p-1.5" />
                 </div>
               </div>
-              <h1 className="text-2xl font-semibold tracking-tight text-foreground">{shop.name || "Fashion Flow"}</h1>
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground">{shop.name || "Flow >"}</h1>
             </>
           ) : (
             <div className="relative mb-3 flex items-center justify-center">
               <div className="animate-login-logo-glow absolute inset-0 -z-10 rounded-full bg-primary/30 blur-2xl" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/icon-512.png" alt="Fashion Flow" className="animate-login-logo-float h-24 w-auto rounded-2xl" />
+              <img src="/icon-512.png" alt="Flow >" className="animate-login-logo-float h-24 w-auto rounded-2xl" />
             </div>
           )}
           {!shop?.logoDataUrl && <p className="text-sm font-medium text-primary">Operating System for Boutiques &amp; Tailoring !</p>}

@@ -23,7 +23,7 @@ async function toDataUrl(src: string): Promise<string | null> {
 }
 
 /**
- * The home-screen icon: the shop's logo (or the default Fashion Flow logo) centred on white with a margin, so
+ * The home-screen icon: the shop's logo (or the default Flow > logo) centred on white with a margin, so
  * the launcher's mask never cuts into it. Used for the manifest's maskable icons and the iOS touch icon; the
  * plain browser-tab favicon stays at /api/branding/icon.
  */

@@ -6,7 +6,7 @@ import { SHIPPED_UPDATES, UPCOMING_FEATURES } from "@/lib/changelog";
 import { fmtDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-/** What's new on Fashion Flow, and what's planned next — mirrors Zoho's "Recent Updates" tab.
+/** What's new on Flow >, and what's planned next — mirrors Zoho's "Recent Updates" tab.
  *  See src/lib/changelog.ts for where the content itself lives and how it's kept up to date. */
 export function RecentUpdatesTab() {
   return (

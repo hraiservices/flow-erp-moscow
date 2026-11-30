@@ -1,4 +1,4 @@
-/* Fashion Flow — Service Worker */
+/* Flow > — Service Worker */
 /* Bump the cache name on every release to force a refresh. v2 also exists to purge the caches
    written by v1, whose fetch handler could poison a request permanently (see below). */
 var CACHE = "fashion-flow-v2";
@@ -111,7 +111,7 @@ self.addEventListener("fetch", function (e) {
    to a generic notification if the payload is missing/unparseable so a malformed push never
    silently does nothing. */
 self.addEventListener("push", function (e) {
-  var data = { title: "Fashion Flow", body: "You have a new notification.", url: "/dashboard", critical: false };
+  var data = { title: "Flow >", body: "You have a new notification.", url: "/dashboard", critical: false };
   try {
     if (e.data) data = Object.assign(data, e.data.json());
   } catch {

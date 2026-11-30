@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
 /**
- * Fashion Flow's Android/iOS shell — a thin native wrapper around a deployed web app
+ * Flow >'s Android/iOS shell — a thin native wrapper around a deployed web app
  * (server.url below), not a separate offline bundle. This is the standard Capacitor pattern for
  * an app with real server-side rendering, auth and API routes (this one has all three): rather
  * than statically exporting the Next.js app into webDir and losing all of that, the native shell
@@ -19,8 +19,8 @@ import type { CapacitorConfig } from "@capacitor/cli";
  * still point server.url directly at that customer's URL instead, skipping this gateway entirely.
  */
 const config: CapacitorConfig = {
-  appId: "app.fashionflow.mobile",
-  appName: "Fashion Flow",
+  appId: "app.flowmoscow.mobile",
+  appName: "Flow >",
   // Required by the Capacitor CLI even in server.url mode — never actually loaded, see www/index.html.
   webDir: "www",
   server: {

@@ -22,7 +22,7 @@ export const revalidate = 3600;
 // /api/branding/icon), so this composes a proper 1200x630 OG image from it rather than leaving
 // link previews stuck on placeholder branding. Next.js wires this up to every page under the
 // root layout automatically via the opengraph-image file convention — no metadata export needed.
-const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || "Fashion Flow";
+const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || "Flow >";
 
 /**
  * Best-effort shop lookup — returns null (never throws) when the Supabase env vars aren't
@@ -30,7 +30,7 @@ const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || "Fashion Flow";
  * prerender this route at build time (see `revalidate` above): an unhandled throw here doesn't
  * just fall back to a plain OG image, it takes down the ENTIRE production build (a real
  * incident this comment documents), so a missing/misconfigured Supabase env must degrade to
- * the generic Fashion Flow branding below, not crash `next build`.
+ * the generic Flow > branding below, not crash `next build`.
  */
 async function fetchShopBranding(): Promise<{ name?: string; logoDataUrl?: string | null } | null> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

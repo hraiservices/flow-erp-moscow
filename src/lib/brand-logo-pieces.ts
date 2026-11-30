@@ -1,5 +1,5 @@
 /**
- * The Fashion Flow wordmark cut into its 17 separate shapes — seven letters, the dot on the "i",
+ * The Flow > wordmark cut into its 17 separate shapes — seven letters, the dot on the "i",
  * the second line's F / l / o / w, its four coloured dots, and the red arrow — so each can animate
  * on its own. Every piece is a transparent WebP in public/brand/logo/, and its box is given as a
  * percentage of the whole logo, so they line up exactly at any size (together they rebuild the

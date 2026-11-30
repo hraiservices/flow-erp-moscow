@@ -174,7 +174,7 @@ export function OrdersListDocument({
         )}
 
         <View style={styles.footer} fixed>
-          <Text>{shopName || "Your Company"} — Generated from Fashion Flow</Text>
+          <Text>{shopName || "Your Company"} — Generated from {"Flow >"}</Text>
           {t.showPageNumbers && <Text render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />}
         </View>
       </Page>

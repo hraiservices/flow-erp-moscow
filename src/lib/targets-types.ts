@@ -55,7 +55,7 @@ export interface LeadDto {
   /** How many pieces; 0 means not given. */
   pieces: number;
   /** Which of the shop's Settings > Leads categories this is — null until someone sets it
-   *  (needs add_lead_type.sql). "Stitching Customer", "App Sale (Fashion Flow)", etc. */
+   *  (needs add_lead_type.sql). "Stitching Customer", "App Sale (Flow >)", etc. */
   leadType: string | null;
   wonAt: string | null;
   lostAt: string | null;

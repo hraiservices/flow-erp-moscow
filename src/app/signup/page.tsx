@@ -90,7 +90,7 @@ export default function SignupRequestPage() {
               )}
             </div>
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">{shop?.name || "Fashion Flow"}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">{shop?.name || "Flow >"}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{done ? "Request received!" : "Get your own shop set up"}</p>
         </div>
 

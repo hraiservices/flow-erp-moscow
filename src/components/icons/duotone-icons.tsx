@@ -15,7 +15,7 @@ import type { ComponentType } from "react";
 // reads as decoration, not affordance — every mature app (Linear, Gmail, Notion) keeps button
 // icons thin even where nav/identity icons are bolder.
 //
-// Fill is color-coded from the FashionFlow logo's own six letter colors, one per concept, always
+// Fill is color-coded from the Flow > logo's own six letter colors, one per concept, always
 // on — not just on hover/active — per the "always colorful" direction the user picked. The bold
 // outline path stays `currentColor`, inheriting whatever neutral ink the surrounding context
 // already sets (sidebar's muted/active text color, a StatCard tone's icon color, etc.) — same as

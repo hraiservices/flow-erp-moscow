@@ -1,4 +1,4 @@
-package app.fashionflow.mobile;
+package app.flowmoscow.mobile;
 
 import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;

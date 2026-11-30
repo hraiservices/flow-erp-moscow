@@ -49,7 +49,7 @@ export function PushNotificationsSection() {
         <p className="text-sm text-muted-foreground">
           {state === "denied"
             ? isNativePlatform()
-              ? "Notifications are blocked for this app — enable them in your phone's Settings → Apps → Fashion Flow → Notifications to turn this on."
+              ? "Notifications are blocked for this app — enable them in your phone's Settings → Apps → Flow > → Notifications to turn this on."
               : "Notifications are blocked for this site in your browser settings — enable them there to turn this on."
             : "Get notified on this device for things like the daily briefing. Applies only to this device, not your whole account."}
         </p>

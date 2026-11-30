@@ -61,7 +61,7 @@ function acceptable(f: File): string | null {
 }
 
 /**
- * "Share to Fashion Flow": where files shared from WhatsApp land. Pick the lead (or add a new one), and the
+ * "Share to Flow >": where files shared from WhatsApp land. Pick the lead (or add a new one), and the
  * photos, voice notes, designs, PDFs, a chat export and any shared text go onto it in one step.
  */
 export default function SharePage() {
@@ -160,8 +160,8 @@ export default function SharePage() {
           {nothing && (
             <div className="space-y-2 rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
               <p className="font-medium text-foreground">Nothing shared yet</p>
-              <p>In WhatsApp, open the chat, select the photos or voice notes (long-press), tap Share, and choose Fashion Flow. Or use the button below to pick files from this phone.</p>
-              <p>To bring a whole conversation, open the chat → ⋮ → More → Export chat, then share the file to Fashion Flow.</p>
+              <p>In WhatsApp, open the chat, select the photos or voice notes (long-press), tap Share, and choose {"Flow >"}. Or use the button below to pick files from this phone.</p>
+              <p>To bring a whole conversation, open the chat → ⋮ → More → Export chat, then share the file to {"Flow >"}.</p>
             </div>
           )}
 

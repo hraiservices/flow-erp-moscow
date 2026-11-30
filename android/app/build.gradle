@@ -19,10 +19,10 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "app.fashionflow.mobile"
+    namespace = "app.flowmoscow.mobile"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "app.fashionflow.mobile"
+        applicationId "app.flowmoscow.mobile"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
