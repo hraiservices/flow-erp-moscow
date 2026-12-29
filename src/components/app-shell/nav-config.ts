@@ -13,6 +13,7 @@ import {
   User,
   CalendarCheck,
   Target,
+  Workflow,
 } from "lucide-react";
 import {
   HouseDuotoneIcon,
@@ -252,6 +253,9 @@ export const MANUFACTURING_NAV_ITEM: NavFlatItem = { href: "/manufacturing", lab
 
 /** Admin/Manager only — gated on user.perms.useChatbot in nav-content.tsx, not a role-restriction list. */
 export const COPILOT_NAV_ITEM: NavFlatItem = { href: "/copilot", label: "AI Copilot", icon: Sparkles };
+
+/** Owner-defined flows and stages; the account owner sets them up on first use. */
+export const FLOW_NAV_ITEM: NavFlatItem = { href: "/flow", label: "Business Flow", icon: Workflow };
 
 /** Gated on user.perms.usePOS in nav-content.tsx. */
 export const POS_NAV_ITEM: NavFlatItem = { href: "/pos", label: "POS", icon: ScanBarcode };

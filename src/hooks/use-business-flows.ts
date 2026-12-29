@@ -1,0 +1,39 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { createClient } from "@/lib/supabase/client";
+import { mapFlowRows, mapItemRow, type BusinessFlow, type FlowItem } from "@/lib/flow-types";
+
+const untyped = () => createClient() as unknown as SupabaseClient;
+
+async function fetchFlows(): Promise<BusinessFlow[]> {
+  const db = untyped();
+  const [flows, stages] = await Promise.all([db.from("business_flows").select("*"), db.from("flow_stages").select("*")]);
+  if (flows.error) throw flows.error;
+  if (stages.error) throw stages.error;
+  return mapFlowRows(flows.data ?? [], stages.data ?? []);
+}
+
+/** Every flow the owner has defined, each with its ordered stages. */
+export function useBusinessFlows() {
+  return useQuery({ queryKey: ["business-flows"], queryFn: fetchFlows, staleTime: 15_000 });
+}
+
+async function fetchItems(): Promise<FlowItem[]> {
+  const { data, error } = await untyped().from("flow_items").select("*").order("created_at", { ascending: false }).limit(20_000);
+  if (error) throw error;
+  return (data ?? []).map(mapItemRow);
+}
+
+export function useFlowItems() {
+  return useQuery({ queryKey: ["flow-items"], queryFn: fetchItems, staleTime: 10_000 });
+}
+
+/** POST/PATCH/DELETE helper for the flow API routes — throws the server's error message. */
+export async function flowApi<T = unknown>(url: string, method: "POST" | "PATCH" | "DELETE", body?: unknown): Promise<T> {
+  const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const json = (await res.json().catch(() => ({}))) as { error?: string };
+  if (!res.ok) throw new Error(json.error || `Request failed (${res.status})`);
+  return json as T;
+}

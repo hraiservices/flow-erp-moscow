@@ -29,6 +29,7 @@ import {
   SETTINGS_GROUP,
   EMPLOYEES_GROUP,
   MANUFACTURING_NAV_ITEM,
+  FLOW_NAV_ITEM,
   COPILOT_NAV_ITEM,
   POS_NAV_ITEM,
   TARGETS_NAV_ITEM,
@@ -54,6 +55,7 @@ const ROOT_DEFAULTS: { id: string; kind: "flat" | "group" }[] = [
   { id: "/orders?view=board", kind: "flat" as const },
   { id: `group:${ORDERS_GROUP.id}`, kind: "group" as const },
   { id: "/orders?type=alteration", kind: "flat" as const },
+  { id: FLOW_NAV_ITEM.href, kind: "flat" as const },
   { id: "/crm", kind: "flat" as const },
   { id: `group:${REPORTS_GROUP.id}`, kind: "group" as const },
   { id: PAYMENTS_RECEIVED_NAV_ITEM.href, kind: "flat" as const },
@@ -72,7 +74,7 @@ const ROOT_DEFAULTS: { id: string; kind: "flat" | "group" }[] = [
 const ROOT_DEFAULT_IDS = ROOT_DEFAULTS.map((n) => n.id);
 
 const FLAT_ITEM_BY_HREF = new Map<string, NavFlatItem>(
-  [...PRIMARY_NAV, ...SECONDARY_NAV, MANUFACTURING_NAV_ITEM, COPILOT_NAV_ITEM, POS_NAV_ITEM, TARGETS_NAV_ITEM, PAYMENTS_RECEIVED_NAV_ITEM].map((i) => [i.href, i])
+  [...PRIMARY_NAV, ...SECONDARY_NAV, MANUFACTURING_NAV_ITEM, FLOW_NAV_ITEM, COPILOT_NAV_ITEM, POS_NAV_ITEM, TARGETS_NAV_ITEM, PAYMENTS_RECEIVED_NAV_ITEM].map((i) => [i.href, i])
 );
 
 export function findLeafAnywhere(href: string): NavLeaf | undefined {
