@@ -121,7 +121,6 @@ const WIDGET_MODULE: Record<string, ModuleId | null> = {
   "needs-me": null,
   "needs-attention": null,
   "recent-orders": null,
-  "tailor-load": null,
   "my-targets": "targets",
   "todays-work": "targets",
   "pipeline-value": "targets",

@@ -1,6 +1,6 @@
 "use client";
 
-import { Scissors, Banknote, Boxes, Truck, Factory } from "lucide-react";
+import { Banknote, Boxes, Truck, Factory } from "lucide-react";
 import { ShoppingBagDuotoneIcon, WalletDuotoneIcon, WarningDuotoneIcon } from "@/components/icons/duotone-icons";
 import { useDashboardStats } from "@/hooks/use-dashboard-stats";
 import { useSalesInvoices } from "@/hooks/use-sales-invoices";
@@ -14,23 +14,6 @@ import { StatCard } from "@/components/ui/stat-card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /** Small KPI tiles for the newer modules — each self-fetches so it can be shown/hidden independently. */
-
-export function StitchingDuesWidget() {
-  const { stats, isLoading } = useDashboardStats();
-  if (isLoading || !stats) return <Skeleton className="h-24 w-full" />;
-  const billed = stats.totalRev;
-  const collectedPct = billed > 0 ? ((billed - stats.totalPending) / billed) * 100 : 0;
-  return (
-    <StatCard
-      label="Stitching Dues"
-      value={inr(stats.totalPending)}
-      icon={Scissors}
-      tone={stats.totalPending > 0 ? "warning" : "default"}
-      href="/reports/aging"
-      progress={billed > 0 ? { percent: collectedPct, caption: `Collected of ${inr(billed)} billed` } : undefined}
-    />
-  );
-}
 
 export function SalesDuesWidget() {
   const { data: invoices, isLoading } = useSalesInvoices();
