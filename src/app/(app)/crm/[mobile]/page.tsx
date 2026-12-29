@@ -498,10 +498,8 @@ function CustomerProfileView({ params }: { params: Promise<{ mobile: string }> }
         <TabsContent value="transactions" className="pt-2">
           <CustomerTransactions
             mobile={mobile}
-            orders={custOrders}
             invoices={custInvoices}
             payments={paymentRows}
-            orderDue={outstanding}
             invoiceDue={salesDue}
             totalPaid={totalPaid}
             canRecordPayment={!!user?.perms.managePayments && combinedDue > 0}

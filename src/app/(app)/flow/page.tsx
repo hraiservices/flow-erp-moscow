@@ -26,7 +26,8 @@ export default function BusinessFlowPage() {
   const { data: user } = useCurrentUser();
   const isOwner = user?.role === "admin";
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [adding, setAdding] = useState(false);
+  // "/flow?customer=<mobile>" (from a customer page) opens the new-item form for that customer.
+  const [adding, setAdding] = useState(() => typeof window !== "undefined" && !!new URLSearchParams(window.location.search).get("customer"));
 
   const flow: BusinessFlow | undefined = flows?.find((f) => f.id === activeId) ?? flows?.[0];
   const flowItems = useMemo(() => (items ?? []).filter((i) => i.flowId === flow?.id), [items, flow?.id]);
@@ -141,7 +142,7 @@ export default function BusinessFlowPage() {
 function NewItemForm({ flow, onClose }: { flow: BusinessFlow; onClose: () => void }) {
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
-  const [f, setF] = useState({ title: "", customerName: "", customerMobile: "", amount: "", advance: "", dueDate: "", notes: "" });
+  const [f, setF] = useState({ title: "", customerName: "", customerMobile: typeof window === "undefined" ? "" : (new URLSearchParams(window.location.search).get("customer") ?? ""), amount: "", advance: "", dueDate: "", notes: "" });
   const [custom, setCustom] = useState<Record<string, unknown>>({});
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF((p) => ({ ...p, [k]: e.target.value }));
 

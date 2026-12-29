@@ -9,8 +9,8 @@ import { inr, fmtDate } from "@/lib/format";
 import { INVOICE_STATUS_LABELS } from "@/lib/sales";
 import type { SalesInvoiceWithBalance } from "@/hooks/use-sales-invoices";
 import type { PaymentReceivedRow, PaymentSource } from "@/lib/payments-received";
-import type { Order } from "@/lib/types";
-import { StageBadge, DueBadge } from "@/components/orders/stage-badge";
+import { useBusinessFlows, useFlowItems } from "@/hooks/use-business-flows";
+import type { FlowItem, FlowStage } from "@/lib/flow-types";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DateText } from "@/components/ui/date-text";
@@ -50,24 +50,24 @@ const SECTION_IDS: Record<SectionKey, string> = { orders: "tx-orders", invoices:
  */
 export function CustomerTransactions({
   mobile,
-  orders,
   invoices,
   payments,
-  orderDue,
   invoiceDue,
   totalPaid,
   canRecordPayment,
 }: {
   mobile: string;
-  /** Newest first. */
-  orders: Order[];
   invoices: SalesInvoiceWithBalance[];
   payments: PaymentReceivedRow[];
-  orderDue: number;
   invoiceDue: number;
   totalPaid: number;
   canRecordPayment: boolean;
 }) {
+  const flows = useBusinessFlows();
+  const allItems = useFlowItems();
+  const stageById = new Map<string, FlowStage>((flows.data ?? []).flatMap((f) => f.stages.map((st) => [st.id, st] as const)));
+  const orders = (allItems.data ?? []).filter((i) => i.customerMobile === mobile);
+  const orderDue = orders.reduce((t, i) => t + Math.max(0, i.amount - i.advance), 0);
   const [open, setOpen] = useState<Record<SectionKey, boolean>>({ orders: true, invoices: true, payments: true });
 
   function goTo(key: SectionKey) {
@@ -92,6 +92,7 @@ export function CustomerTransactions({
       <OrdersSection
         mobile={mobile}
         orders={orders}
+        stageById={stageById}
         due={orderDue}
         open={open.orders}
         onToggle={() => setOpen((p) => ({ ...p, orders: !p.orders }))}
@@ -217,48 +218,33 @@ function rowNavigate(router: ReturnType<typeof useRouter>, href: string) {
 
 /* ───────────────────────────── Orders ───────────────────────────── */
 
-type OrderFilter = "all" | "new" | "alteration";
-const ORDER_FILTER_LABELS: Record<OrderFilter, string> = { all: "All", new: "Stitching", alteration: "Alterations" };
-
-function OrdersSection({ mobile, orders, due, open, onToggle }: { mobile: string; orders: Order[]; due: number; open: boolean; onToggle: () => void }) {
+function OrdersSection({ mobile, orders, stageById, due, open, onToggle }: { mobile: string; orders: FlowItem[]; stageById: Map<string, FlowStage>; due: number; open: boolean; onToggle: () => void }) {
   const router = useRouter();
-  const [filter, setFilter] = useState<OrderFilter>("all");
   const date = useDateSort();
-  const filtered = filter === "all" ? orders : orders.filter((o) => o.orderType === filter);
-  const sorted = date.asc ? [...filtered].reverse() : filtered;
-  const { page, setPage, slice } = usePaged(sorted, `${filter}-${date.asc}`);
-  const garments = (o: Order) => (o.garments || []).map((g) => g.type).join(", ") || "—";
+  const sorted = date.asc ? [...orders].reverse() : orders;
+  const { page, setPage, slice } = usePaged(sorted, `${date.asc}`);
+  const balance = (o: FlowItem) => Math.max(0, o.amount - o.advance);
+  const stageBadge = (o: FlowItem) => {
+    const st = stageById.get(o.stageId);
+    return st ? (
+      <span className="rounded-full px-2 py-0.5 text-[11px] font-medium text-white" style={{ backgroundColor: st.color }}>
+        {st.name}
+      </span>
+    ) : null;
+  };
 
   return (
     <SectionShell
       id={SECTION_IDS.orders}
       title="Orders"
-      count={filtered.length}
+      count={orders.length}
       open={open}
       onToggle={onToggle}
       total={due > 0 ? <span className="text-sm font-semibold tabular-nums text-red-600 dark:text-red-400">{inr(due)} due</span> : null}
-      controls={
-        orders.length > 0 ? (
-          <Select value={filter} onValueChange={(v) => v && setFilter(v as OrderFilter)}>
-            <SelectTrigger className="w-auto gap-1">
-              <SelectValue>Type: {ORDER_FILTER_LABELS[filter]}</SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {(Object.keys(ORDER_FILTER_LABELS) as OrderFilter[]).map((k) => (
-                <SelectItem key={k} value={k}>
-                  {ORDER_FILTER_LABELS[k]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        ) : null
-      }
-      action={<NewButton href={`/orders/new?mobile=${mobile}`} label="New" />}
+      action={<NewButton href={`/flow?customer=${mobile}`} label="New" />}
     >
       {orders.length === 0 ? (
         <EmptyState icon={ReceiptDuotoneIcon} title="No orders yet" className="border-0" />
-      ) : filtered.length === 0 ? (
-        <EmptyState icon={ReceiptDuotoneIcon} title={filter === "alteration" ? "No alterations yet" : "No stitching orders yet"} className="border-0" />
       ) : (
         <>
           <div className="hidden sm:block">
@@ -268,9 +254,9 @@ function OrdersSection({ mobile, orders, due, open, onToggle }: { mobile: string
                   <SortableTableHead sortKey="date" currentSort={date.sort} onSort={date.toggle}>
                     Date
                   </SortableTableHead>
-                  <TableHead>Order #</TableHead>
-                  <TableHead>Garments</TableHead>
-                  <TableHead>Delivery</TableHead>
+                  <TableHead>Number</TableHead>
+                  <TableHead>Item</TableHead>
+                  <TableHead>Due</TableHead>
                   <TableHead>Stage</TableHead>
                   <TableHead className="text-right">Amount</TableHead>
                   <TableHead className="text-right">Balance due</TableHead>
@@ -278,27 +264,22 @@ function OrdersSection({ mobile, orders, due, open, onToggle }: { mobile: string
               </TableHeader>
               <TableBody>
                 {slice.map((o) => (
-                  <TableRow key={o.id} className="cursor-pointer" onClick={rowNavigate(router, `/orders/${o.id}`)}>
+                  <TableRow key={o.id} className="cursor-pointer" onClick={rowNavigate(router, "/flow")}>
                     <TableCell className="whitespace-nowrap">
-                      <DateText>{fmtDate(o.inDate)}</DateText>
+                      <DateText>{fmtDate(o.createdAt)}</DateText>
                     </TableCell>
                     <TableCell className="whitespace-nowrap">
-                      <Link href={`/orders/${o.id}`} className={linkClass}>
-                        {o.id}
+                      <Link href="/flow" className={linkClass}>
+                        {o.number}
                       </Link>
                     </TableCell>
-                    <TableCell className="max-w-56 truncate text-muted-foreground">{garments(o)}</TableCell>
+                    <TableCell className="max-w-56 truncate text-muted-foreground">{o.title || "—"}</TableCell>
                     <TableCell className="whitespace-nowrap">
-                      <DateText>{o.deliveryDate ? fmtDate(o.deliveryDate) : "—"}</DateText>
+                      <DateText>{o.dueDate ? fmtDate(o.dueDate) : "—"}</DateText>
                     </TableCell>
-                    <TableCell>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <StageBadge stage={o.status} size="sm" />
-                        <DueBadge order={o} />
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">{inr(o.total)}</TableCell>
-                    <TableCell className={cn("text-right tabular-nums", o.balance > 0 ? "font-medium text-red-600 dark:text-red-400" : "text-muted-foreground")}>{inr(o.balance)}</TableCell>
+                    <TableCell>{stageBadge(o)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{inr(o.amount)}</TableCell>
+                    <TableCell className={cn("text-right tabular-nums", balance(o) > 0 ? "font-medium text-red-600 dark:text-red-400" : "text-muted-foreground")}>{inr(balance(o))}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -307,20 +288,20 @@ function OrdersSection({ mobile, orders, due, open, onToggle }: { mobile: string
 
           <MobileRecordList className="p-3">
             {slice.map((o) => (
-              <MobileRecordCard key={o.id} onClick={() => router.push(`/orders/${o.id}`)}>
+              <MobileRecordCard key={o.id} onClick={() => router.push("/flow")}>
                 <MobileRecordHeader
                   title={
                     <span className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-primary">{o.id}</span>
-                      <StageBadge stage={o.status} size="sm" />
+                      <span className="text-primary">{o.number}</span>
+                      {stageBadge(o)}
                     </span>
                   }
-                  subtitle={garments(o)}
-                  value={inr(o.total)}
+                  subtitle={o.title || "—"}
+                  value={inr(o.amount)}
                 />
-                <MobileRecordRow label="Date" value={<DateText>{fmtDate(o.inDate)}</DateText>} />
-                {o.deliveryDate && <MobileRecordRow label="Delivery" value={<DateText>{fmtDate(o.deliveryDate)}</DateText>} />}
-                {o.balance > 0 && <MobileRecordRow label="Balance due" value={inr(o.balance)} valueClassName="text-red-600 dark:text-red-400" />}
+                <MobileRecordRow label="Date" value={<DateText>{fmtDate(o.createdAt)}</DateText>} />
+                {o.dueDate && <MobileRecordRow label="Due" value={<DateText>{fmtDate(o.dueDate)}</DateText>} />}
+                {balance(o) > 0 && <MobileRecordRow label="Balance due" value={inr(balance(o))} valueClassName="text-red-600 dark:text-red-400" />}
               </MobileRecordCard>
             ))}
           </MobileRecordList>

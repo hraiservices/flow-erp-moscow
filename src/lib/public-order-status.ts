@@ -1,111 +1,127 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database, Json } from "@/lib/supabase/database.types";
-import { STAGES, type Stage } from "@/lib/business-rules";
+import { createServiceClient } from "@/lib/supabase/service";
+import { mapItemRow, mapStageRow, type FlowStage } from "@/lib/flow-types";
 
-export interface PublicOrderStatusGarment {
-  type: string;
-  no: number | null;
-  amount: number | null;
+/** One step of an item's journey, in the order the owner defined the flow's stages. */
+export interface PublicTimelineStep {
+  name: string;
+  color: string;
+  done: boolean;
+  /** When the item reached this step (empty if not yet / unknown). */
+  when: string;
 }
 
-export interface PublicOrderStatusOrder {
+export interface PublicFlowItem {
   id: string;
-  deliveryDate: string;
+  number: string;
+  title: string;
+  flowName: string;
+  dueDate: string | null;
   total: number;
   advance: number;
   balance: number;
-  status: Stage;
-  special: string;
-  history: string[];
-  images: string[];
-  reworkFlag: boolean;
-  reworkReason: string;
-  garments: PublicOrderStatusGarment[];
+  stageName: string;
+  stageColor: string;
+  isFinal: boolean;
+  timeline: PublicTimelineStep[];
 }
 
 export interface PublicCustomerOrderStatus {
   customerName: string;
   loyaltyPoints: number;
-  measurements: Record<string, Json>;
-  orders: PublicOrderStatusOrder[];
+  items: PublicFlowItem[];
   shopName: string;
   shopPhone: string;
   shopLogoDataUrl: string | null;
-  /** Total outstanding balance across this customer's product-sales invoices (drafts and
-   *  credited amounts excluded) — the "Product Sale" half of the combined dues figure shown at
-   *  the top of the page. The "Stitching Orders" half is just the sum of orders[].balance. */
+  /** Outstanding balance on this customer's product-sales invoices (drafts excluded). */
   salesDue: number;
-  /** Whether loyaltyPoints clears the shop's minRedeem threshold — mirrors computeRedemption(). */
-  canRedeemPoints: boolean;
-  /** ₹ discount available if the customer redeems now, capped at what they still owe. */
-  maxPointsDiscount: number;
 }
 
-interface RawPublicOrderStatusOrder extends Omit<PublicOrderStatusOrder, "status"> {
-  status: string;
-}
+/* eslint-disable @typescript-eslint/no-explicit-any -- flow tables are not in the generated types yet */
+/** The customer-facing tracking page: everything behind one customer's secret link token — their
+ *  Business Flow items with each flow's own stage names, and what they still owe. Read with the
+ *  service client because the page is public; the token is the only way in. Returns null for an
+ *  unknown token. */
+export async function fetchPublicOrderStatus(token: string, client?: SupabaseClient | null): Promise<PublicCustomerOrderStatus | null> {
+  const db = (client ?? createServiceClient()) as SupabaseClient | null;
+  if (!db) return null;
+  if (!/^[0-9a-f-]{32,40}$/i.test(token)) return null;
 
-interface GetCustomerOrderStatusResult {
-  customerName: string;
-  loyaltyPoints: number;
-  measurements: Record<string, Json> | null;
-  orders: RawPublicOrderStatusOrder[] | null;
-  shopName: string;
-  shopPhone: string;
-  shopLogoDataUrl: string | null;
-  salesDue: number | null;
-  canRedeemPoints: boolean | null;
-  maxPointsDiscount: number | null;
-}
+  const { data: customer } = await db.from("customers").select("name, mobile, loyalty_points").eq("share_token", token).maybeSingle();
+  if (!customer) return null;
 
-/** Calls the security-definer `get_customer_order_status` RPC — the only anon-reachable entry
- *  point for a customer's order-status link. Returns null for an unknown/revoked token, same
- *  as fetchPublicInvoice. */
-export async function fetchPublicOrderStatus(supabase: SupabaseClient<Database>, token: string): Promise<PublicCustomerOrderStatus | null> {
-  const { data, error } = await supabase.rpc("get_customer_order_status", { p_token: token });
-  if (error || !data) return null;
+  const [itemsRes, flowsRes, stagesRes, shopRes, invRes] = await Promise.all([
+    db.from("flow_items").select("*").eq("customer_mobile", customer.mobile).order("created_at", { ascending: false }),
+    db.from("business_flows").select("id, name"),
+    db.from("flow_stages").select("*"),
+    db.from("app_settings").select("value").eq("key", "shop").maybeSingle(),
+    db.from("sales_invoices").select("id, total").eq("customer_mobile", customer.mobile).neq("doc_status", "draft"),
+  ]);
 
-  const result = data as unknown as GetCustomerOrderStatusResult;
+  const flowName = new Map<string, string>((flowsRes.data ?? []).map((f: any) => [f.id, f.name]));
+  const stagesByFlow = new Map<string, FlowStage[]>();
+  for (const s of (stagesRes.data ?? []).map(mapStageRow)) stagesByFlow.set(s.flowId, [...(stagesByFlow.get(s.flowId) ?? []), s]);
+  for (const list of stagesByFlow.values()) list.sort((a, b) => a.position - b.position);
+
+  const rows = (itemsRes.data ?? []).map(mapItemRow);
+  const historyRes = rows.length
+    ? await db.from("flow_item_history").select("item_id, to_stage_id, changed_at").in("item_id", rows.map((r) => r.id)).order("changed_at", { ascending: true })
+    : { data: [] as any[] };
+  const reached = new Map<string, string>(); // `${itemId}|${stageId}` -> latest time
+  for (const h of historyRes.data ?? []) reached.set(`${h.item_id}|${h.to_stage_id}`, h.changed_at);
+
+  const items: PublicFlowItem[] = rows.map((r) => {
+    const stages = stagesByFlow.get(r.flowId) ?? [];
+    const idx = stages.findIndex((s) => s.id === r.stageId);
+    const cur = stages[idx];
+    return {
+      id: r.id,
+      number: r.number,
+      title: r.title,
+      flowName: flowName.get(r.flowId) ?? "",
+      dueDate: r.dueDate,
+      total: r.amount,
+      advance: r.advance,
+      balance: Math.max(0, r.amount - r.advance),
+      stageName: cur?.name ?? "",
+      stageColor: cur?.color ?? "#64748b",
+      isFinal: !!cur?.isFinal,
+      timeline: stages.map((s, i) => ({
+        name: s.name,
+        color: s.color,
+        done: idx >= 0 && i <= idx,
+        when: reached.get(`${r.id}|${s.id}`) ?? (i === 0 && idx >= 0 ? r.createdAt : ""),
+      })),
+    };
+  });
+
+  // Product-sales dues: invoice total minus credit notes minus payments, floored at 0 per invoice.
+  let salesDue = 0;
+  const invoices = invRes.data ?? [];
+  if (invoices.length) {
+    const ids = invoices.map((i: any) => i.id);
+    const [credits, pays] = await Promise.all([
+      db.from("sales_credit_notes").select("invoice_id, total").in("invoice_id", ids),
+      db.from("sales_payments").select("invoice_id, amount").in("invoice_id", ids),
+    ]);
+    const sum = (rows: any[] | null, key: string, f: string) => {
+      const m = new Map<string, number>();
+      for (const r of rows ?? []) m.set(r[key], (m.get(r[key]) ?? 0) + Number(r[f] ?? 0));
+      return m;
+    };
+    const c = sum(credits.data, "invoice_id", "total");
+    const p = sum(pays.data, "invoice_id", "amount");
+    for (const i of invoices as any[]) salesDue += Math.max(0, Math.max(0, Number(i.total) - (c.get(i.id) ?? 0)) - (p.get(i.id) ?? 0));
+  }
+
+  const shop = (shopRes.data?.value ?? {}) as { name?: string; phone?: string; logoDataUrl?: string };
   return {
-    customerName: result.customerName || "",
-    loyaltyPoints: result.loyaltyPoints || 0,
-    measurements: result.measurements || {},
-    // Same defensive fallback as mapOrderRow: legacy "trial" folds into "ready", anything
-    // else unrecognised falls back to "received" rather than throwing on an unknown
-    // STAGE_META lookup and white-screening this public page.
-    orders: (result.orders || []).map((o) => ({
-      ...o,
-      status: (o.status === "trial" ? "ready" : STAGES.includes(o.status as Stage) ? (o.status as Stage) : "received") as Stage,
-    })),
-    shopName: result.shopName || "",
-    shopPhone: result.shopPhone || "",
-    shopLogoDataUrl: result.shopLogoDataUrl || null,
-    salesDue: result.salesDue || 0,
-    canRedeemPoints: result.canRedeemPoints || false,
-    maxPointsDiscount: result.maxPointsDiscount || 0,
-  };
-}
-
-export interface ParsedHistoryEntry {
-  emoji: string;
-  label: string;
-  when: string;
-}
-
-/** Turns an internal history line — `${emoji} ${label} — ${fmtNow()} by ${userName}`, with
- *  optional trailing ` · ...` staff-facing badges (payment method, loyalty points applied) —
- *  into what a customer should see: just the stage and when it happened. Staff attribution and
- *  the trailing badges are internal detail, not something a customer's status page shows. */
-export function parseHistoryLine(line: string): ParsedHistoryEntry {
-  const mainClause = line.split(" · ")[0];
-  const withoutAttribution = mainClause.replace(/ by .+$/, "");
-  const dashIdx = withoutAttribution.indexOf(" — ");
-  const stagePart = dashIdx >= 0 ? withoutAttribution.slice(0, dashIdx) : withoutAttribution;
-  const when = dashIdx >= 0 ? withoutAttribution.slice(dashIdx + 3) : "";
-  const spaceIdx = stagePart.indexOf(" ");
-  return {
-    emoji: spaceIdx >= 0 ? stagePart.slice(0, spaceIdx) : "",
-    label: spaceIdx >= 0 ? stagePart.slice(spaceIdx + 1) : stagePart,
-    when,
+    customerName: customer.name || "",
+    loyaltyPoints: Number(customer.loyalty_points ?? 0),
+    items,
+    shopName: shop.name ?? "",
+    shopPhone: shop.phone ?? "",
+    shopLogoDataUrl: shop.logoDataUrl || null,
+    salesDue,
   };
 }
