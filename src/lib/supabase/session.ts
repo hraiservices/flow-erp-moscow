@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/lib/supabase/database.types";
 import { isRestrictedRoute, isRestrictedRole, RESTRICTED_FALLBACK_ROUTE } from "@/lib/permissions";
-import { REPORTS_GROUP, resolveReportSection, SETTINGS_GROUP, EMPLOYEES_GROUP, ORDERS_GROUP } from "@/components/app-shell/nav-config";
+import { REPORTS_GROUP, resolveReportSection, SETTINGS_GROUP, EMPLOYEES_GROUP } from "@/components/app-shell/nav-config";
 import { DEFAULT_ENTITLEMENTS, ROUTE_MODULE_PREFIXES, isModuleEnabled, isReportEnabled, isSettingEnabled, type ModuleEntitlements } from "@/lib/entitlements";
 import { getCachedAppSetting } from "@/lib/supabase/app-settings-cache";
 
@@ -116,8 +116,7 @@ export async function updateSession(request: NextRequest) {
     // every group that can hold a settings leaf is checked here.
     const settingsLeaf =
       SETTINGS_GROUP.children.find((c) => c.href === pathname) ||
-      EMPLOYEES_GROUP.children.find((c) => c.href === pathname) ||
-      ORDERS_GROUP.children.find((c) => c.href === pathname);
+      EMPLOYEES_GROUP.children.find((c) => c.href === pathname);
 
     if (modulePrefix || reportLeaf || settingsLeaf) {
       // Short-TTL cached (app-settings-cache.ts) — this ran on every gated navigation with zero

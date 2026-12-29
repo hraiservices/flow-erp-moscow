@@ -1,10 +1,10 @@
-import { BarChart3, Scissors, ShoppingCart, Users, Package, Truck, Factory, Wallet, type LucideIcon } from "lucide-react";
+import { BarChart3, Workflow, Scissors, ShoppingCart, Users, Package, Truck, Factory, Wallet, type LucideIcon } from "lucide-react";
 
 export const FAVORITES_CATEGORY = "__favorites__";
 
 export const SECTION_ICON: Record<string, LucideIcon> = {
   Summary: BarChart3,
-  "Stitching Orders": Scissors,
+  "Business Flow": Workflow,
   Sales: ShoppingCart,
   Customers: Users,
   Inventory: Package,

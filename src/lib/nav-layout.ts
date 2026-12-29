@@ -20,7 +20,6 @@ import type { IconComponent } from "@/components/app-shell/nav-config";
 import {
   PRIMARY_NAV,
   SECONDARY_NAV,
-  ORDERS_GROUP,
   REPORTS_GROUP,
   EXPENSES_GROUP,
   SALES_GROUP,
@@ -39,7 +38,7 @@ import {
   type NavFlatItem,
 } from "@/components/app-shell/nav-config";
 
-export const MOVABLE_GROUPS: NavGroup[] = [ORDERS_GROUP, REPORTS_GROUP, EXPENSES_GROUP, SALES_GROUP, INVENTORY_GROUP, PURCHASES_GROUP, EMPLOYEES_GROUP, SETTINGS_GROUP];
+export const MOVABLE_GROUPS: NavGroup[] = [REPORTS_GROUP, EXPENSES_GROUP, SALES_GROUP, INVENTORY_GROUP, PURCHASES_GROUP, EMPLOYEES_GROUP, SETTINGS_GROUP];
 
 const GROUP_BY_ID = new Map(MOVABLE_GROUPS.map((g) => [g.id, g]));
 export function getGroup(groupId: string): NavGroup | undefined {
@@ -47,14 +46,11 @@ export function getGroup(groupId: string): NavGroup | undefined {
 }
 
 /** Everything the sidebar can place at the root level, in its built-in default order.
- *  The Stitching Orders group is spliced in right after Board — where the flat "Stitching
- *  Orders" link used to live — rather than spread from PRIMARY_NAV, since PRIMARY_NAV no
- *  longer contains it (it's now ORDERS_GROUP, see nav-config.ts). */
+ *  Business Flow is the first entry after the Dashboard (the old Stitching
+ *  Orders group and Board were removed). PRIMARY_NAV holds it, so it is not spread
+ *  in again here. */
 const ROOT_DEFAULTS: { id: string; kind: "flat" | "group" }[] = [
   { id: "/dashboard", kind: "flat" as const },
-  { id: "/orders?view=board", kind: "flat" as const },
-  { id: `group:${ORDERS_GROUP.id}`, kind: "group" as const },
-  { id: "/orders?type=alteration", kind: "flat" as const },
   { id: FLOW_NAV_ITEM.href, kind: "flat" as const },
   { id: "/crm", kind: "flat" as const },
   { id: `group:${REPORTS_GROUP.id}`, kind: "group" as const },
@@ -74,7 +70,7 @@ const ROOT_DEFAULTS: { id: string; kind: "flat" | "group" }[] = [
 const ROOT_DEFAULT_IDS = ROOT_DEFAULTS.map((n) => n.id);
 
 const FLAT_ITEM_BY_HREF = new Map<string, NavFlatItem>(
-  [...PRIMARY_NAV, ...SECONDARY_NAV, MANUFACTURING_NAV_ITEM, FLOW_NAV_ITEM, COPILOT_NAV_ITEM, POS_NAV_ITEM, TARGETS_NAV_ITEM, PAYMENTS_RECEIVED_NAV_ITEM].map((i) => [i.href, i])
+  [...PRIMARY_NAV, ...SECONDARY_NAV, MANUFACTURING_NAV_ITEM, COPILOT_NAV_ITEM, POS_NAV_ITEM, TARGETS_NAV_ITEM, PAYMENTS_RECEIVED_NAV_ITEM].map((i) => [i.href, i])
 );
 
 export function findLeafAnywhere(href: string): NavLeaf | undefined {
@@ -134,10 +130,7 @@ export function mergeRootOrder(saved: string[] | undefined): string[] {
 const RELOCATED_LEAVES: { href: string; fromGroupId: string; toGroupId: string }[] = [
   { href: "/settings/attendance-payroll", fromGroupId: "settings", toGroupId: "employees" },
   { href: "/settings/leave-policy", fromGroupId: "settings", toGroupId: "employees" },
-  { href: "/settings/tailor-rates", fromGroupId: "settings", toGroupId: "employees" },
   { href: "/settings/users", fromGroupId: "settings", toGroupId: "employees" },
-  { href: "/settings/rates", fromGroupId: "settings", toGroupId: "orders" },
-  { href: "/settings/measurements", fromGroupId: "settings", toGroupId: "orders" },
 ];
 
 /** Full current group membership: saved arrays are the truth; anything never mentioned anywhere lands in its default group. */

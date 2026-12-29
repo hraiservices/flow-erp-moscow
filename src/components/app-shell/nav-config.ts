@@ -7,18 +7,16 @@ import {
   Factory,
   ShoppingCart,
   Sparkles,
-  Scissors,
   UserCog,
   ScanBarcode,
   User,
   CalendarCheck,
   Target,
   Workflow,
+  Bell,
 } from "lucide-react";
 import {
   HouseDuotoneIcon,
-  ClipboardTextDuotoneIcon,
-  SquaresFourDuotoneIcon,
   UsersThreeDuotoneIcon,
   UsersDuotoneIcon,
   ReceiptDuotoneIcon,
@@ -65,34 +63,10 @@ export interface NavFlatItem {
 
 export const PRIMARY_NAV: NavFlatItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: HouseDuotoneIcon, restricted: true },
-  { href: "/orders?view=board", label: "Board", icon: SquaresFourDuotoneIcon },
-  { href: "/orders?type=alteration", label: "Alterations", icon: Scissors, newHref: "/orders/new?type=alteration" },
+  { href: "/flow", label: "Business Flow", icon: Workflow },
   { href: "/crm", label: "Customers", icon: UsersDuotoneIcon, restricted: true, newHref: "/crm/new" },
 ];
 
-/** Stitching Orders as a dropdown: the order list itself plus the measurement search tool. */
-export const ORDERS_GROUP: NavGroup = {
-  id: "orders",
-  label: "Stitching Orders",
-  icon: ClipboardTextDuotoneIcon,
-  children: [
-    { href: "/orders?view=list", label: "All Orders", newHref: "/orders/new" },
-    { href: "/orders/measurements", label: "Search Measurement" },
-    { href: "/orders/try-on", label: "Try-on Preview" },
-    { href: "/settings/rates", label: "Rate Card" },
-    { href: "/settings/measurements", label: "Measurements" },
-    { href: "/settings/expense-categories", label: "Stitching Expense Categories" },
-  ],
-};
-
-/** Rate Card / Measurements / Expense Categories are shop-config pages, gated the same as when
- *  they lived under Settings — everyone can see the order list/measurement search, but only a
- *  non-restricted user should see the config links (the pages themselves also enforce this via
- *  SettingsGuard). */
-export function ordersLeafVisible(href: string, canManageShop: boolean): boolean {
-  if (href === "/settings/rates" || href === "/settings/measurements" || href === "/settings/expense-categories") return canManageShop;
-  return true;
-}
 
 export const REPORTS_GROUP: NavGroup = {
   id: "reports",
@@ -107,28 +81,19 @@ export const REPORTS_GROUP: NavGroup = {
     { href: "/reports/ledger-reconciliation", label: "Ledger Reconciliation", adminOnly: true },
     { href: "/reports/payments-received", label: "Payments Received" },
 
-    { href: "/reports/monthly", label: "Stitching Monthly P&L", section: "Stitching Orders" },
+    { href: "/reports/monthly", label: "Monthly P&L", section: "Business Flow" },
     { href: "/reports/stage-amounts", label: "Stages Wise Amount" },
     { href: "/reports/payment-collection", label: "Payment Collection" },
-    { href: "/reports/custom-garment-rev", label: "Custom Garment Rev" },
-    { href: "/reports/garments", label: "Garment Analysis" },
     { href: "/reports/seasonal-trends", label: "Seasonal Trends" },
-    { href: "/reports/tailors", label: "Tailor Performance" },
-    { href: "/reports/tailor-turnaround", label: "Tailor Turnaround Time" },
     { href: "/reports/staff-efficiency", label: "Staff Efficiency" },
     { href: "/reports/stage-timing", label: "Stage Change Speed" },
-    { href: "/reports/tailor-workload", label: "Tailor Workload" },
-    { href: "/reports/tailor-worksheet", label: "Daily Tailor Worksheet" },
     { href: "/reports/material-availability", label: "Raw Material & Work Available" },
-    { href: "/reports/tailor-payable-details", label: "Tailor Payable Report" },
     { href: "/reports/collections", label: "Collections" },
     { href: "/reports/aging", label: "Balance Aging" },
     { href: "/reports/pending-orders", label: "Pending Orders" },
     { href: "/reports/overdue", label: "Overdue Orders" },
     { href: "/reports/ready-uncollected", label: "Ready & Uncollected" },
     { href: "/reports/today-deliverables", label: "Today Deliverables" },
-    { href: "/reports/rework-rate", label: "Rework Rate" },
-    { href: "/reports/rework-instances", label: "Rework Report" },
     { href: "/reports/deposit-compliance", label: "Deposit Compliance" },
     { href: "/reports/order-profitability", label: "Order Profitability", adminOnly: true },
     { href: "/reports/booking-sources", label: "Booking Sources" },
@@ -140,7 +105,6 @@ export const REPORTS_GROUP: NavGroup = {
     { href: "/reports/daily-employee-activity", label: "Daily Employee Activity" },
     { href: "/reports/employee-commission", label: "Employee Commission" },
     { href: "/reports/payroll-summary", label: "Salary Report" },
-    { href: "/reports/tailor-payables", label: "Tailor Payables" },
 
     { href: "/reports/sales", label: "Sales Summary", section: "Sales" },
     { href: "/reports/sales-pl", label: "Product Sales P&L", adminOnly: true },
@@ -163,7 +127,6 @@ export const REPORTS_GROUP: NavGroup = {
 
     { href: "/reports/inventory", label: "Inventory", section: "Inventory" },
     { href: "/reports/inventory/aging", label: "Aging Inventory" },
-    { href: "/reports/fabric-forecast", label: "Fabric Demand Forecast" },
 
     { href: "/reports/purchases", label: "Payable Summary", section: "Purchases" },
     { href: "/reports/payables/vendor-balance-summary", label: "Vendor Balance Summary" },
@@ -254,8 +217,8 @@ export const MANUFACTURING_NAV_ITEM: NavFlatItem = { href: "/manufacturing", lab
 /** Admin/Manager only — gated on user.perms.useChatbot in nav-content.tsx, not a role-restriction list. */
 export const COPILOT_NAV_ITEM: NavFlatItem = { href: "/copilot", label: "AI Copilot", icon: Sparkles };
 
-/** Owner-defined flows and stages; the account owner sets them up on first use. */
-export const FLOW_NAV_ITEM: NavFlatItem = { href: "/flow", label: "Business Flow", icon: Workflow };
+/** The Business Flow entry (also the first item of PRIMARY_NAV). */
+export const FLOW_NAV_ITEM: NavFlatItem = PRIMARY_NAV[1];
 
 /** Gated on user.perms.usePOS in nav-content.tsx. */
 export const POS_NAV_ITEM: NavFlatItem = { href: "/pos", label: "POS", icon: ScanBarcode };
@@ -321,7 +284,7 @@ export const SETTINGS_GROUP: NavGroup = {
     { href: "/settings/loyalty", label: "Loyalty" },
     { href: "/settings/invoice-terms", label: "Invoice Terms" },
     { href: "/settings/invoice-template", label: "Invoice Template" },
-    { href: "/settings/stitching-order-template", label: "Stitching Order Template" },
+    { href: "/settings/expense-categories", label: "Expense Categories" },
     { href: "/settings/price-lists", label: "Price Lists" },
     { href: "/settings/lead-stages", label: "Lead Stage Names" },
     { href: "/settings/lead-types", label: "Lead Types" },
@@ -370,7 +333,8 @@ export function settingsLeafVisible(
   if (href === "/settings/copilot" || href === "/settings/ai-assist" || href === "/settings/shop-links") return isAdmin;
   if (href === "/settings/whatsapp") return perms.manageWhatsappSettings;
   if (href === "/settings/loyalty") return perms.manageLoyaltySettings;
-  if (href === "/settings/invoice-terms" || href === "/settings/invoice-template" || href === "/settings/stitching-order-template") return perms.manageDocumentTemplates;
+  if (href === "/settings/invoice-terms" || href === "/settings/invoice-template") return perms.manageDocumentTemplates;
+  if (href === "/settings/expense-categories") return canManageShop;
   if (href === "/settings/price-lists") return perms.managePriceLists;
   if (href === "/settings/navigation") return perms.manageNavigationSettings;
   if (href === "/settings/lead-stages" || href === "/settings/lead-types" || href === "/settings/lead-templates" || href === "/settings/lead-sequences" || href === "/settings/enquiry-link") return perms.manageTargets;
@@ -384,8 +348,8 @@ export function settingsLeafVisible(
  *  space. */
 export const MOBILE_TABS_ADMIN_LEFT: NavFlatItem[] = [
   { href: "/dashboard", label: "Home", icon: HouseDuotoneIcon },
-  { href: "/orders?view=list", label: "Orders", icon: ClipboardTextDuotoneIcon },
-  { href: "/orders?view=board", label: "Board", icon: SquaresFourDuotoneIcon },
+  { href: "/flow", label: "Flow", icon: Workflow },
+  { href: "/inventory/products", label: "Products", icon: Package },
 ];
 
 export const MOBILE_TABS_ADMIN_RIGHT: NavFlatItem[] = [
@@ -411,8 +375,8 @@ export const MOBILE_TABS_ADMIN_RIGHT_BACKFILL: NavFlatItem[] = [
  *  Orders/Board, so Support and Copilot (rendered separately in MobileTabBar, not part of this
  *  list) fill the space admin/manager instead spends on Clients/Invoices/Reports. */
 export const MOBILE_TABS_RESTRICTED_LEFT: NavFlatItem[] = [
-  { href: "/orders?view=list", label: "Orders", icon: ClipboardTextDuotoneIcon },
-  { href: "/orders?view=board", label: "Board", icon: SquaresFourDuotoneIcon },
+  { href: "/flow", label: "Flow", icon: Workflow },
+  { href: "/notifications", label: "Alerts", icon: Bell },
 ];
 
 /** Restricted role's right-side pairs with Support 1:1 — "My Attendance" fills the second slot

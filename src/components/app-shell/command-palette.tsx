@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Command as CommandPrimitive } from "cmdk";
 import { Command, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem } from "@/components/ui/command";
-import { PRIMARY_NAV, SECONDARY_NAV, REPORTS_GROUP, TARGETS_NAV_ITEM, resolveReportSection, SETTINGS_GROUP, settingsLeafVisible, EMPLOYEES_GROUP, employeesLeafVisible, ORDERS_GROUP, ordersLeafVisible } from "@/components/app-shell/nav-config";
+import { PRIMARY_NAV, SECONDARY_NAV, REPORTS_GROUP, TARGETS_NAV_ITEM, resolveReportSection, SETTINGS_GROUP, settingsLeafVisible, EMPLOYEES_GROUP, employeesLeafVisible } from "@/components/app-shell/nav-config";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { useOrdersLight } from "@/hooks/use-orders-light";
 import { useCustomers } from "@/hooks/use-customers";
@@ -76,10 +76,7 @@ export function CommandTrigger() {
         : EMPLOYEES_GROUP.children
             .filter((c) => employeesLeafVisible(c.href, user.perms) && (isSuperAdmin || !entitlements || isSettingEnabled(entitlements, c.href)))
             .map((c) => ({ href: c.href, label: `Employees · ${c.label}` }));
-    const orderSettings = ORDERS_GROUP.children
-      .filter((c) => c.href.startsWith("/settings/") && ordersLeafVisible(c.href, !restricted) && (isSuperAdmin || !entitlements || isSettingEnabled(entitlements, c.href)))
-      .map((c) => ({ href: c.href, label: `Stitching Orders · ${c.label}` }));
-    return { flat, reports, settings, employees, orderSettings };
+    return { flat, reports, settings, employees };
   }, [restricted, isAdmin, isSuperAdmin, entitlements, user]);
 
   function close() {
@@ -206,7 +203,7 @@ export function CommandTrigger() {
                   )}
 
                   {(orders || []).length > 0 && (
-                    <CommandGroup heading="Stitching Orders">
+                    <CommandGroup heading="Orders">
                       {(orders || []).slice(0, 50).map((o) => (
                         <CommandItem key={o.id} value={`${o.name} ${o.mobile} ${o.id}`} onSelect={() => go(`/orders/${o.id}`)}>
                           <span className="truncate">{o.name}</span>
@@ -283,16 +280,6 @@ export function CommandTrigger() {
                   {pages.employees.length > 0 && (
                     <CommandGroup heading="Employees">
                       {pages.employees.map((p) => (
-                        <CommandItem key={p.href} value={p.label} onSelect={() => go(p.href)}>
-                          {p.label}
-                        </CommandItem>
-                      ))}
-                    </CommandGroup>
-                  )}
-
-                  {pages.orderSettings.length > 0 && (
-                    <CommandGroup heading="Stitching Orders Settings">
-                      {pages.orderSettings.map((p) => (
                         <CommandItem key={p.href} value={p.label} onSelect={() => go(p.href)}>
                           {p.label}
                         </CommandItem>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { REPORTS_GROUP, resolveReportSection, SETTINGS_GROUP, EMPLOYEES_GROUP, ORDERS_GROUP } from "@/components/app-shell/nav-config";
+import { REPORTS_GROUP, resolveReportSection, SETTINGS_GROUP, EMPLOYEES_GROUP } from "@/components/app-shell/nav-config";
 import { BUILTIN_WIDGETS } from "@/lib/dashboard-widgets";
 import {
   MODULE_CATALOG,
@@ -194,7 +194,6 @@ export function ModuleLicensingSection() {
           {[
             ...SETTINGS_GROUP.children,
             ...EMPLOYEES_GROUP.children.filter((leaf) => leaf.href.startsWith("/settings/")),
-            ...ORDERS_GROUP.children.filter((leaf) => leaf.href.startsWith("/settings/")),
           ]
             .filter((leaf) => !SETTINGS_ALWAYS_ENABLED.includes(leaf.href))
             .map((leaf) => (

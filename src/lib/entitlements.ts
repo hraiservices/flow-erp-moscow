@@ -88,7 +88,7 @@ export const SETTINGS_ALWAYS_ENABLED = ["/settings/personalize", "/settings/acco
 /** Maps a REPORTS_GROUP leaf's `section` to the ModuleId that gates it, or null for sections that are always core (never module-gated). */
 const REPORT_SECTION_MODULE: Record<string, ModuleId | null> = {
   Summary: null,
-  "Stitching Orders": null,
+  "Business Flow": null,
   Employees: "employees",
   Sales: "sales",
   Customers: null,
