@@ -38,7 +38,7 @@ export const BUILTIN_WIDGETS: BuiltinWidgetMeta[] = [
   { key: "recent-orders",               title: "Recent Items",        size: "lg",   href: "/flow",                description: "Latest Business Flow items" },
   { key: "sales-opportunities",         title: "Sales Opportunities",  size: "lg",   href: "/inventory/products",    description: "Customers who may want current stock, based on purchase history" },
   { key: "profit-overview",             title: "Profit Overview",      size: "full", href: "/reports/combined-pl",   description: "Live stitching revenue, sales revenue, costs and profit — Week/Month/6 Months. Admin & manager only." },
-  { key: "overdue-orders",              title: "Overdue",       size: "lg",   href: "/reports/overdue",       description: "Orders still in production past their promised delivery date, worst delays first" },
+  { key: "overdue-orders",              title: "Overdue",       size: "lg",   href: "/flow",       description: "Orders still in production past their promised delivery date, worst delays first" },
   { key: "my-targets",                  title: "My Targets",           size: "lg",   href: "/targets?tab=targets",   description: "Your sales targets with progress and pace. Managers see everyone's." },
   { key: "todays-work",                 title: "Today's Work",         size: "lg",   href: "/targets?tab=tasks",     description: "Tasks and follow-ups that are overdue or due today" },
   { key: "pipeline-value",              title: "Open Leads Value",     size: "sm",   href: "/targets?tab=leads",     description: "Total expected value of open leads, and how much is marked likely to close" },
