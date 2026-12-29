@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getServerUser } from "@/lib/auth-server";
 import { flowServiceDb } from "@/lib/flow-db";
 import { logAction } from "@/lib/logging";
+import { entryPatch, normalizeAutomations, normalizeFieldDefs, validateFieldValues } from "@/lib/flow-automations";
 
 const bodySchema = z.object({
   flowId: z.string().uuid(),
@@ -14,6 +15,7 @@ const bodySchema = z.object({
   dueDate: z.string().nullable().optional(),
   assignedTo: z.string().trim().max(120).optional().default(""),
   notes: z.string().trim().max(2000).optional().default(""),
+  fields: z.record(z.string(), z.unknown()).optional().default({}),
 });
 
 export async function POST(request: Request) {
@@ -29,8 +31,23 @@ export async function POST(request: Request) {
   const b = parsed.data;
   if (b.advance > b.amount) return NextResponse.json({ error: "Advance cannot be more than the amount" }, { status: 400 });
 
-  const { data: first } = await db.from("flow_stages").select("id").eq("flow_id", b.flowId).order("position").limit(1).maybeSingle();
+  const [{ data: flow }, { data: first }] = await Promise.all([
+    db.from("business_flows").select("field_defs").eq("id", b.flowId).maybeSingle(),
+    db.from("flow_stages").select("id, automations").eq("flow_id", b.flowId).order("position").limit(1).maybeSingle(),
+  ]);
+  if (!flow) return NextResponse.json({ error: "Flow not found" }, { status: 404 });
   if (!first) return NextResponse.json({ error: "This flow has no stages" }, { status: 400 });
+
+  const defs = normalizeFieldDefs(flow.field_defs);
+  const fieldErr = validateFieldValues(defs, b.fields);
+  if (fieldErr) return NextResponse.json({ error: fieldErr }, { status: 400 });
+  // Keep only values for fields that exist, so stray keys never reach the database.
+  const fields = Object.fromEntries(defs.filter((d) => b.fields[d.key] !== undefined && b.fields[d.key] !== "").map((d) => [d.key, b.fields[d.key]]));
+
+  // The first stage's automations apply on creation too, but never override what the user typed.
+  const auto = entryPatch(normalizeAutomations(first.automations), new Date().toISOString().slice(0, 10));
+  const dueDate = b.dueDate || auto.due_date || null;
+  const assignedTo = b.assignedTo || auto.assigned_to || "";
 
   // A short sequential number; retried if two people create at the same moment.
   for (let attempt = 0; attempt < 4; attempt++) {
@@ -47,9 +64,10 @@ export async function POST(request: Request) {
         customer_mobile: b.customerMobile,
         amount: b.amount,
         advance: b.advance,
-        due_date: b.dueDate || null,
-        assigned_to: b.assignedTo,
+        due_date: dueDate,
+        assigned_to: assignedTo,
         notes: b.notes,
+        fields,
         created_by: user.email,
       })
       .select("id, number")

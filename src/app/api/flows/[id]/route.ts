@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getServerUser } from "@/lib/auth-server";
 import { flowServiceDb } from "@/lib/flow-db";
-import { flowBodySchema, duplicateStageName } from "@/lib/flow-validation";
+import { flowBodySchema, duplicateStageName, fieldProblems } from "@/lib/flow-validation";
 import { logAction } from "@/lib/logging";
 
 /**
@@ -23,6 +23,8 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
   const body = parsed.data;
   const dup = duplicateStageName(body.stages);
   if (dup) return NextResponse.json({ error: dup }, { status: 400 });
+  const fp = fieldProblems(body);
+  if (fp) return NextResponse.json({ error: fp }, { status: 400 });
 
   const { data: existing, error: loadErr } = await db.from("flow_stages").select("id").eq("flow_id", id);
   if (loadErr) return NextResponse.json({ error: loadErr.message }, { status: 500 });
@@ -46,11 +48,11 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
     }
   }
 
-  const { error: flowErr } = await db.from("business_flows").update({ name: body.name, description: body.description }).eq("id", id);
+  const { error: flowErr } = await db.from("business_flows").update({ name: body.name, description: body.description, field_defs: body.fieldDefs }).eq("id", id);
   if (flowErr) return NextResponse.json({ error: flowErr.message }, { status: 500 });
 
   for (const [i, s] of body.stages.entries()) {
-    const row = { name: s.name, position: i, color: s.color, is_final: s.isFinal, is_paid: s.isPaid, counts_as_late: s.countsAsLate };
+    const row = { name: s.name, position: i, color: s.color, is_final: s.isFinal, is_paid: s.isPaid, counts_as_late: s.countsAsLate, automations: s.automations };
     const res = s.id ? await db.from("flow_stages").update(row).eq("id", s.id) : await db.from("flow_stages").insert({ ...row, flow_id: id });
     if (res.error) return NextResponse.json({ error: res.error.message }, { status: 500 });
   }

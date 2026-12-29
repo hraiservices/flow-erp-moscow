@@ -1,4 +1,6 @@
 /** Starter flows offered by the first-run setup wizard. The owner can edit everything afterwards. */
+import { NO_AUTOMATIONS, type StageAutomations } from "@/lib/flow-automations";
+
 export interface StageDraft {
   /** Existing stage id when editing; absent for a new stage. */
   id?: string;
@@ -7,6 +9,7 @@ export interface StageDraft {
   isFinal: boolean;
   isPaid: boolean;
   countsAsLate: boolean;
+  automations: StageAutomations;
 }
 
 export interface FlowTemplate {
@@ -26,6 +29,7 @@ function stages(...rows: [name: string, flags?: Partial<Pick<StageDraft, "isFina
     isFinal: false,
     isPaid: false,
     countsAsLate: true,
+    automations: NO_AUTOMATIONS,
     ...flags,
   }));
 }

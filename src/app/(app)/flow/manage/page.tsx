@@ -101,7 +101,7 @@ export default function ManageFlowsPage() {
             )}
             {open && (
               <FlowEditor
-                initial={{ name: flow.name, description: flow.description, stages: flow.stages.map((s) => ({ id: s.id, name: s.name, color: s.color, isFinal: s.isFinal, isPaid: s.isPaid, countsAsLate: s.countsAsLate })) }}
+                initial={{ name: flow.name, description: flow.description, fieldDefs: flow.fieldDefs, stages: flow.stages.map((s) => ({ id: s.id, name: s.name, color: s.color, isFinal: s.isFinal, isPaid: s.isPaid, countsAsLate: s.countsAsLate, automations: s.automations })) }}
                 itemCounts={counts}
                 busy={busy}
                 onSave={(d, m) => save(flow, d, m)}

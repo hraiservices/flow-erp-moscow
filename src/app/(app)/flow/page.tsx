@@ -15,6 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FlowSetupWizard } from "@/components/flow/flow-setup-wizard";
 import type { BusinessFlow, FlowItem } from "@/lib/flow-types";
+import type { FieldDef } from "@/lib/flow-automations";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -46,8 +47,12 @@ export default function BusinessFlowPage() {
 
   async function move(item: FlowItem, stageId: string) {
     try {
-      await flowApi(`/api/flow-items/${item.id}/stage`, "POST", { stageId });
+      const r = await flowApi<{ whatsappUrl?: string | null }>(`/api/flow-items/${item.id}/stage`, "POST", { stageId });
       await qc.invalidateQueries({ queryKey: ["flow-items"] });
+      if (r.whatsappUrl) {
+        const url = r.whatsappUrl;
+        toast.success(`${item.number} moved`, { description: "This stage has a message for the customer.", action: { label: "Open WhatsApp", onClick: () => window.open(url, "_blank", "noopener") } });
+      }
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not move the order");
     }
@@ -107,6 +112,7 @@ export default function BusinessFlowPage() {
                           <span>{item.amount.toLocaleString()} total{item.advance > 0 ? ` · ${item.advance.toLocaleString()} paid` : ""}</span>
                           {item.dueDate && <span className={late ? "font-semibold text-destructive" : "text-muted-foreground"}>{late ? "Late · " : "Due "}{item.dueDate}</span>}
                         </div>
+                        <ItemExtras item={item} defs={flow.fieldDefs} canPay={!!user?.perms.managePayments} canEdit={!!user?.perms.editOrder} />
                         <select
                           aria-label={`Move ${item.number} to stage`}
                           value={item.stageId}
@@ -136,6 +142,7 @@ function NewItemForm({ flow, onClose }: { flow: BusinessFlow; onClose: () => voi
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [f, setF] = useState({ title: "", customerName: "", customerMobile: "", amount: "", advance: "", dueDate: "", notes: "" });
+  const [custom, setCustom] = useState<Record<string, unknown>>({});
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF((p) => ({ ...p, [k]: e.target.value }));
 
   async function submit(e: React.FormEvent) {
@@ -151,6 +158,7 @@ function NewItemForm({ flow, onClose }: { flow: BusinessFlow; onClose: () => voi
         advance: Number(f.advance) || 0,
         dueDate: f.dueDate || null,
         notes: f.notes,
+        fields: custom,
       });
       await qc.invalidateQueries({ queryKey: ["flow-items"] });
       toast.success(`Created ${r.number}`);
@@ -171,10 +179,86 @@ function NewItemForm({ flow, onClose }: { flow: BusinessFlow; onClose: () => voi
       <label className="space-y-1 text-sm"><span className="font-medium">Amount</span><Input type="number" min="0" step="0.01" value={f.amount} onChange={set("amount")} /></label>
       <label className="space-y-1 text-sm"><span className="font-medium">Advance paid</span><Input type="number" min="0" step="0.01" value={f.advance} onChange={set("advance")} /></label>
       <label className="space-y-1 text-sm"><span className="font-medium">Notes</span><Input value={f.notes} onChange={set("notes")} /></label>
+      {flow.fieldDefs.map((d) => (
+        <label key={d.key} className="space-y-1 text-sm">
+          <span className="font-medium">{d.label}{d.required ? " *" : ""}</span>
+          <FieldInput def={d} value={custom[d.key]} onChange={(v) => setCustom((p) => ({ ...p, [d.key]: v }))} />
+        </label>
+      ))}
       <div className="flex gap-2 sm:col-span-3">
         <Button type="submit" disabled={busy}>{busy ? "Saving…" : `Add to ${flow.name}`}</Button>
         <Button type="button" variant="outline" onClick={onClose} disabled={busy}>Cancel</Button>
       </div>
     </form>
+  );
+}
+
+function FieldInput({ def, value, onChange }: { def: FieldDef; value: unknown; onChange: (v: unknown) => void }) {
+  const str = value === undefined || value === null ? "" : String(value);
+  if (def.type === "dropdown")
+    return (
+      <select className="h-11 w-full rounded-md border bg-background px-2 text-sm sm:h-8" value={str} onChange={(e) => onChange(e.target.value)}>
+        <option value="">—</option>
+        {def.options.map((o) => <option key={o} value={o}>{o}</option>)}
+      </select>
+    );
+  if (def.type === "yesno")
+    return (
+      <select className="h-11 w-full rounded-md border bg-background px-2 text-sm sm:h-8" value={str} onChange={(e) => onChange(e.target.value === "" ? "" : e.target.value === "yes")}>
+        <option value="">—</option>
+        <option value="yes">Yes</option>
+        <option value="no">No</option>
+      </select>
+    );
+  return <Input type={def.type === "number" ? "number" : def.type === "date" ? "date" : "text"} value={str} onChange={(e) => onChange(e.target.value)} />;
+}
+
+const showValue = (d: FieldDef, v: unknown) => (d.type === "yesno" ? (v === true || v === "yes" ? "Yes" : "No") : String(v));
+
+/** Custom-field values (editable) and "add payment" on a board card. */
+function ItemExtras({ item, defs, canPay, canEdit }: { item: FlowItem; defs: FieldDef[]; canPay: boolean; canEdit: boolean }) {
+  const qc = useQueryClient();
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState<Record<string, unknown>>(item.fields);
+  const filled = defs.filter((d) => item.fields[d.key] !== undefined && item.fields[d.key] !== "");
+  const due = item.amount - item.advance;
+
+  async function patch(body: unknown, ok: string) {
+    try {
+      await flowApi(`/api/flow-items/${item.id}`, "PATCH", body);
+      await qc.invalidateQueries({ queryKey: ["flow-items"] });
+      toast.success(ok);
+      setEditing(false);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not save");
+    }
+  }
+
+  return (
+    <div className="space-y-1.5">
+      {!editing && filled.map((d) => (
+        <div key={d.key} className="flex justify-between gap-2 text-xs"><span className="text-muted-foreground">{d.label}</span><span className="text-right">{showValue(d, item.fields[d.key])}</span></div>
+      ))}
+      {editing && (
+        <div className="space-y-1.5">
+          {defs.map((d) => (
+            <label key={d.key} className="block space-y-0.5 text-xs"><span className="text-muted-foreground">{d.label}</span><FieldInput def={d} value={draft[d.key]} onChange={(v) => setDraft((p) => ({ ...p, [d.key]: v }))} /></label>
+          ))}
+          <div className="flex gap-1.5">
+            <Button size="xs" onClick={() => patch({ fields: draft }, "Details saved")}>Save</Button>
+            <Button size="xs" variant="outline" onClick={() => { setDraft(item.fields); setEditing(false); }}>Cancel</Button>
+          </div>
+        </div>
+      )}
+      <div className="flex flex-wrap gap-1.5">
+        {canEdit && defs.length > 0 && !editing && <Button size="xs" variant="outline" onClick={() => { setDraft(item.fields); setEditing(true); }}>Details</Button>}
+        {canPay && due > 0.001 && (
+          <Button size="xs" variant="outline" onClick={() => {
+            const v = Number(window.prompt(`Amount received (up to ${due.toLocaleString()})`, String(due)));
+            if (v > 0) patch({ addPayment: v }, "Payment recorded");
+          }}>Add payment</Button>
+        )}
+      </div>
+    </div>
   );
 }

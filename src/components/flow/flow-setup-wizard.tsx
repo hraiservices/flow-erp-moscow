@@ -72,7 +72,7 @@ export function FlowSetupWizard({ firstTime, onDone, onCancel }: { firstTime?: b
           <Check className="size-4" /> Starting from {t.name}
         </span>
       </div>
-      <FlowEditor initial={{ name: t.flowName, description: "", stages: t.stages }} saveLabel="Create flow" busy={busy} onSave={save} />
+      <FlowEditor initial={{ name: t.flowName, description: "", stages: t.stages, fieldDefs: [] }} saveLabel="Create flow" busy={busy} onSave={save} />
     </div>
   );
 }

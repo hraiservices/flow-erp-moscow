@@ -1,5 +1,7 @@
 {
-  "regions": ["bom1"],
+  "regions": [
+    "bom1"
+  ],
   "crons": [
     {
       "path": "/api/recurring-invoices/generate",
@@ -24,6 +26,10 @@
     {
       "path": "/api/cron/planner-reminders",
       "schedule": "35 3 * * *"
+    },
+    {
+      "path": "/api/cron/flow-overdue",
+      "schedule": "0 6 * * *"
     }
   ]
 }
