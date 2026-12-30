@@ -55,7 +55,6 @@ const schema = z.object({
   notes: z.string().optional(),
   salaryType: z.enum(["monthly", "daily", "hourly"]),
   salaryRate: z.number().min(0),
-  pieceRateEligible: z.boolean(),
   locationId: z.string(),
 });
 type FormValues = z.infer<typeof schema>;
@@ -124,7 +123,6 @@ export function EmployeeForm({ existing }: { existing?: Employee }) {
           notes: existing.notes,
           salaryType: existing.salaryType,
           salaryRate: existing.salaryRate,
-          pieceRateEligible: existing.pieceRateEligible,
           locationId: existing.locationId || NO_LOCATION,
         }
       : {
@@ -139,7 +137,6 @@ export function EmployeeForm({ existing }: { existing?: Employee }) {
           notes: "",
           salaryType: "monthly",
           salaryRate: 0,
-          pieceRateEligible: false,
           locationId: NO_LOCATION,
         },
   });
@@ -196,7 +193,7 @@ export function EmployeeForm({ existing }: { existing?: Employee }) {
         // an unrelated field (e.g. phone number) would silently zero out the real salary,
         // since the hidden section's form state still holds whatever value it loaded with.
         ...(user?.perms.managePayroll
-          ? { salaryType: values.salaryType, salaryRate: values.salaryRate || 0, pieceRateEligible: values.pieceRateEligible }
+          ? { salaryType: values.salaryType, salaryRate: values.salaryRate || 0 }
           : {}),
         locationId: values.locationId === NO_LOCATION ? null : values.locationId,
         photoUrl,
@@ -449,12 +446,6 @@ export function EmployeeForm({ existing }: { existing?: Employee }) {
                         render={({ field }) => <NumberInput min={0} step={0.01} className="h-10" value={field.value} onChange={field.onChange} onBlur={field.onBlur} />}
                       />
                     </FieldGroup>
-                  </div>
-                  <div className="flex items-center gap-2 pt-1">
-                    <input type="checkbox" id="pieceRateEligible" className="size-4 rounded" {...register("pieceRateEligible")} />
-                    <Label htmlFor="pieceRateEligible" className="text-xs font-medium text-foreground/80 cursor-pointer">
-                      Piece-rate eligible — also earns per-garment/per-unit pay on top of the salary above, from garments and work orders assigned to them
-                    </Label>
                   </div>
                   <p className="text-[11px] text-muted-foreground">
                     Overtime is a shop-wide flat ₹/hour rate, not set per employee — configure it under{" "}

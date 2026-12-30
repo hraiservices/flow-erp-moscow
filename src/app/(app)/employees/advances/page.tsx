@@ -122,7 +122,6 @@ export default function WeeklyAdvancesPage() {
                 <p className="font-medium">{e.name}</p>
                 <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   {e.role}
-                  {e.pieceRateEligible && <Badge variant="outline" className="text-[10px]">Piece-rate</Badge>}
                 </p>
               </div>
               <div className="text-right text-xs text-muted-foreground">
@@ -131,7 +130,6 @@ export default function WeeklyAdvancesPage() {
                     <span className="text-amber-700 dark:text-amber-400">{inr(e.outstandingAdvances)}</span> pending
                   </p>
                 )}
-                {e.pieceRateEligible && <p>Up to {inr(e.pieceRateCap ?? 0)} available</p>}
               </div>
               <Input
                 type="number"

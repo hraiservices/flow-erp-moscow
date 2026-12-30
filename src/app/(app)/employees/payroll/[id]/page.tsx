@@ -34,7 +34,6 @@ const PAYROLL_RUN_COLUMNS = [
   { key: "halfDay", label: "Half day" },
   { key: "leave", label: "Leave" },
   { key: "gross", label: "Gross" },
-  { key: "pieceRate", label: "Piece-rate" },
   { key: "overtime", label: "Overtime" },
   { key: "deductions", label: "Deductions" },
   { key: "adjustment", label: "Adjustment" },
@@ -47,7 +46,7 @@ const PAYROLL_RUN_COLUMNS = [
 // breakdown (Present/Absent/Half day/Leave) and the less-common pay lines (Piece-rate/
 // Overtime/Adjustment) are the least essential to see at a glance, so they default to hidden
 // there and reappear automatically on a wider monitor (still one click away via Columns).
-const PAYROLL_RUN_AUTO_HIDE = { belowWidth: 1920, keys: ["present", "absent", "halfDay", "leave", "pieceRate", "overtime", "adjustment"] };
+const PAYROLL_RUN_AUTO_HIDE = { belowWidth: 1920, keys: ["present", "absent", "halfDay", "leave", "overtime", "adjustment"] };
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import {
   AlertDialog,
@@ -204,7 +203,6 @@ export default function PayrollRunDetailPage({ params }: { params: Promise<{ id:
                   {isVisible("halfDay") && <TableHead className="text-right">Half day</TableHead>}
                   {isVisible("leave") && <TableHead className="text-right">Leave</TableHead>}
                   <TableHead className="text-right">Gross</TableHead>
-                  {isVisible("pieceRate") && <TableHead className="text-right">Piece-rate</TableHead>}
                   {isVisible("overtime") && <TableHead className="text-right">Overtime</TableHead>}
                   <TableHead className="text-right">Deductions</TableHead>
                   {isVisible("adjustment") && <TableHead className="text-right">Adjustment</TableHead>}
@@ -222,7 +220,6 @@ export default function PayrollRunDetailPage({ params }: { params: Promise<{ id:
                     {isVisible("halfDay") && <TableCell className="text-right">{p.halfDays}</TableCell>}
                     {isVisible("leave") && <TableCell className="text-right">{p.leaveDays}</TableCell>}
                     <TableCell className="text-right">{inr(p.grossPay)}</TableCell>
-                    {isVisible("pieceRate") && <TableCell className="text-right">{p.pieceRatePay > 0 ? inr(p.pieceRatePay) : "—"}</TableCell>}
                     {isVisible("overtime") && (
                       <TableCell className="text-right">{p.overtimeHours > 0 ? `${p.overtimeHours}h · ${inr(p.overtimePay)}` : "—"}</TableCell>
                     )}
@@ -292,7 +289,6 @@ export default function PayrollRunDetailPage({ params }: { params: Promise<{ id:
                 <MobileRecordHeader title={employeeName(p.employeeId)} value={inr(p.netPay)} showChevron={false} />
                 <MobileRecordRow label="Present / Absent / Half / Leave" value={`${p.presentDays} / ${p.absentDays} / ${p.halfDays} / ${p.leaveDays}`} />
                 <MobileRecordRow label="Gross" value={inr(p.grossPay)} />
-                {p.pieceRatePay > 0 && <MobileRecordRow label="Piece-rate" value={inr(p.pieceRatePay)} />}
                 {p.overtimeHours > 0 && <MobileRecordRow label="Overtime" value={`${p.overtimeHours}h · ${inr(p.overtimePay)}`} />}
                 <MobileRecordRow label="Deductions" value={p.deductions > 0 ? `− ${inr(p.deductions)}` : "—"} valueClassName={p.deductions > 0 ? "text-red-600 dark:text-red-400" : undefined} />
                 {p.adjustmentAmount !== 0 && (

@@ -3,15 +3,11 @@ import { z } from "zod";
 import { getServerUser } from "@/lib/auth-server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { logAction } from "@/lib/logging";
-import { getPieceRateAdvanceCap } from "@/lib/piece-rate";
-import { partitionBulkAdvances, type BulkAdvanceEntry } from "@/lib/payroll";
+import type { BulkAdvanceEntry } from "@/lib/payroll";
 
 /**
  * Context the Weekly Advances screen needs before anyone types an amount: who's active, and —
- * for a piece-rate tailor — the most they can be advanced right now, so the admin isn't finding
- * out at submit time that a number they typed was too high. Non-piece-rate employees have no
- * cap (a manager judgment call, same as the single-employee advance route), so they get `null`
- * rather than a number that would look like a real limit.
+ * how much each already has outstanding. There is no cap: advances are a manager judgment call.
  */
 export async function GET() {
   const { user } = await getServerUser();
@@ -22,7 +18,7 @@ export async function GET() {
   if (!db) return NextResponse.json({ error: "Server is not configured — SUPABASE_SERVICE_ROLE_KEY is missing" }, { status: 501 });
 
   const [{ data: employeeRows, error: empError }, { data: advanceRows, error: advError }] = await Promise.all([
-    db.from("employees").select("id, name, role, piece_rate_eligible").eq("active", true).order("name"),
+    db.from("employees").select("id, name, role").eq("active", true).order("name"),
     db.from("employee_advances").select("employee_id, amount").is("payslip_id", null),
   ]);
   if (empError) return NextResponse.json({ error: empError.message }, { status: 500 });
@@ -33,21 +29,10 @@ export async function GET() {
     outstandingByEmployee.set(row.employee_id, (outstandingByEmployee.get(row.employee_id) || 0) + row.amount);
   }
 
-  const pieceRateEmployees = (employeeRows || []).filter((e) => e.piece_rate_eligible);
-  let caps: number[];
-  try {
-    caps = await Promise.all(pieceRateEmployees.map((e) => getPieceRateAdvanceCap(db, e.id)));
-  } catch (e) {
-    return NextResponse.json({ error: e instanceof Error ? e.message : "Could not compute piece-rate advance caps" }, { status: 500 });
-  }
-  const capByEmployeeId = new Map(pieceRateEmployees.map((e, i) => [e.id, caps[i]]));
-
   const employees = (employeeRows || []).map((e) => ({
     id: e.id,
     name: e.name,
     role: e.role,
-    pieceRateEligible: e.piece_rate_eligible,
-    pieceRateCap: e.piece_rate_eligible ? capByEmployeeId.get(e.id) ?? 0 : null,
     outstandingAdvances: outstandingByEmployee.get(e.id) || 0,
   }));
 
@@ -69,8 +54,7 @@ const bodySchema = z.object({
  * Records a whole batch of advances in one go — built for the weekly (often Saturday) round
  * where several tailors each draw an advance at once, so a manager isn't opening nine separate
  * employee pages to do the same thing nine times. Partial success is normal here, not an
- * error: one tailor over their piece-rate cap doesn't block the other eight, it's reported back
- * as a skip so the manager can see exactly who and why.
+ * error: an unknown employee doesn't block the others, it's reported back as a skip.
  */
 export async function POST(request: Request) {
   const { supabase, user } = await getServerUser();
@@ -87,7 +71,7 @@ export async function POST(request: Request) {
   const employeeIds = [...new Set(entries.map((e) => e.employeeId))];
   const { data: employeeRows, error: empError } = await db
     .from("employees")
-    .select("id, piece_rate_eligible")
+    .select("id")
     .in("id", employeeIds);
   if (empError) return NextResponse.json({ error: empError.message }, { status: 500 });
 
@@ -95,17 +79,8 @@ export async function POST(request: Request) {
   const unknownEntries = entries.filter((e) => !knownIds.has(e.employeeId));
   const knownEntries: BulkAdvanceEntry[] = entries.filter((e) => knownIds.has(e.employeeId));
 
-  const pieceRateEligibleIds = new Set((employeeRows || []).filter((e) => e.piece_rate_eligible).map((e) => e.id));
-  const pieceRateEntryIds = knownEntries.filter((e) => pieceRateEligibleIds.has(e.employeeId)).map((e) => e.employeeId);
-  let caps: number[];
-  try {
-    caps = await Promise.all(pieceRateEntryIds.map((id) => getPieceRateAdvanceCap(db, id)));
-  } catch (e) {
-    return NextResponse.json({ error: e instanceof Error ? e.message : "Could not compute piece-rate advance caps" }, { status: 500 });
-  }
-  const capsByEmployeeId = new Map(pieceRateEntryIds.map((id, i) => [id, caps[i]]));
-
-  const { valid, skipped } = partitionBulkAdvances(knownEntries, pieceRateEligibleIds, capsByEmployeeId);
+  const valid = knownEntries;
+  const skipped: { employeeId: string; reason: string }[] = [];
   const allSkipped = [...skipped, ...unknownEntries.map((e) => ({ employeeId: e.employeeId, reason: "Employee not found or inactive" }))];
 
   if (valid.length > 0) {
