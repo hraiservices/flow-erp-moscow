@@ -93,7 +93,7 @@ export async function POST(request: Request) {
     await logAction(
       supabase,
       user.email,
-      `Bulk advance recorded: ₹${total} across ${valid.length} employee${valid.length === 1 ? "" : "s"} for ${date}`,
+      `Bulk advance recorded: ₽${total} across ${valid.length} employee${valid.length === 1 ? "" : "s"} for ${date}`,
       undefined,
       allSkipped.length ? `${allSkipped.length} skipped: ${allSkipped.map((s) => `${s.employeeId} (${s.reason})`).join("; ")}` : undefined
     );

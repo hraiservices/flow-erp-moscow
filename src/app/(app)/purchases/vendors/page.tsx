@@ -98,7 +98,7 @@ function VendorsPageContent() {
       sortValue: (v) => payableByVendor.get(v.id) || 0,
       render: (v) => {
         const payable = payableByVendor.get(v.id) || 0;
-        return <span className={payable > 0 ? "font-medium text-red-600 dark:text-red-400" : "text-muted-foreground"}>{payable > 0 ? `₹${payable.toLocaleString("en-IN")} due` : "—"}</span>;
+        return <span className={payable > 0 ? "font-medium text-red-600 dark:text-red-400" : "text-muted-foreground"}>{payable > 0 ? `₽${payable.toLocaleString("en-GB")} due` : "—"}</span>;
       },
     },
     ...(canManage

@@ -155,7 +155,7 @@ export async function aiJson<T>(db: SupabaseClient<Database>, feature: AiFeature
 }
 
 /** Customer-facing wording rules shared by every prompt. */
-export const SHOP_VOICE = `You help the owner and staff of an Indian tailoring and fashion boutique. Write the way a warm, professional shop owner texts on WhatsApp: short, friendly, plain text, no markdown. Use ₹ for money. Reply in the customer's own language and script (English, Hindi, or Roman-script Hinglish — match how they wrote). Never invent prices, dates, or promises that are not in the data you are given; if something is unknown, say so or ask.`;
+export const SHOP_VOICE = `You help the owner and staff of an Indian tailoring and fashion boutique. Write the way a warm, professional shop owner texts on WhatsApp: short, friendly, plain text, no markdown. Use ₽ for money. Reply in the customer's own language and script (English, Hindi, or Roman-script Hinglish — match how they wrote). Never invent prices, dates, or promises that are not in the data you are given; if something is unknown, say so or ask.`;
 
 /** Image models cost more per call, so a generated picture counts as this many requests against the daily cap. */
 const IMAGE_CALL_WEIGHT = 3;

@@ -159,7 +159,7 @@ export async function notifyPaymentReceived(
   params: { userEmail: string; userName?: string; amount: number; customerName?: string; orderId?: string; invoiceNumber?: string }
 ): Promise<void> {
   const what = params.orderId ? `order ${params.orderId}` : params.invoiceNumber ? `invoice ${params.invoiceNumber}` : "a sale";
-  const message = `₹${Math.round(params.amount).toLocaleString("en-IN")} received${params.customerName ? ` from ${params.customerName}` : ""} for ${what}`;
+  const message = `₽${Math.round(params.amount).toLocaleString("en-GB")} received${params.customerName ? ` from ${params.customerName}` : ""} for ${what}`;
   await supabase.from("admin_notifications").insert({
     type: "payment_received",
     order_id: params.orderId ?? null,

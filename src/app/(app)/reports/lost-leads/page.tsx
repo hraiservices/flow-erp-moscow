@@ -11,7 +11,7 @@ type Row = LostReport["leads"][number];
 
 const COLUMNS: ReportColumn<Row>[] = [
   { label: "Lead", cell: (r) => r.name, exportValue: (r) => r.name },
-  { label: "Expected ₹", align: "right", cell: (r) => inr(r.value), exportValue: (r) => r.value },
+  { label: "Expected ₽", align: "right", cell: (r) => inr(r.value), exportValue: (r) => r.value },
   { label: "Why lost", cell: (r) => r.reason || "Not noted", exportValue: (r) => r.reason },
   { label: "Owner", cell: (r) => r.owner, exportValue: (r) => r.owner },
   { label: "Lost on", cell: (r) => (r.lostOn ? fmtDateShort(r.lostOn) : "–"), exportValue: (r) => r.lostOn ?? "" },

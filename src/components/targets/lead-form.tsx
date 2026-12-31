@@ -112,7 +112,7 @@ export function LeadForm({ meta, lead }: { meta: TargetsMeta | undefined; lead?:
           <FieldGroup label="What do they want?">
             <Input value={wants} onChange={(e) => setWants(e.target.value)} placeholder="e.g. Bridal lehenga, 3 sherwanis" className="h-10" maxLength={200} />
           </FieldGroup>
-          <FieldGroup label="Expected amount (₹)">
+          <FieldGroup label="Expected amount (₽)">
             <NumberInput className="h-10" value={value} onChange={setValue} />
           </FieldGroup>
         </div>
@@ -161,10 +161,10 @@ export function LeadForm({ meta, lead }: { meta: TargetsMeta | undefined; lead?:
               <NumberInput className="h-10 w-20 shrink-0" inputMode="numeric" placeholder="Qty" min={0} step={1} aria-label="Number of pieces" value={pieces} onChange={(n) => setPieces(Math.max(0, Math.round(n)))} />
             </div>
           </FieldGroup>
-          <FieldGroup label="Budget from (₹)">
+          <FieldGroup label="Budget from (₽)">
             <NumberInput className="h-10" value={budgetMin} onChange={setBudgetMin} />
           </FieldGroup>
-          <FieldGroup label="Budget up to (₹)">
+          <FieldGroup label="Budget up to (₽)">
             <NumberInput className="h-10" value={budgetMax} onChange={setBudgetMax} />
           </FieldGroup>
           <div className="sm:col-span-2">

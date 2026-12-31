@@ -23,7 +23,7 @@ describe("calcProfit", () => {
   });
 
   it("percent mode computes markup ON COST, not margin on price", () => {
-    // 20% of a ₹1000 cost is ₹200 — markup-on-cost, the documented behavior of this function.
+    // 20% of a ₽1,000 cost is ₽200 — markup-on-cost, the documented behavior of this function.
     expect(calcProfit(1000, { mode: "percent", amount: 0, percent: 20 })).toBe(200);
   });
 });
@@ -48,7 +48,7 @@ describe("computeTotals", () => {
   it("profitPercentDisplay is margin-on-price, NOT the markup-on-cost percent that was entered", () => {
     const totals = computeTotals([lineItem(1000)], [], [], { mode: "percent", amount: 0, percent: 20 });
     expect(totals.totalExpense).toBe(1000);
-    expect(totals.profitAmount).toBe(200); // 20% markup on the ₹1000 cost, as entered
+    expect(totals.profitAmount).toBe(200); // 20% markup on the ₽1,000 cost, as entered
     expect(totals.finalPrice).toBe(1200);
     // 200 / 1200 * 100 = 16.7%, not the 20% the user entered.
     expect(totals.profitPercentDisplay).toBe(16.7);

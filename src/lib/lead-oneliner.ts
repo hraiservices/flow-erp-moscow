@@ -13,7 +13,7 @@ export interface OneLinerLead {
   expectedValue: number;
 }
 
-const inr = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
+const inr = (n: number) => `₽${Math.round(n).toLocaleString("en-GB")}`;
 const dayDiff = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 
 export function leadOneLiner(lead: OneLinerLead, today: string, heat?: string | null): string {

@@ -303,7 +303,7 @@ export async function rangeTotals(db: SupabaseClient<Database>, from: string, to
   for (const b of bills) day(b.created_at).purchases += b.total;
   for (const c of [...cn, ...vc]) day(c.created_at).refunds += c.total;
 
-  // Fill gaps so quiet days still show as ₹0 rows in the chart.
+  // Fill gaps so quiet days still show as ₽0 rows in the chart.
   const out: RangeDay[] = [];
   const cur = new Date(`${from}T00:00:00Z`);
   const last = new Date(`${to}T00:00:00Z`);

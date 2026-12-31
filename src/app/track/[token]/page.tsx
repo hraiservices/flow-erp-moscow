@@ -44,7 +44,7 @@ export default async function CustomerOrderStatusPage({ params }: { params: Prom
 
   const { customerName, loyaltyPoints, shopName, shopPhone, shopLogoDataUrl, salesDue, items } = data;
   const db = createServiceClient();
-  const waHref = shopPhone ? `https://wa.me/91${normalizeIndianMobile(shopPhone)}` : "";
+  const waHref = shopPhone ? `https://wa.me/7${normalizeIndianMobile(shopPhone)}` : "";
   const flowDue = items.reduce((t, o) => t + o.balance, 0);
   const totalDue = flowDue + salesDue;
   // "Pay by UPI" shows only when the shop has set its UPI ID; customers pay directly and the shop marks the payment received.
@@ -52,7 +52,7 @@ export default async function CustomerOrderStatusPage({ params }: { params: Prom
   const upiLinks = (upiRow?.value as Partial<ShopLinks> | null) ?? null;
   const upiHref = upiLinks?.upiId && isValidUpiId(upiLinks.upiId) && totalDue > 0 ? buildUpiLink({ upiId: upiLinks.upiId, upiName: upiLinks.upiName ?? "" }, totalDue, "Order dues") : "";
   const payNowHref = shopPhone
-    ? `https://wa.me/91${normalizeIndianMobile(shopPhone)}?text=${encodeURIComponent(`Hi, I'd like to pay ${inr(totalDue)} towards my dues.`)}`
+    ? `https://wa.me/7${normalizeIndianMobile(shopPhone)}?text=${encodeURIComponent(`Hi, I'd like to pay ${inr(totalDue)} towards my dues.`)}`
     : "";
   const ordersWithDue = items.filter((o) => o.balance > 0);
 

@@ -730,7 +730,7 @@ function UserWizard({
                       <Button
                         size="sm"
                         onClick={async () => {
-                          const cleaned = phoneVal.replace(/\D/g, "").replace(/^91/, "").slice(-10);
+                          const cleaned = phoneVal.replace(/\D/g, "").replace(/^[78]/, "").slice(-10);
                           if (phoneVal.trim() !== "" && cleaned.length !== 10) return toast.error("Enter a valid 10-digit mobile number");
                           try {
                             await setPhone.mutateAsync({ email: s.editingRow!.email, phone: cleaned || null });

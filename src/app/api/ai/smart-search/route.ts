@@ -32,7 +32,7 @@ export async function POST(request: Request) {
   const customers = customersRes.data || [];
 
   const garmentTypes = (g: unknown) => (typeof g === "string" ? g : "");
-  const orderLines = orders.map((o) => `${o.id}|${o.name}|${o.mobile}|${o.status}|in ${o.in_date}|due ${o.delivery_date}|${garmentTypes(o.garments)}|₹${o.total}|${(o.special || "").slice(0, 60).replace(/\n/g, " ")}`);
+  const orderLines = orders.map((o) => `${o.id}|${o.name}|${o.mobile}|${o.status}|in ${o.in_date}|due ${o.delivery_date}|${garmentTypes(o.garments)}|₽${o.total}|${(o.special || "").slice(0, 60).replace(/\n/g, " ")}`);
   const customerLines = customers.map((c) => `${c.mobile}|${c.name}`);
 
   try {

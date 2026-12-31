@@ -57,7 +57,7 @@ export function computeGrossPay(employee: Pick<Employee, "salaryType" | "salaryR
     // the calendar month's own length — NOT the length of whatever period this run happens to
     // cover. Dividing by totalDaysInPeriod instead (the previous behaviour) meant any period
     // shorter than a full month, with zero recorded absences, paid the employee their ENTIRE
-    // monthly salary: a 4-day run for someone on ₹1,50,000/month would show ₹1,50,000 gross for
+    // monthly salary: a 4-day run for someone on ₽1,50,000/month would show ₽1,50,000 gross for
     // those 4 days, because a 0 "unpaid day equivalent" times ANY per-day rate is still 0, so
     // gross = salaryRate - 0 regardless of how short the period was.
     const perDayRate = salaryRate / daysInMonthOf(periodStart);

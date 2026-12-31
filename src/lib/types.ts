@@ -1154,7 +1154,7 @@ export interface Employee {
   salaryType: SalaryType;
   salaryRate: number;
   /** Whether this employee also earns per-garment/per-unit piece-rate pay on top of their
-   *  salary — see src/lib/piece-rate.ts. Salary can be ₹0 for a pure piece-rate tailor. */
+   *  salary — see src/lib/piece-rate.ts. Salary can be ₽0 for a pure piece-rate tailor. */
   pieceRateEligible: boolean;
   /** Assigned shop location for geofenced self-check-in — null if not assigned/single-location shop. */
   locationId: string | null;

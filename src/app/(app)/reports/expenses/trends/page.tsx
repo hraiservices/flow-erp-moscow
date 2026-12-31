@@ -32,7 +32,7 @@ export default function ExpenseTrendsPage() {
     const monthBuckets: { key: string; label: string }[] = [];
     for (let i = MONTHS_SHOWN - 1; i >= 0; i--) {
       const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      monthBuckets.push({ key: `${d.getFullYear()}-${d.getMonth()}`, label: d.toLocaleDateString("en-IN", { month: "short", year: "2-digit" }) });
+      monthBuckets.push({ key: `${d.getFullYear()}-${d.getMonth()}`, label: d.toLocaleDateString("en-GB", { month: "short", year: "2-digit" }) });
     }
     const monthByKey = new Map(monthBuckets.map((m) => [m.key, m]));
 

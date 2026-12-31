@@ -100,8 +100,8 @@ export default function CustomerBalancesPage() {
   );
 
   function reminderUrl(name: string, mobile: string, due: number) {
-    const text = `Dear *${name || "Customer"}* 🙏\n\n₹${due} is due on your account at *${shop?.name || "our company"}*.\nPlease clear at your earliest convenience.\n📞 ${shop?.phone || ""}`;
-    return `https://wa.me/91${normalizeIndianMobile(mobile)}?text=${encodeURIComponent(text)}`;
+    const text = `Dear *${name || "Customer"}* 🙏\n\n₽${due} is due on your account at *${shop?.name || "our company"}*.\nPlease clear at your earliest convenience.\n📞 ${shop?.phone || ""}`;
+    return `https://wa.me/7${normalizeIndianMobile(mobile)}?text=${encodeURIComponent(text)}`;
   }
 
   const filtered = useMemo(() => {

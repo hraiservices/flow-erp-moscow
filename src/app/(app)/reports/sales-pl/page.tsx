@@ -127,7 +127,7 @@ export default function SalesPnlPage() {
       />
 
       {/* COGS can only be as complete as the costs recorded on the lines it sums. Lines saved
-          before server-side cost freezing existed carry no cost at all, and counting those as ₹0
+          before server-side cost freezing existed carry no cost at all, and counting those as ₽0
           would quietly inflate margin — the exact failure lineItemMargin refuses to make. */}
       {totals.unknownCostLines > 0 && (
         <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm dark:border-amber-900 dark:bg-amber-950/40">

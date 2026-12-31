@@ -46,7 +46,7 @@ function Row({ row, shop }: { row: CollectionRow; shop: string }) {
       </div>
       <p className="rounded-lg bg-muted/50 p-2 text-xs">{text}</p>
       <div className="flex gap-2">
-        <WhatsAppButton href={`https://wa.me/91${normalizeIndianMobile(row.mobile)}?text=${encodeURIComponent(text)}`} label="Send reminder" className="h-11 flex-1 justify-center" />
+        <WhatsAppButton href={`https://wa.me/7${normalizeIndianMobile(row.mobile)}?text=${encodeURIComponent(text)}`} label="Send reminder" className="h-11 flex-1 justify-center" />
         {aiOn && (
           <Button
             type="button"

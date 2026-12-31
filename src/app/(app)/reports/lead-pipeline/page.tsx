@@ -20,9 +20,9 @@ export default function LeadPipelinePage() {
   const rows: Row[] = d?.rows ?? [];
   const columns: ReportColumn<Row>[] = [
     { label: "Stage", cell: (r) => stageLabel(r.stage, meta?.stageLabels), exportValue: (r) => stageLabel(r.stage, meta?.stageLabels) },
-    { label: "Expected ₹", align: "right", cell: (r) => inr(r.value), exportValue: (r) => r.value },
+    { label: "Expected ₽", align: "right", cell: (r) => inr(r.value), exportValue: (r) => r.value },
     { label: "Leads", align: "right", cell: (r) => r.count, exportValue: (r) => r.count },
-    { label: "Likely to close ₹", align: "right", cell: (r) => inr(r.likelyValue), exportValue: (r) => r.likelyValue },
+    { label: "Likely to close ₽", align: "right", cell: (r) => inr(r.likelyValue), exportValue: (r) => r.likelyValue },
   ];
   return (
     <TargetsReportView

@@ -224,7 +224,7 @@ export function AttendancePayrollSection() {
                   <NumberInput min={1} max={24} className="h-10" value={draftSettings.standardShiftHours} onChange={(v) => setDraftSettings({ ...draftSettings, standardShiftHours: v })} />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-sm font-bold">Overtime rate (₹/hour)</Label>
+                  <Label className="text-sm font-bold">Overtime rate (₽/hour)</Label>
                   <p className="text-[11px] text-muted-foreground">Flat rate for every hour worked beyond the standard shift, same for all employees.</p>
                   <NumberInput min={0} step={0.5} className="h-10" value={draftSettings.otRatePerHour} onChange={(v) => setDraftSettings({ ...draftSettings, otRatePerHour: v })} />
                 </div>

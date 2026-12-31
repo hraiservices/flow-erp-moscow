@@ -111,12 +111,12 @@ export const DUE_TONE_CLASS: Record<ReturnType<typeof dueLabel>["tone"], string>
 
 export function telHref(mobile: string): string | null {
   const m = normalizeIndianMobile(mobile || "");
-  return m ? `tel:+91${m}` : null;
+  return m ? `tel:+7${m}` : null;
 }
 
 export function whatsappHref(mobile: string, text?: string): string | null {
   const m = normalizeIndianMobile(mobile || "");
-  return m ? `https://wa.me/91${m}${text ? `?text=${encodeURIComponent(text)}` : ""}` : null;
+  return m ? `https://wa.me/7${m}${text ? `?text=${encodeURIComponent(text)}` : ""}` : null;
 }
 
 // ── Lead temperature chip ─────────────────────────────────────────────────

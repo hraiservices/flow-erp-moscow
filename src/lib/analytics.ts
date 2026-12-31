@@ -8,7 +8,7 @@ import type { Order, OrderLight, Customer, ReferralCoupon, OrderExpense } from "
 
 function fmtMon(yyyyMm: string): string {
   const [y, m] = yyyyMm.split("-").map(Number);
-  return new Date(y, m - 1, 1).toLocaleDateString("en-IN", { month: "short", year: "2-digit" });
+  return new Date(y, m - 1, 1).toLocaleDateString("en-GB", { month: "short", year: "2-digit" });
 }
 
 function getLast6Months(): string[] {
@@ -692,7 +692,7 @@ export interface LoyaltyImpactStat {
 /**
  * Loyalty Impact — an original construction for this rewrite (the old app's sidebar had this
  * label but no corresponding memo was found in ReportsView), built from data we already have:
- * current/lifetime points across customers, total ₹ discounted via loyalty (loyaltyDiscountOf
+ * current/lifetime points across customers, total ₽ discounted via loyalty (loyaltyDiscountOf
  * summed across every order's history), and how many customers have ever redeemed.
  */
 export function getLoyaltyImpact(orders: Order[], customers: Customer[], cfg: LoyaltyConfig = DEFAULT_LOYALTY_CONFIG): LoyaltyImpactStat {

@@ -23,7 +23,7 @@ describe("buildNeedsMe", () => {
   it("puts risk and money first, in that order", () => {
     const items = buildNeedsMe({ ...base, ordersAtRisk: 2, overdueOrders: { count: 1, balance: 4000 }, quietLeads: 3, lowStockCount: 1 }, true);
     expect(items.map((i) => i.key)).toEqual(["risk", "money", "quiet", "stock"]);
-    expect(items[1].label).toContain("₹4,000");
+    expect(items[1].label).toContain("₽4,000");
   });
   it("hides lead lines without Targets access", () => {
     const items = buildNeedsMe({ ...base, leadFollowUpsDue: 2, quietLeads: 1, newLeadsToday: 1 }, false);

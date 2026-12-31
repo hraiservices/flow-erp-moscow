@@ -42,7 +42,7 @@ interface LeaveBalanceResponse {
 }
 
 function fmtDayShort(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
+  return new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
 }
 
 type Step = "login" | "loading" | "ready";
@@ -50,7 +50,7 @@ type Action = "checkin" | "checkout" | null;
 type MainTab = "attendance" | "leave";
 
 function fmtTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+  return new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 }
 
 function todayISO(): string {

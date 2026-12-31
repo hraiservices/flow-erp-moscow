@@ -375,7 +375,7 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
             <li key={a.id} className="rounded-xl border bg-card px-4 py-3 text-sm">
               <p className="flex justify-between gap-2 text-xs text-muted-foreground">
                 <span className="font-semibold">{KIND_LABEL[a.kind] ?? a.kind}</span>
-                <span>{new Date(a.createdAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</span>
+                <span>{new Date(a.createdAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</span>
               </p>
               <ActivityBody body={a.body} long={a.kind === "whatsapp" && a.body.length > 400} />
             </li>

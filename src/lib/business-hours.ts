@@ -18,11 +18,11 @@ export const DEFAULT_BUSINESS_HOURS: BusinessHours = {
 function istWeekday(dateStr: string): number {
   // Midday avoids any edge case at the exact day boundary — India has no DST, so this is purely
   // for clarity, not correctness.
-  return new Date(`${dateStr}T12:00:00+05:30`).getUTCDay();
+  return new Date(`${dateStr}T12:00:00+03:00`).getUTCDay();
 }
 
 function addIstDays(dateStr: string, n: number): string {
-  const d = new Date(`${dateStr}T00:00:00+05:30`);
+  const d = new Date(`${dateStr}T00:00:00+03:00`);
   d.setUTCDate(d.getUTCDate() + n);
   return istDateString(d);
 }
@@ -48,8 +48,8 @@ export function businessMinutesBetween(startIso: string, endIso: string, hours: 
 
   for (let i = 0; i < 400 && dateStr <= endDateStr; i++, dateStr = addIstDays(dateStr, 1)) {
     if (hours.closedWeekdays.includes(istWeekday(dateStr))) continue;
-    const dayOpen = new Date(`${dateStr}T${hours.openTime}:00+05:30`);
-    const dayClose = new Date(`${dateStr}T${hours.closeTime}:00+05:30`);
+    const dayOpen = new Date(`${dateStr}T${hours.openTime}:00+03:00`);
+    const dayClose = new Date(`${dateStr}T${hours.closeTime}:00+03:00`);
     const overlapStart = start > dayOpen ? start : dayOpen;
     const overlapEnd = end < dayClose ? end : dayClose;
     if (overlapEnd > overlapStart) totalMs += overlapEnd.getTime() - overlapStart.getTime();

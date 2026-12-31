@@ -13,12 +13,12 @@ export interface PeriodBucket {
 
 export function fmtMonthLabel(yyyyMm: string): string {
   const [y, m] = yyyyMm.split("-").map(Number);
-  return new Date(y, m - 1, 1).toLocaleDateString("en-IN", { month: "short", year: "2-digit" });
+  return new Date(y, m - 1, 1).toLocaleDateString("en-GB", { month: "short", year: "2-digit" });
 }
 
 export function fmtDayLabel(yyyyMmDd: string): string {
   const [y, m, d] = yyyyMmDd.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  return new Date(y, m - 1, d).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 }
 
 /** Last 6 calendar months, oldest first, as "yyyy-mm" keys. istDateString, NOT toISOString:

@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 
 type Nameof = (id: string | null | undefined) => string;
 const err = (e: unknown) => toast.error(e instanceof Error ? e.message : "Something went wrong");
-const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 function Card({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
   return (
@@ -430,7 +430,7 @@ export function ProjectTimesheet({ projectId, meta, nameOf }: { projectId?: stri
                 <th className="px-3 py-2.5 text-left font-medium">Person</th>
                 {days.map((d) => (
                   <th key={d} className="px-2 py-2.5 text-right font-medium">
-                    {new Date(`${d}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", timeZone: "UTC" })}
+                    {new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", timeZone: "UTC" })}
                   </th>
                 ))}
                 <th className="px-3 py-2.5 text-right font-semibold">Total</th>

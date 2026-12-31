@@ -10,7 +10,7 @@ export interface ReplyActivity {
 export function istHour(timestamp: string): number | null {
   const d = new Date(timestamp);
   if (Number.isNaN(d.getTime())) return null;
-  return new Date(d.getTime() + 330 * 60_000).getUTCHours();
+  return new Date(d.getTime() + 180 * 60_000).getUTCHours();
 }
 
 const hour12 = (h: number) => `${h % 12 === 0 ? 12 : h % 12}${h < 12 || h === 24 ? " am" : " pm"}`;

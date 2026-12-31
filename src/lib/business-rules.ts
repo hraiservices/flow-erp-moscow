@@ -146,7 +146,7 @@ export function customerIdFromMobile(mobile: string): string {
 
 /** fmtNow(), line ~2173 — used in history log lines. Always formats in IST regardless of server timezone. */
 export function fmtNow(): string {
-  return new Date().toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" });
+  return new Date().toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Moscow" });
 }
 
 export interface StageMeta {
@@ -263,7 +263,7 @@ export interface RedemptionResult {
 }
 
 /**
- * Computes the max ₹ discount and exact points consumed for a redemption.
+ * Computes the max ₽ discount and exact points consumed for a redemption.
  * ptsToRedeem always rounds UP to the nearest 100-pt block that funds maxPtDiscount —
  * this asymmetry (floor for the discount cap, ceil for points spent) is intentional
  * and must not be "simplified" — changing it changes how many points customers lose.
@@ -309,13 +309,13 @@ export function reviewBonusPoints(cfg: LoyaltyConfig = DEFAULT_LOYALTY_CONFIG): 
  * Sum of loyalty-point discounts applied to an order via the Payment modal.
  * These were rolled into `advance` (so the balance is correct) but are NOT real cash —
  * they must be excluded from "collected" revenue. Parsed from history lines like
- * "💰 Payment ₹X via UPI + 🎁 ₹Y loyalty pts". Line ~2387.
+ * "💰 Payment ₽X via UPI + 🎁 ₽Y loyalty pts". Line ~2387.
  */
 export function loyaltyDiscountOf(order: { history?: string[] }): number {
   return (order.history || []).reduce((sum, h) => {
     if (!h || typeof h !== "string") return sum;
-    // Matches both creation path ("🎁 ₹N loyalty pts applied") and payment path ("🎁 ₹N loyalty pts")
-    const m = h.match(/🎁\s+₹(\d+)/);
+    // Matches both creation path ("🎁 ₽N loyalty pts applied") and payment path ("🎁 ₽N loyalty pts")
+    const m = h.match(/🎁\s+₽(\d+)/);
     return sum + (m ? parseInt(m[1], 10) || 0 : 0);
   }, 0);
 }
@@ -330,12 +330,12 @@ export const REFERRAL_BONUS_POINTS = 50;
 /**
  * Sum of referral-coupon discounts applied to an order — same "rolled into advance but not
  * real cash" treatment as loyaltyDiscountOf, and must be excluded from "collected" revenue the
- * same way. Parsed from the creation-path history line "🎟️ ₹N referral coupon applied".
+ * same way. Parsed from the creation-path history line "🎟️ ₽N referral coupon applied".
  */
 export function couponDiscountOf(order: { history?: string[] }): number {
   return (order.history || []).reduce((sum, h) => {
     if (!h || typeof h !== "string") return sum;
-    const m = h.match(/🎟️\s+₹(\d+)/);
+    const m = h.match(/🎟️\s+₽(\d+)/);
     return sum + (m ? parseInt(m[1], 10) || 0 : 0);
   }, 0);
 }
@@ -366,12 +366,12 @@ function fmtDateIN(iso: string): string {
   if (!iso) return "";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+  return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 }
 
 export function buildWhatsAppMessage(order: WhatsAppOrder, type: WhatsAppMessageType, shop?: Shop, templates?: Record<WhatsAppMessageType, string>): string {
   const ph = shop?.phone || "";
-  const sn = shop?.name || "Fashion Boutique";
+  const sn = shop?.name || "Your Business";
   const gs = (order.garments || []).map((g) => g.type).join(", ");
   // Both lines are shop-configurable (Settings → Shop Profile) and omitted entirely when
   // unset — the original template hardcoded the original deployment's own domain and
@@ -379,7 +379,7 @@ export function buildWhatsAppMessage(order: WhatsAppOrder, type: WhatsAppMessage
   // to their customers by mistake.
   const websiteLine = shop?.websiteUrl ? `\n🛍️ Shop Online: ${shop.websiteUrl}` : "";
   const reviewLine = shop?.reviewUrl ? `\nPlease Review on Google ! Click Below⭐\n🌐 ${shop.reviewUrl}` : "";
-  const balanceLine = order.balance ? `\n💰 Balance Payment is : *₹${order.balance}*` : "";
+  const balanceLine = order.balance ? `\n💰 Balance Payment is : *₽${order.balance}*` : "";
   const trackLine = order.trackUrl ? `\n📲 Track your order anytime: ${order.trackUrl}` : "";
   const template = templates?.[type] || DEFAULT_STITCHING_WHATSAPP_TEMPLATES[type] || DEFAULT_STITCHING_WHATSAPP_TEMPLATES.received;
   return template
@@ -404,7 +404,8 @@ export function buildWhatsAppMessage(order: WhatsAppOrder, type: WhatsAppMessage
  *  real number become two different (wrong) customer records instead of matching one. */
 export function normalizeIndianMobile(mobile: string): string {
   let raw = String(mobile || "").replace(/\D/g, "");
-  if (raw.startsWith("91") && raw.length > 10) raw = raw.slice(2);
+  // Russian numbers: +7 / 8 + 10 digits. Drop the country code or the domestic trunk "8".
+  if (raw.length === 11 && (raw.startsWith("7") || raw.startsWith("8"))) raw = raw.slice(1);
   // Leading zeros go too. "09876543210" — the standard STD-written form, and what spreadsheet
   // exports are full of — is 11 digits, so it survived the country-code strip untouched and
   // every wa.me link concatenated it onto the 91 prefix as `9109876543210`: a number that
@@ -417,7 +418,7 @@ export function normalizeIndianMobile(mobile: string): string {
 export function buildWhatsAppUrl(order: WhatsAppOrder, type: WhatsAppMessageType, shop?: Shop, templates?: Record<WhatsAppMessageType, string>): string {
   const mobile = normalizeIndianMobile(order.mobile);
   const message = buildWhatsAppMessage(order, type, shop, templates);
-  return `https://wa.me/91${mobile}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/7${mobile}?text=${encodeURIComponent(message)}`;
 }
 
 /**
@@ -427,21 +428,21 @@ export function buildWhatsAppUrl(order: WhatsAppOrder, type: WhatsAppMessageType
  * customer's history across many orders, so they don't fit that shape.
  */
 export function buildReorderReminderUrl(mobile: string, name: string, lastOrderDate: string, shop?: Shop): string {
-  const sn = shop?.name || "Fashion Boutique";
+  const sn = shop?.name || "Your Business";
   const ph = shop?.phone || "";
   const message =
     `Dear *${name}* 🙏\n\nIt's been a while since your last order with us on ${fmtDateIN(lastOrderDate)} at *${sn}*.` +
     `\nWe'd love to stitch for you again — same measurements are on file, so it's quick!` +
     `\n📞 ${ph}`;
-  return `https://wa.me/91${normalizeIndianMobile(mobile)}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/7${normalizeIndianMobile(mobile)}?text=${encodeURIComponent(message)}`;
 }
 
 export function buildWardrobeSummaryUrl(mobile: string, name: string, orders: { inDate: string; garments?: { type: string }[] }[], shop?: Shop): string {
-  const sn = shop?.name || "Fashion Boutique";
+  const sn = shop?.name || "Your Business";
   const lines = orders
     .slice()
     .sort((a, b) => (b.inDate || "").localeCompare(a.inDate || ""))
     .map((o) => `• ${fmtDateIN(o.inDate)} — ${(o.garments || []).map((g) => g.type).join(", ") || "—"}`);
   const message = `Dear *${name}* 🙏\n\nHere's everything you've had stitched with *${sn}*:\n\n${lines.join("\n")}\n\nThank you for trusting us with your wardrobe! 🌸`;
-  return `https://wa.me/91${normalizeIndianMobile(mobile)}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/7${normalizeIndianMobile(mobile)}?text=${encodeURIComponent(message)}`;
 }

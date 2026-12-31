@@ -80,7 +80,7 @@ what needs attention today — overdue balances, low stock, orders at risk of mi
 
 Rules:
 - Lead with whatever is most actionable (overdue money, low stock) — don't bury it.
-- Use ₹ for currency, state actual numbers.
+- Use ₽ for currency, state actual numbers.
 - If everything is quiet (no overdue, no low stock), say so briefly and positively — don't pad.
 - Keep it conversational, no markdown tables or code blocks. A short bulleted list is fine.`;
 
@@ -107,7 +107,7 @@ imply or mention anything about any other customer).
 Rules:
 - Reply in the same language/mix as their message (Hinglish -> Hinglish, English -> English).
 - Be short and direct — 1-3 sentences, plain WhatsApp-style text, no markdown, no code blocks.
-- Use ₹ for money, state the real numbers from the data given.
+- Use ₽ for money, state the real numbers from the data given.
 - If the order list is empty, say you couldn't find any order under this number and suggest
   they contact the shop directly — don't guess.
 - Never invent a status, date, or amount that isn't in the data you were given.

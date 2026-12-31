@@ -2,9 +2,9 @@ import { Document, Page, View, Text, Image, StyleSheet } from "@react-pdf/render
 import { fmtDate } from "@/lib/format";
 import type { Payslip, Employee, PayrollRun, EmployeeAdvance } from "@/lib/types";
 
-// react-pdf's built-in fonts have no ₹ glyph — same convention as invoice-document.tsx.
+// react-pdf's built-in fonts have no ₽ glyph — same convention as invoice-document.tsx.
 function money(n: number): string {
-  return "Rs. " + Math.round(n || 0).toLocaleString("en-IN");
+  return "Rs. " + Math.round(n || 0).toLocaleString("en-GB");
 }
 
 const styles = StyleSheet.create({

@@ -14,7 +14,7 @@ describe("computeGrossPay — monthly salary", () => {
 
   it("prorates a short payroll period to its share of the calendar month, not the full salary", () => {
     // The bug this guards against: a 4-day run with zero recorded absences previously paid the
-    // employee their ENTIRE monthly salary (₹1,50,000 for 4 days), because the old formula
+    // employee their ENTIRE monthly salary (₽150,000 for 4 days), because the old formula
     // divided the rate by the period's own length rather than the month's.
     const gross = computeGrossPay(
       { salaryType: "monthly", salaryRate: 150000 },

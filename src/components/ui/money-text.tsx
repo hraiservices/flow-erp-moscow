@@ -30,7 +30,7 @@ export function BalanceDue({
   amount: number;
   className?: string;
   badge?: boolean;
-  /** Shown instead of ₹0 when there's nothing due. Pass "" to always show the amount. */
+  /** Shown instead of ₽0 when there's nothing due. Pass "" to always show the amount. */
   paidLabel?: string;
   /** e.g. " due" appended after the amount when there's a balance. */
   suffix?: string;

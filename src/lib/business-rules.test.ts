@@ -140,7 +140,7 @@ describe("computeRedemption", () => {
 
   it("rounds points spent UP to the nearest 100-pt block even when the discount is capped to a non-multiple — the intentional floor/ceil asymmetry", () => {
     // This is the exact scenario the business-rules.ts doc comment warns about:
-    // balance-capping the discount to ₹25 still consumes a full 300 pts, not 250.
+    // balance-capping the discount to ₽25 still consumes a full 300 pts, not 250.
     const r = computeRedemption(300, 25);
     expect(r.ptsToRedeem).toBe(300);
   });
@@ -154,9 +154,9 @@ describe("computeRedemption", () => {
 });
 
 describe("loyaltyDiscountOf", () => {
-  it("sums 🎁 ₹N loyalty-discount amounts out of free-text history lines", () => {
+  it("sums 🎁 ₽N loyalty-discount amounts out of free-text history lines", () => {
     const order = {
-      history: ["📥 Received — 01 Jan by user", "💰 Payment ₹500 via Cash + 🎁 ₹20 loyalty pts — 02 Jan", "💰 Payment ₹300 via UPI + 🎁 ₹10 loyalty pts — 03 Jan"],
+      history: ["📥 Received — 01 Jan by user", "💰 Payment ₽500 via Cash + 🎁 ₽20 loyalty pts — 02 Jan", "💰 Payment ₽300 via UPI + 🎁 ₽10 loyalty pts — 03 Jan"],
     };
     expect(loyaltyDiscountOf(order)).toBe(30);
   });
@@ -168,9 +168,9 @@ describe("loyaltyDiscountOf", () => {
 });
 
 describe("normalizeIndianMobile", () => {
-  it("strips a leading +91 or 91 prefix without touching a bare 10-digit number", () => {
-    expect(normalizeIndianMobile("+919876543210")).toBe("9876543210");
-    expect(normalizeIndianMobile("919876543210")).toBe("9876543210");
+  it("strips a leading +7 or 8 prefix without touching a bare 10-digit number", () => {
+    expect(normalizeIndianMobile("+79876543210")).toBe("9876543210");
+    expect(normalizeIndianMobile("79876543210")).toBe("9876543210");
     expect(normalizeIndianMobile("9876543210")).toBe("9876543210");
   });
 });

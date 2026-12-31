@@ -168,9 +168,9 @@ function CustomerProfileView({ params }: { params: Promise<{ mobile: string }> }
   const totalPaid = paymentRows.reduce((s, r) => s + r.amount, 0);
   const combinedDue = outstanding + salesDue;
   const combinedLifetime = cust.spent + salesSpent;
-  const tel = `tel:+91${mobile.replace(/\D/g, "").replace(/^91/, "").slice(-10)}`;
-  const reminderUrl = `https://wa.me/91${normalizeIndianMobile(mobile)}?text=${encodeURIComponent(
-    `Dear *${cust.name}* 🙏\n\n₹${combinedDue} is due on your account at *${shop?.name || "our company"}* (across orders and invoices).\nPlease clear at your earliest convenience.\n📞 ${shop?.phone || ""}`
+  const tel = `tel:+7${mobile.replace(/\D/g, "").replace(/^[78]/, "").slice(-10)}`;
+  const reminderUrl = `https://wa.me/7${normalizeIndianMobile(mobile)}?text=${encodeURIComponent(
+    `Dear *${cust.name}* 🙏\n\n₽${combinedDue} is due on your account at *${shop?.name || "our company"}* (across orders and invoices).\nPlease clear at your earliest convenience.\n📞 ${shop?.phone || ""}`
   )}`;
   const wardrobeUrl = buildWardrobeSummaryUrl(mobile, cust.name, custOrders, shop);
   const tier = loyaltyCfg?.enabled ? loyaltyTier(cust.totalEarned, loyaltyCfg) : null;
@@ -258,12 +258,12 @@ function CustomerProfileView({ params }: { params: Promise<{ mobile: string }> }
               <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
                 {cust.dob && (
                   <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <Cake className="size-3.5" /> {new Date(cust.dob).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                    <Cake className="size-3.5" /> {new Date(cust.dob).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
                   </span>
                 )}
                 {cust.anniversary && (
                   <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <Heart className="size-3.5" /> {new Date(cust.anniversary).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                    <Heart className="size-3.5" /> {new Date(cust.anniversary).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
                   </span>
                 )}
               </div>
@@ -280,7 +280,7 @@ function CustomerProfileView({ params }: { params: Promise<{ mobile: string }> }
             <CustomerProfileLink mobile={cust.mobile} name={cust.name} shareToken={cust.shareToken} />
             {/* Prepaid balance — e.g. a payment that outlived the order/invoice it was recorded
                 against (see order DELETE route) and got converted here instead of being lost.
-                Shown only when non-zero so most customers never see an empty "Credit: ₹0" line. */}
+                Shown only when non-zero so most customers never see an empty "Credit: ₽0" line. */}
             {!!creditBalance && (
               <p className="mt-1 text-sm font-medium text-sky-600 dark:text-sky-400">
                 Credit balance: {inr(creditBalance)} <span className="font-normal text-muted-foreground">(apply it from the Record Payment page)</span>

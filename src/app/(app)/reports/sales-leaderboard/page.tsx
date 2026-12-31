@@ -9,7 +9,7 @@ import { targetsRange, TargetsReportView, LeadTypeReportFilter, type ReportColum
 
 const COLUMNS: ReportColumn<LeaderboardReportRow>[] = [
   { label: "Person", cell: (r) => r.name, exportValue: (r) => r.name },
-  { label: "Sales ₹", align: "right", cell: (r) => inr(r.value), exportValue: (r) => r.value },
+  { label: "Sales ₽", align: "right", cell: (r) => inr(r.value), exportValue: (r) => r.value },
   { label: "Sales made", align: "right", cell: (r) => r.sales, exportValue: (r) => r.sales },
   { label: "Leads won", align: "right", cell: (r) => r.leadsWon, exportValue: (r) => r.leadsWon },
   { label: "Won value", align: "right", cell: (r) => inr(r.wonValue), exportValue: (r) => r.wonValue },

@@ -10,8 +10,8 @@ export const DEFAULT_STITCHING_WHATSAPP_TEMPLATES: StitchingWhatsAppTemplates = 
   ready: "Dear *{name}*✅\n\nYour Stitching Order *{order_id}* is *READY!* 🎉\n{garments}. Please Collect soon !.{balance_line}\n📞 *{shop_phone}*\n_{shop_name}_ 🌸",
   overdue: "Dear *{name}* 🙏\n\nYour Stitching Order *{order_id}* was due on *{delivery_date}* and is still in progress.\nWe sincerely apologize for the delay. We will notify you as soon as it is Ready! 🙏\n📞 {shop_phone}\n_{shop_name}_{website_line}",
   delivered: "Dear *{name}*💐\n Thank you for collecting your garments from *{shop_name}!* 😍{review_line}{website_line}",
-  payment: "Dear *{name}*🙏\nPayment of *₹{balance}* received. Thank you! 💚\n_{shop_name}_ ✂️{website_line}",
-  paymentDue: "Dear *{name}* 🙏\n\n₹{balance} is due against your stitching order *{order_id}*.\nPlease clear at your earliest convenience.\n📞 {shop_phone}\n_{shop_name}_",
+  payment: "Dear *{name}*🙏\nPayment of *₽{balance}* received. Thank you! 💚\n_{shop_name}_ ✂️{website_line}",
+  paymentDue: "Dear *{name}* 🙏\n\n₽{balance} is due against your stitching order *{order_id}*.\nPlease clear at your earliest convenience.\n📞 {shop_phone}\n_{shop_name}_",
 };
 
 export const STITCHING_WHATSAPP_LABELS: Record<WhatsAppMessageType, string> = {

@@ -46,7 +46,7 @@ export function CustomerProfileLink({ mobile, name, shareToken }: { mobile: stri
         <FileText className="size-3.5" /> Statement
       </Button>
       <WhatsAppIconButton
-        href={`https://wa.me/91${normalizeIndianMobile(mobile)}?text=${encodeURIComponent(
+        href={`https://wa.me/7${normalizeIndianMobile(mobile)}?text=${encodeURIComponent(
           `Dear *${name}* 🙏\n\nHere's your statement with us:\n${url}`
         )}`}
         label={`Send statement link to ${name} on WhatsApp`}

@@ -96,8 +96,8 @@ export default function CustomerStatementPage({ params }: { params: Promise<{ mo
   const overallBalance = useMemo(() => allTransactions.reduce((s, t) => s + t.balance, 0), [allTransactions]);
   const statementUrl = cust && typeof window !== "undefined" && cust.shareToken ? `${window.location.origin}/statement/view/${cust.shareToken}` : "";
   const whatsappUrl = cust
-    ? `https://wa.me/91${normalizeIndianMobile(mobile)}?text=${encodeURIComponent(
-        `Dear *${cust.name}* 🙏\n\nHere is your account statement:\n${statementUrl}\n\n${overallBalance > 0 ? `Balance due: ₹${overallBalance}` : "Your account is fully settled."}`
+    ? `https://wa.me/7${normalizeIndianMobile(mobile)}?text=${encodeURIComponent(
+        `Dear *${cust.name}* 🙏\n\nHere is your account statement:\n${statementUrl}\n\n${overallBalance > 0 ? `Balance due: ₽${overallBalance}` : "Your account is fully settled."}`
       )}`
     : "";
 

@@ -31,7 +31,7 @@ const bodySchema = z.object({
 
 /**
  * Raise a vendor credit (return) against a bill. Previously ran entirely client-side
- * (useRaiseVendorCredit) with no permission check, AND validated only the aggregate ₹ total
+ * (useRaiseVendorCredit) with no permission check, AND validated only the aggregate ₽ total
  * against the bill's remaining creditable balance — never against what the bill actually
  * contained. A credit could reference a completely unrelated product/quantity that was never
  * on the bill at all, inserting a phantom restock into inventory_ledger. Now caps each returned
@@ -119,6 +119,6 @@ export async function POST(request: Request) {
     if (ledgerError) return NextResponse.json({ error: ledgerError.message }, { status: 500 });
   }
 
-  await logAction(supabase, user.email, `Vendor credit raised: ${fd.creditNumber} (₹${total}) against bill ${fd.billNumber}`);
+  await logAction(supabase, user.email, `Vendor credit raised: ${fd.creditNumber} (₽${total}) against bill ${fd.billNumber}`);
   return NextResponse.json({ credit: data });
 }

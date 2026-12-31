@@ -53,6 +53,6 @@ export async function POST(request: Request) {
   });
   if (error) return serverErrorResponse(error);
 
-  await logAction(db, user.email, `🔒 Day closed: ${date}`, null, `Counted ₹${counted}, expected ₹${cash.expected}, variance ₹${variance}${note ? ` — ${note}` : ""}`);
+  await logAction(db, user.email, `🔒 Day closed: ${date}`, null, `Counted ₽${counted}, expected ₽${cash.expected}, variance ₽${variance}${note ? ` — ${note}` : ""}`);
   return NextResponse.json({ ok: true, variance, expected: cash.expected });
 }

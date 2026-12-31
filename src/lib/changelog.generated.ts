@@ -216,7 +216,7 @@ export const SHIPPED_UPDATES: ChangelogEntry[] = [
   {
     "date": "2026-10-27",
     "title": "POS: category filters, discounts, hold/resume, low-stock badges, till summary, returns",
-    "description": "Implements the 7 improvements suggested after the POS color-accents pass: 1. Category filter chips above the product grid, derived from Product.category. 2. Quick per-line discount buttons (0/5/10/20%) plus a whole-sale discount (flat ₹ or %) in the Payment card — wired through…"
+    "description": "Implements the 7 improvements suggested after the POS color-accents pass: 1. Category filter chips above the product grid, derived from Product.category. 2. Quick per-line discount buttons (0/5/10/20%) plus a whole-sale discount (flat ₽ or %) in the Payment card — wired through…"
   },
   {
     "date": "2026-10-26",
@@ -451,7 +451,7 @@ export const SHIPPED_UPDATES: ChangelogEntry[] = [
   {
     "date": "2026-10-21",
     "title": "Payslip PDF: itemize a tailor's piece-rate pay, not just the lump total",
-    "description": "Reported real problem: a tailor paid on 30 Sep disputes a later payslip because he finished pieces on 3 Oct and can't tell from a single \"Piece-rate pay: ₹X\" line whether those were skipped or just belong to the next payment (they're the next payment — payroll already pays every…"
+    "description": "Reported real problem: a tailor paid on 30 Sep disputes a later payslip because he finished pieces on 3 Oct and can't tell from a single \"Piece-rate pay: ₽X\" line whether those were skipped or just belong to the next payment (they're the next payment — payroll already pays every…"
   },
   {
     "date": "2026-10-21",
@@ -601,7 +601,7 @@ export const SHIPPED_UPDATES: ChangelogEntry[] = [
   {
     "date": "2026-10-16",
     "title": "Green '+ New' on every list page; Zoho-style invoice item table and header",
-    "description": "NewButton: one green '+ New' top-right on each list page, opening only that module's form Item table: Item details with description, Quantity with stock on hand, Rate, Discount (% / ₹), Amount; Scan Item, Bulk Actions, Add Items in Bulk; stacked cards below 2xl Per-line descript…"
+    "description": "NewButton: one green '+ New' top-right on each list page, opening only that module's form Item table: Item details with description, Quantity with stock on hand, Rate, Discount (% / ₽), Amount; Scan Item, Bulk Actions, Add Items in Bulk; stacked cards below 2xl Per-line descript…"
   },
   {
     "date": "2026-10-16",

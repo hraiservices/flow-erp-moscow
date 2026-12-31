@@ -87,6 +87,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: error.message }, { status });
   }
 
-  await logAction(supabase, user.email, `Work order completed: ${wo.wo_number}`, null, `Cost/unit ₹${cost.costPerUnit}`);
+  await logAction(supabase, user.email, `Work order completed: ${wo.wo_number}`, null, `Cost/unit ₽${cost.costPerUnit}`);
   return NextResponse.json({ ok: true, costPerUnit: cost.costPerUnit });
 }

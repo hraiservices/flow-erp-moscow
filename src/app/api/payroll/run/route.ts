@@ -141,7 +141,7 @@ export async function POST(request: Request) {
     // of 2 per employee — a payroll run over a large roster was previously O(N) round trips.
     const employeeIds = employees.map((e) => e.id);
     // Both reads are error-checked: a swallowed failure here silently pays the wrong amount. A
-    // failed attendance read makes every day "missing" so gross pay is ₹0 and the run reports
+    // failed attendance read makes every day "missing" so gross pay is ₽0 and the run reports
     // success having paid nobody; a failed advances read makes deductions 0, so outstanding
     // advances are paid out again as cash and deducted a second time next month.
     const [{ data: allAttRows, error: attError }, { data: allAdvanceRows, error: advError }] = await Promise.all([

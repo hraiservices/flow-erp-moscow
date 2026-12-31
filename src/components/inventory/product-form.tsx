@@ -344,7 +344,7 @@ export function ProductForm({ existing }: { existing?: Product }) {
               />
             </FieldGroup>
             <FieldGroup label="Brand" hint="Optional — vendor or brand name.">
-              <Input placeholder="e.g. Fabindia" className="h-10" {...register("brand")} />
+              <Input placeholder="e.g. Acme" className="h-10" {...register("brand")} />
             </FieldGroup>
           </div>
         </div>
@@ -353,10 +353,10 @@ export function ProductForm({ existing }: { existing?: Product }) {
         <div className="rounded-xl border bg-white dark:bg-card shadow-sm p-5">
           <SectionHeading icon={Tag} label="Pricing & stock" />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FieldGroup label="Selling price (₹)" required error={errors.sellingPrice?.message}>
+            <FieldGroup label="Selling price (₽)" required error={errors.sellingPrice?.message}>
               <Controller control={control} name="sellingPrice" render={({ field }) => <NumberInput min={0} step={0.01} className="h-10" value={field.value} onChange={field.onChange} onBlur={field.onBlur} />} />
             </FieldGroup>
-            <FieldGroup label="Cost price (₹)" error={errors.costPrice?.message} hint="Optional — for margin tracking.">
+            <FieldGroup label="Cost price (₽)" error={errors.costPrice?.message} hint="Optional — for margin tracking.">
               <Controller control={control} name="costPrice" render={({ field }) => <NumberInput min={0} step={0.01} className="h-10" value={field.value} onChange={field.onChange} onBlur={field.onBlur} />} />
             </FieldGroup>
             <FieldGroup label="Low stock alert" hint="Notify when stock falls below this.">

@@ -3,7 +3,7 @@ import { exportRowForLead, parseImportRow, resolveImportStage } from "@/lib/lead
 
 describe("parseImportRow", () => {
   it("reads the template columns", () => {
-    const r = parseImportRow({ Name: " Asha ", Mobile: 9876543210, "What they want": "Lehenga", "Expected ₹": "₹12,500", Source: "Instagram", Owner: "Ravi", Stage: "Talking", "Likely to close": "Yes", Notes: "call after 5" });
+    const r = parseImportRow({ Name: " Asha ", Mobile: 9876543210, "What they want": "Lehenga", "Expected ₽": "₽12,500", Source: "Instagram", Owner: "Ravi", Stage: "Talking", "Likely to close": "Yes", Notes: "call after 5" });
     expect(r).toEqual({ name: "Asha", mobile: "9876543210", productInterest: "Lehenga", expectedValue: 12500, source: "Instagram", owner: "Ravi", stage: "talking", likelyToClose: true, notes: "call after 5" });
   });
   it("accepts alternative headings and blanks", () => {
@@ -26,8 +26,8 @@ describe("resolveImportStage", () => {
 });
 
 describe("exportRowForLead", () => {
-  const lead = { name: "Asha", mobile: "9876543210", productInterest: "Lehenga", expectedValue: 5000, source: "Instagram", stage: "new", likelyToClose: false, notes: "", wonValue: 0, lostReason: "", createdAt: "2026-09-30T20:00:00.000Z" };
-  it("dates a lead by the shop's (IST) calendar day — 1:30 am IST on the 1st is not still September", () => {
+  const lead = { name: "Asha", mobile: "9876543210", productInterest: "Lehenga", expectedValue: 5000, source: "Instagram", stage: "new", likelyToClose: false, notes: "", wonValue: 0, lostReason: "", createdAt: "2026-09-30T21:30:00.000Z" };
+  it("dates a lead by the shop's (Moscow) calendar day — 12:30 am Moscow time on the 1st is not still September", () => {
     expect(exportRowForLead(lead, "Ravi")["Added on"]).toBe("2026-10-01");
     expect(exportRowForLead({ ...lead, createdAt: "2026-09-30T10:00:00.000Z" }, "Ravi")["Added on"]).toBe("2026-09-30");
   });

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, Trash2, X, CheckCircle2, AlertTriangle, RefreshCw, Sparkles, CalendarClock, Clock, IndianRupee, Settings2, History, ArrowLeft } from "lucide-react";
+import { Bell, Trash2, X, CheckCircle2, AlertTriangle, RefreshCw, Sparkles, CalendarClock, Clock, Banknote, Settings2, History, ArrowLeft } from "lucide-react";
 import { useUrgentOrdersSummary } from "@/hooks/use-urgent-orders-summary";
 import {
   useNotifications,
@@ -211,7 +211,7 @@ export function NotificationBell() {
           <div className="bg-muted/50 px-4 py-1.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Money</div>
           {moneyNotifs.map((n) => (
             <button key={n.id} onClick={() => (n.order_id ? goToOrder(n.order_id) : (handleOpenChange(false), router.push(n.type === "day_book_summary" ? "/reports/day-book" : "/sales/invoices")))} className="flex w-full items-start gap-2.5 border-b px-4 py-2.5 text-left last:border-0 hover:bg-muted/40">
-              <IndianRupee className={`mt-0.5 size-4 shrink-0 ${isCritical(n) ? "text-red-600" : "text-emerald-600"}`} />
+              <Banknote className={`mt-0.5 size-4 shrink-0 ${isCritical(n) ? "text-red-600" : "text-emerald-600"}`} />
               <div className="min-w-0 flex-1">
                 <p className="line-clamp-3 whitespace-pre-line text-sm">{scrubIds(n.message)}</p>
                 <p className="text-[11px] text-muted-foreground">{getTimeAgo(n.created_at)}</p>

@@ -19,7 +19,7 @@ export interface SalesLineItem {
   discountType?: "flat" | "percent";
   /** Per-line discount, percent (0-100) — used when discountType is "percent" or unset. Amount below already has this applied. */
   discountPercent: number;
-  /** Per-line discount, ₹ — used when discountType is "flat". */
+  /** Per-line discount, ₽ — used when discountType is "flat". */
   discountFlat?: number;
   /** Cost price, re-derived server-side from the live Product.costPrice at save time (see
    *  src/app/api/sales/invoices/route.ts) — never trusted from the client. Frozen once saved,
@@ -33,14 +33,14 @@ export interface SalesLineItem {
 
 /** This line's contribution to gross profit — its (already-discounted) amount minus what the
  *  goods actually cost. Returns null (not 0) when costPrice was never recorded for this line —
- *  distinct from a genuinely ₹0 cost, so a legacy line doesn't silently read as 100% margin. */
+ *  distinct from a genuinely ₽0 cost, so a legacy line doesn't silently read as 100% margin. */
 export function lineItemMargin(item: SalesLineItem): number | null {
   if (item.costPrice === undefined) return null;
   return Math.round((item.amount - item.qty * item.costPrice) * 100) / 100;
 }
 
-/** Total profit margin across every line, minus the invoice-level discount (a straight ₹
- *  reduction in revenue that doesn't touch cost, so it comes off margin ₹-for-₹). Reused by
+/** Total profit margin across every line, minus the invoice-level discount (a straight ₽
+ *  reduction in revenue that doesn't touch cost, so it comes off margin ₽-for-₽). Reused by
  *  both the invoice form's live estimate and the invoices list's per-row figure — the same
  *  math either way, just fed different `invoiceDiscountAmount` inputs (computeInvoiceTotals's
  *  discountAmount). Returns null if any line's cost is unknown — a partial sum would understate
@@ -93,7 +93,7 @@ export interface CogsResult {
  * Sales P&L and the Profit by Item report in direct contradiction over the same revenue.
  *
  * Lines with no recorded cost are counted, not guessed at: `lineItemMargin` already treats an
- * absent costPrice as "unknown" rather than zero, and silently costing them at ₹0 here would
+ * absent costPrice as "unknown" rather than zero, and silently costing them at ₽0 here would
  * overstate margin in exactly the way that comment warns about.
  */
 export function computeCogs(items: SalesLineItem[]): CogsResult {
@@ -142,11 +142,11 @@ export function computeLineItemsTotal(items: SalesLineItem[]): number {
 }
 
 /**
- * A line's own ₹ amount, from quantity, unit price and the line discount. Mirrors the editor's
+ * A line's own ₽ amount, from quantity, unit price and the line discount. Mirrors the editor's
  * client-side `lineAmount`, and exists so the server can re-derive it instead of storing
  * whatever `amount` the request happened to carry: every taxable value, every GST figure and
- * every printed line on the invoice is built from this number, so a forged one meant a ₹100
- * taxable value and ₹18 of tax on a line that reads "10 × ₹2,000" and ships ten units of real
+ * every printed line on the invoice is built from this number, so a forged one meant a ₽100
+ * taxable value and ₽18 of tax on a line that reads "10 × ₽2,000" and ships ten units of real
  * stock. Costs were already re-derived server-side for exactly this reason; revenue was not.
  */
 export function computeLineAmount(item: {

@@ -23,5 +23,5 @@ export function buildPayslipWhatsAppUrl(
 ): string {
   const mobile = normalizeIndianMobile(employee.mobile);
   const message = buildPayslipWhatsAppMessage(employee, payslip, run, shopName);
-  return `https://wa.me/91${mobile}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/7${mobile}?text=${encodeURIComponent(message)}`;
 }

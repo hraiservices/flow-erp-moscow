@@ -33,6 +33,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const { error } = await db.from("employee_advances").insert({ employee_id: id, date, amount, note, pay_method: payMethod, created_by: user.email });
   if (error) return serverErrorResponse(error);
 
-  await logAction(supabase, user.email, `Advance recorded: ₹${amount}`, undefined, `Employee: ${id}`);
+  await logAction(supabase, user.email, `Advance recorded: ₽${amount}`, undefined, `Employee: ${id}`);
   return NextResponse.json({ ok: true });
 }

@@ -62,6 +62,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: error.message }, { status });
   }
 
-  await logAction(supabase, user.email, `Payment to vendor: ₹${fd.amount} for bill ${fd.billNumber}`);
+  await logAction(supabase, user.email, `Payment to vendor: ₽${fd.amount} for bill ${fd.billNumber}`);
   return NextResponse.json({ ok: true });
 }

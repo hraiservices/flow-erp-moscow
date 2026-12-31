@@ -8,10 +8,10 @@ import type { SalesInvoiceWithBalance } from "@/hooks/use-sales-invoices";
 
 /** A stitching order owes money whenever its balance is above zero — the stage is irrelevant.
  *  This previously also required `status !== "payment"`, which meant an order sitting in the
- *  terminal "payment" stage while still carrying a balance reported ₹0 owed. That silently hid
+ *  terminal "payment" stage while still carrying a balance reported ₽0 owed. That silently hid
  *  real receivables (the customer genuinely still owes it) and broke the
  *  billed = collected + outstanding identity, so the same customer showed a balance on their
- *  order page and ₹0 on Customer Balances. The stage being wrong is a data problem to fix on
+ *  order page and ₽0 on Customer Balances. The stage being wrong is a data problem to fix on
  *  the order; it must not make the money disappear from reports. */
 export function isOrderOutstanding(order: Pick<Order, "status" | "balance" | "cancelledAt">): boolean {
   // A cancelled order owes nothing — the work was never done and nothing is collectable. Its

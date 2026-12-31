@@ -9,7 +9,7 @@ describe("categories and importance", () => {
     expect(isCritical({ type: "leave_request" })).toBe(true);
     expect(isCritical({ type: "payment_received" })).toBe(true);
     expect(isCritical({ type: "day_book_summary", message: "⚠️ Day not closed yet — count the drawer" })).toBe(true);
-    expect(isCritical({ type: "day_book_summary", message: "Today: ₹12,000 in" })).toBe(false);
+    expect(isCritical({ type: "day_book_summary", message: "Today: ₽12,000 in" })).toBe(false);
     expect(["stage_change", "attendance", "ai_briefing"].some((type) => isCritical({ type }))).toBe(false);
   });
   it("shows only stage changes to staff", () => {

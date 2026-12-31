@@ -7,9 +7,9 @@ import { logAction } from "@/lib/logging";
 import { DEFAULT_ATTENDANCE_SETTINGS, MAX_SHIFT_HOURS, type AttendanceSettings } from "@/lib/attendance-settings";
 
 /** "HH:MM" IST wall-clock time + a YYYY-MM-DD date -> the UTC instant it represents. IST has no
- *  DST, so the offset is always exactly +05:30. */
+ *  DST, so the offset is always exactly +03:00. */
 function istWallTimeToIso(date: string, time: string): string {
-  return new Date(`${date}T${time}:00+05:30`).toISOString();
+  return new Date(`${date}T${time}:00+03:00`).toISOString();
 }
 
 const bodySchema = z.object({

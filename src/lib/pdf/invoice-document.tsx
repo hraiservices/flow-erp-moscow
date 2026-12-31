@@ -6,11 +6,11 @@ import { amountInWords } from "@/lib/number-to-words";
 import { blankInvoiceTemplate, type InvoiceTemplateConfig, type InvoiceTemplateFont } from "@/lib/invoice-template";
 import type { SalesInvoice } from "@/lib/types";
 
-// react-pdf's built-in fonts (Helvetica/Times/Courier) have no ₹ glyph — it would render as
+// react-pdf's built-in fonts (Helvetica/Times/Courier) have no ₽ glyph — it would render as
 // a missing box. "Rs." is the safe, always-rendering choice for this document specifically;
-// the rest of the app keeps using the real ₹ symbol via lib/format's inr().
+// the rest of the app keeps using the real ₽ symbol via lib/format's inr().
 function money(n: number): string {
-  return "Rs. " + Math.round(n || 0).toLocaleString("en-IN");
+  return "Rs. " + Math.round(n || 0).toLocaleString("en-GB");
 }
 
 const BOLD_FONT: Record<InvoiceTemplateFont, string> = {

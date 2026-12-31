@@ -104,7 +104,7 @@ export function ChatbotGlossarySection() {
               <Label className="text-sm font-bold">What it actually means</Label>
               <Textarea
                 rows={3}
-                placeholder="e.g. A customer with lifetime spend over ₹50,000 — there's no column for this, so treat it as SUM(total) per customer_mobile > 50000."
+                placeholder="e.g. A customer with lifetime spend over ₽50,000 — there's no column for this, so treat it as SUM(total) per customer_mobile > 50000."
                 value={meaning}
                 onChange={(e) => setMeaning(e.target.value)}
               />

@@ -42,7 +42,7 @@ export function UpiPayDialog({ open, onOpenChange, amount, note, name, mobile }:
   }, [open, link]);
 
   const message = `Hi ${name.split(" ")[0] || "there"}, ${inr(amount)} is due for ${note}. You can pay by UPI to ${links.upiId}${links.upiName ? ` (${links.upiName})` : ""}. Please share the screenshot once done. Thank you! 🙏`;
-  const waHref = mobile ? `https://wa.me/91${normalizeIndianMobile(mobile)}?text=${encodeURIComponent(message)}` : "";
+  const waHref = mobile ? `https://wa.me/7${normalizeIndianMobile(mobile)}?text=${encodeURIComponent(message)}` : "";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

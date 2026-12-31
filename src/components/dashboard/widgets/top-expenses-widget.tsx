@@ -44,7 +44,7 @@ export function TopExpensesWidget() {
       ) : (
         // Stacked below `sm` — side-by-side on a ~350px mobile card left only ~140px for the
         // legend, which is what was clipping category names ("S..", "T...") and the total
-        // figure ("₹12,79"). Full card width once stacked gives the legend room to breathe.
+        // figure ("₽12,79"). Full card width once stacked gives the legend room to breathe.
         <div className="flex flex-col items-center gap-4 sm:flex-row">
           <div className="h-44 w-44 shrink-0">
             <LiteChartGate>{!lite && <TopExpensesChart data={topExp} />}</LiteChartGate>

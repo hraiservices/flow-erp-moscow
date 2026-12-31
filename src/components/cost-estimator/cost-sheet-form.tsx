@@ -30,7 +30,7 @@ import { printReport } from "@/lib/export";
 import { BackLink } from "@/components/ui/back-link";
 
 function inr(n: number): string {
-  return "₹" + Math.round(n).toLocaleString("en-IN");
+  return "₽" + Math.round(n).toLocaleString("en-GB");
 }
 
 function LineItemsEditor({
@@ -141,9 +141,9 @@ export function CostSheetForm({ existing }: { existing?: CostSheetWithItems }) {
   }
 
   function print() {
-    const matRows = materials.map((m) => `<tr><td>${m.expense_name || ""}</td><td>${m.quantity || 0} ${m.unit || ""}</td><td>₹${m.rate || 0}</td><td>₹${m.amount || 0}</td></tr>`).join("");
-    const tlRows = tailors.map((t) => `<tr><td colspan='3'>${t.tailor_name || ""}</td><td>₹${t.tailor_charge || 0}</td></tr>`).join("");
-    const ovRows = overheads.map((o) => `<tr><td>${o.expense_name || ""}</td><td>${o.quantity || 0} ${o.unit || ""}</td><td>₹${o.rate || 0}</td><td>₹${o.amount || 0}</td></tr>`).join("");
+    const matRows = materials.map((m) => `<tr><td>${m.expense_name || ""}</td><td>${m.quantity || 0} ${m.unit || ""}</td><td>₽${m.rate || 0}</td><td>₽${m.amount || 0}</td></tr>`).join("");
+    const tlRows = tailors.map((t) => `<tr><td colspan='3'>${t.tailor_name || ""}</td><td>₽${t.tailor_charge || 0}</td></tr>`).join("");
+    const ovRows = overheads.map((o) => `<tr><td>${o.expense_name || ""}</td><td>${o.quantity || 0} ${o.unit || ""}</td><td>₽${o.rate || 0}</td><td>₽${o.amount || 0}</td></tr>`).join("");
     printReport(
       `Cost Sheet - ${sheetNo}`,
       `<h3>${productName}</h3><table><thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>${matRows}${tlRows}${ovRows}</tbody></table>` +

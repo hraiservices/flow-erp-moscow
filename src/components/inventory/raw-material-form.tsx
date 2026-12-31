@@ -143,7 +143,7 @@ export function RawMaterialForm({ existing }: { existing?: RawMaterial }) {
         <div className="rounded-xl border bg-white dark:bg-card shadow-sm p-5">
           <SectionHeading icon={BarChart2} label="Stock & cost" />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FieldGroup label="Cost per unit (₹)" error={errors.costPerUnit?.message}>
+            <FieldGroup label="Cost per unit (₽)" error={errors.costPerUnit?.message}>
               <Controller control={control} name="costPerUnit" render={({ field }) => <NumberInput min={0} step="0.01" className="h-10" value={field.value} onChange={field.onChange} onBlur={field.onBlur} />} />
             </FieldGroup>
             <FieldGroup label="Low stock alert" hint="Get notified when stock falls below this.">

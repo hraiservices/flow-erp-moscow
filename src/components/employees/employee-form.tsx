@@ -353,7 +353,7 @@ export function EmployeeForm({ existing }: { existing?: Employee }) {
                       )}
                     />
                   </FieldGroup>
-                  <FieldGroup label="Commission rate" hint="% of sales or flat ₹ per order.">
+                  <FieldGroup label="Commission rate" hint="% of sales or flat ₽ per order.">
                     <Controller
                       control={control}
                       name="commissionRate"
@@ -439,7 +439,7 @@ export function EmployeeForm({ existing }: { existing?: Employee }) {
                         )}
                       />
                     </FieldGroup>
-                    <FieldGroup label="Rate (₹)" hint="Per month / per day / per hour based on pay basis.">
+                    <FieldGroup label="Rate (₽)" hint="Per month / per day / per hour based on pay basis.">
                       <Controller
                         control={control}
                         name="salaryRate"
@@ -448,7 +448,7 @@ export function EmployeeForm({ existing }: { existing?: Employee }) {
                     </FieldGroup>
                   </div>
                   <p className="text-[11px] text-muted-foreground">
-                    Overtime is a shop-wide flat ₹/hour rate, not set per employee — configure it under{" "}
+                    Overtime is a shop-wide flat ₽/hour rate, not set per employee — configure it under{" "}
                     <Link href="/settings/attendance-payroll" className="underline hover:text-foreground">Settings → Attendance &amp; Payroll</Link>. It applies automatically to hours worked
                     beyond the standard shift, based on this employee&apos;s self check-in/out times.
                   </p>

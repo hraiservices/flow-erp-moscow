@@ -21,7 +21,7 @@ const bodySchema = z.object({
  * Record a payment against a sales invoice.
  *
  * Previously this ran entirely client-side with no permission check and no
- * overpayment guard — any authenticated user could record a ₹0 payment or a
+ * overpayment guard — any authenticated user could record a ₽0 payment or a
  * payment larger than the invoice total, either of which corrupts the
  * paid/balance figures derived from SUM(sales_payments.amount).
  *
@@ -70,7 +70,7 @@ export async function POST(request: Request) {
   // src/app/api/orders/[id]/payment/route.ts.
   after(async () => {
     await notifyPaymentReceived(db, { userEmail: user.email, amount: fd.amount, invoiceNumber: fd.invoiceNumber }).catch(() => {});
-    await logAction(supabase, user.email, `Payment received: ₹${fd.amount} for invoice ${fd.invoiceNumber}`);
+    await logAction(supabase, user.email, `Payment received: ₽${fd.amount} for invoice ${fd.invoiceNumber}`);
   });
   return NextResponse.json({ ok: true });
 }

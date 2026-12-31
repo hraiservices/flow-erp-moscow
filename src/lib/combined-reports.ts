@@ -120,7 +120,7 @@ function computeBucket(
   // Cost of what was SOLD, not of what was bought. Expensing every bill in the month it was
   // raised charged unsold finished goods — a balance-sheet asset — straight to profit, and left
   // this report contradicting Profit by Item on the same revenue (a forensic audit measured the
-  // gap at ₹77,403 on one month's data). Finished-goods purchases now sit in inventory until an
+  // gap at ₽77,403 on one month's data). Finished-goods purchases now sit in inventory until an
   // invoice sells them, at which point the cost frozen on that invoice line becomes the expense.
   const cogsResults = bucketInvoices.map((i) => computeCogs(i.items));
   const cogs = Math.round(cogsResults.reduce((s, r) => s + r.cogs, 0) * 100) / 100;
@@ -290,7 +290,7 @@ function getLastNDayKeysInRange(fromKey: string, count: number): string[] {
 
 function fmtDayLabelLocal(yyyyMmDd: string): string {
   const [y, m, d] = yyyyMmDd.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  return new Date(y, m - 1, d).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 }
 
 export interface SalesPnlStat {

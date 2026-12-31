@@ -3,7 +3,7 @@ import { OPEN_STAGES, stageLabel, type StageLabelOverrides } from "@/lib/lead-st
 
 /** Excel/CSV import + export shape for leads. Pure functions so they can be unit-tested. */
 
-export const LEAD_IMPORT_COLUMNS = ["Name", "Mobile", "What they want", "Expected ₹", "Source", "Owner", "Stage", "Likely to close", "Notes"] as const;
+export const LEAD_IMPORT_COLUMNS = ["Name", "Mobile", "What they want", "Expected ₽", "Source", "Owner", "Stage", "Likely to close", "Notes"] as const;
 
 export const LEAD_IMPORT_MAX_ROWS = 1000;
 
@@ -21,13 +21,13 @@ export interface ImportLeadRow {
   notes: string;
 }
 
-const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9₹]+/g, "");
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9₽]+/g, "");
 
 const ALIASES: Record<keyof ImportLeadRow, string[]> = {
   name: ["name", "leadname", "customername", "customer", "person"],
   mobile: ["mobile", "mobileno", "mobilenumber", "phone", "phoneno", "phonenumber", "contact", "whatsapp"],
   productInterest: ["whattheywant", "product", "productinterest", "interest", "requirement", "item", "wants"],
-  expectedValue: ["expected₹", "expected", "expectedamount", "expectedvalue", "amount", "value", "budget", "₹"],
+  expectedValue: ["expected₽", "expected", "expectedamount", "expectedvalue", "amount", "value", "budget", "₽"],
   source: ["source", "leadsource", "wherefrom", "camefrom"],
   owner: ["owner", "assignedto", "salesperson", "staff", "handledby"],
   stage: ["stage", "status"],
@@ -45,7 +45,7 @@ const str = (v: unknown) => (v == null ? "" : String(v).trim());
 
 function toNumber(v: unknown): number {
   if (typeof v === "number") return Number.isFinite(v) && v > 0 ? v : 0;
-  const n = parseFloat(str(v).replace(/[₹,\s]/g, ""));
+  const n = parseFloat(str(v).replace(/[₽,\s]/g, ""));
   return Number.isFinite(n) && n > 0 ? n : 0;
 }
 
@@ -95,7 +95,7 @@ export function exportRowForLead(
     Name: lead.name,
     Mobile: lead.mobile,
     "What they want": lead.productInterest,
-    "Expected ₹": lead.expectedValue,
+    "Expected ₽": lead.expectedValue,
     Source: lead.source,
     Owner: ownerName,
     Stage: stageLabel(lead.stage, labels),

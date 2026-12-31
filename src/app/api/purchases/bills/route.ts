@@ -141,6 +141,6 @@ export async function POST(request: Request) {
   const arrivedProductIds = fd.items.filter((i) => i.qty > 0 && purchaseItemType(i as PurchaseLineItem) === "product").map((i) => purchaseItemId(i as PurchaseLineItem)).filter((x): x is string => !!x);
   if (isNew && arrivedProductIds.length) after(() => notifyStockMatches(db, arrivedProductIds).catch(() => undefined));
 
-  await logAction(supabase, user.email, isNew ? `Bill received: ${fd.billNumber}` : `Bill updated: ${fd.billNumber}`, null, `₹${billTotal}`);
+  await logAction(supabase, user.email, isNew ? `Bill received: ${fd.billNumber}` : `Bill updated: ${fd.billNumber}`, null, `₽${billTotal}`);
   return NextResponse.json({ bill: data });
 }

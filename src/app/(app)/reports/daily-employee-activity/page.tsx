@@ -37,7 +37,7 @@ const SORT_COMPARATORS: Record<string, (a: DailyActivityRow, b: DailyActivityRow
 const SORT_DESC_KEYS = new Set(["daysCheckedOut", "hoursWorked", "workNotes"]);
 
 function fmtTime(iso: string | null): string {
-  return iso ? new Date(iso).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) : "—";
+  return iso ? new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "—";
 }
 
 /**

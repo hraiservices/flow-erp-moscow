@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Bell, CheckCircle2, Sparkles, CalendarClock, Clock, IndianRupee, RefreshCw } from "lucide-react";
+import { Bell, CheckCircle2, Sparkles, CalendarClock, Clock, Banknote, RefreshCw } from "lucide-react";
 import { useNotificationHistory, getTimeAgo, type NotificationHistoryEntry } from "@/hooks/use-notifications";
 import { useEmployeeIdScrubber } from "@/hooks/use-employees";
 import { categoryOf, notificationUrl, isCritical, CATEGORY_LABELS } from "@/lib/notification-alerts";
@@ -29,7 +29,7 @@ function iconFor(n: NotificationHistoryEntry) {
       return Clock;
     case "payment_received":
     case "day_book_summary":
-      return IndianRupee;
+      return Banknote;
     case "stage_change":
       return stageIcon(n.to_stage);
     default:

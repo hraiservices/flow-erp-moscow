@@ -94,7 +94,7 @@ export async function POST(request: Request) {
     try {
       const origin = new URL(request.url).origin;
       const imageUrl = productRow?.image_data_url ? `${origin}/api/products/${fd.productId}/image` : undefined;
-      const toMobile = `91${normalizeIndianMobile(fd.mobile)}`;
+      const toMobile = `7${normalizeIndianMobile(fd.mobile)}`;
       const waMessageId = await sendWhatsAppTemplateMessage({
         config: cloudApiConfig,
         toMobile,
@@ -120,7 +120,7 @@ export async function POST(request: Request) {
       console.error("WhatsApp Cloud API send failed, falling back to wa.me:", e instanceof Error ? e.message : e);
       await logWhatsAppSend(supabase, {
         messageType: "recommendation",
-        toMobile: `91${normalizeIndianMobile(fd.mobile)}`,
+        toMobile: `7${normalizeIndianMobile(fd.mobile)}`,
         status: "failed",
         error: e instanceof Error ? e.message : String(e),
       });

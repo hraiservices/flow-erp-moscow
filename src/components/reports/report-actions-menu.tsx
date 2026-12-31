@@ -18,7 +18,7 @@ import { escapeHtml } from "@/lib/escape-html";
  *
  * `rows` drives both the Excel sheet and the PDF/print table — its keys become the column
  * headers verbatim, so pass already-labeled, already-formatted values (e.g. `{ "Tailor": name,
- * "Total payable": "₹1,200" }`), not raw numbers/ids a customer or manager wouldn't recognize.
+ * "Total payable": "₽1,200" }`), not raw numbers/ids a customer or manager wouldn't recognize.
  */
 export function ReportActionsMenu({
   rows,
@@ -33,7 +33,7 @@ export function ReportActionsMenu({
   rows: Record<string, unknown>[];
   filename: string;
   title: string;
-  /** Short lines for the WhatsApp share text — e.g. ["Range: 1–30 Sep 2026", "Total: ₹12,450"]. */
+  /** Short lines for the WhatsApp share text — e.g. ["Range: 1–30 Sep 2026", "Total: ₽12,450"]. */
   summaryLines?: string[];
   shopName?: string;
   logoDataUrl?: string | null;

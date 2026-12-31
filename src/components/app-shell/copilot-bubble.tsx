@@ -119,7 +119,7 @@ export function CopilotBubble() {
       (window as unknown as { webkitSpeechRecognition?: new () => SpeechRecognitionLike }).webkitSpeechRecognition;
     if (!SR) return;
     const recognition = new SR();
-    recognition.lang = "en-IN";
+    recognition.lang = "en-GB";
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
     recognition.onresult = (e) => {

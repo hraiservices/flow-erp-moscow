@@ -773,7 +773,7 @@ export default function DayBookPage() {
 
           {/* Tailor activity — exactly what each tailor moved forward today (and, just as
               important, who moved nothing), so it can be read out to them directly ("you moved
-              N to Finishing and M to Ready today, ₹X payable") or used to follow up on someone
+              N to Finishing and M to Ready today, ₽X payable") or used to follow up on someone
               who didn't. Click a tailor (or any of their stage-count chips) to filter the
               timeline below to only the orders their work touched today; click again to clear. */}
           {data.tailorActivity.length > 0 && (
@@ -971,8 +971,8 @@ export default function DayBookPage() {
                 ))}
               </SelectContent>
             </Select>
-            <Input placeholder="Min ₹" type="number" inputMode="decimal" value={minAmount} onChange={(e) => setMinAmount(e.target.value)} className="h-9 w-24" />
-            <Input placeholder="Max ₹" type="number" inputMode="decimal" value={maxAmount} onChange={(e) => setMaxAmount(e.target.value)} className="h-9 w-24" />
+            <Input placeholder="Min ₽" type="number" inputMode="decimal" value={minAmount} onChange={(e) => setMinAmount(e.target.value)} className="h-9 w-24" />
+            <Input placeholder="Max ₽" type="number" inputMode="decimal" value={maxAmount} onChange={(e) => setMaxAmount(e.target.value)} className="h-9 w-24" />
             <Button
               variant="outline"
               size="sm"

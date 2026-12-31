@@ -188,7 +188,7 @@ export function CashPositionCard({
           </p>
           {closing.note && <p className="mt-1 text-xs text-muted-foreground">“{closing.note}”</p>}
           <p className="mt-1 text-[11px] text-muted-foreground">
-            Closed by {closing.closedBy?.split("@")[0] || "—"} · {new Date(closing.closedAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
+            Closed by {closing.closedBy?.split("@")[0] || "—"} · {new Date(closing.closedAt).toLocaleString("en-GB", { timeZone: "Europe/Moscow", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
           </p>
         </div>
       )}
@@ -204,13 +204,13 @@ export function CashPositionCard({
           }}
         >
           <p className="text-xs text-muted-foreground">Count the cash in the drawer for {fmtDate(date)} and enter it below.</p>
-          <Input type="number" inputMode="decimal" min={0} step="0.01" placeholder="Cash counted (₹)" value={counted} onChange={(e) => setCounted(e.target.value)} className="h-10" />
+          <Input type="number" inputMode="decimal" min={0} step="0.01" placeholder="Cash counted (₽)" value={counted} onChange={(e) => setCounted(e.target.value)} className="h-10" />
           {liveVariance != null && (
             <p className={cn("text-xs font-medium", liveVariance === 0 ? "text-emerald-600" : "text-amber-600")}>
               {liveVariance === 0 ? "Matches expected" : `${liveVariance > 0 ? "Over" : "Short"} by ${inr(Math.abs(liveVariance))}`}
             </p>
           )}
-          <Input placeholder="Note (optional) — e.g. ₹500 given to courier" value={note} onChange={(e) => setNote(e.target.value)} className="h-10" maxLength={500} />
+          <Input placeholder="Note (optional) — e.g. ₽500 given to courier" value={note} onChange={(e) => setNote(e.target.value)} className="h-10" maxLength={500} />
           <div className="flex gap-2">
             <Button type="submit" disabled={busy || countedNum == null || !Number.isFinite(countedNum) || countedNum < 0} className="flex-1">
               <Lock className="size-4" /> {closing ? "Re-close day" : "Close day"}
@@ -468,7 +468,7 @@ export function CashAdjustmentsCard({
                 </button>
               ))}
             </div>
-            <Input type="number" inputMode="decimal" min={0} step="0.01" placeholder="₹ Amount" value={amount} onChange={(e) => setAmount(e.target.value)} className="h-10 min-w-0 flex-1" />
+            <Input type="number" inputMode="decimal" min={0} step="0.01" placeholder="₽ Amount" value={amount} onChange={(e) => setAmount(e.target.value)} className="h-10 min-w-0 flex-1" />
           </div>
           <Select value={reason} onValueChange={(v) => v && setReason(v)}>
             <SelectTrigger className="h-10 w-full">
@@ -528,7 +528,7 @@ export function VarianceHistoryCard({ history, onPickDay }: { history: ClosingHi
       <div className="flex flex-wrap items-center justify-between gap-2">
         <SectionLabel>Cash over / short — last 30 days</SectionLabel>
         <span className={cn("text-xs font-medium", net === 0 ? "text-muted-foreground" : net < 0 ? "text-red-600" : "text-emerald-600")}>
-          {shortCount} short · net {net === 0 ? "₹0" : `${net > 0 ? "+" : "−"}${inr(Math.abs(net))}`}
+          {shortCount} short · net {net === 0 ? "₽0" : `${net > 0 ? "+" : "−"}${inr(Math.abs(net))}`}
         </span>
       </div>
       <div className="h-36">
@@ -543,8 +543,8 @@ export function VarianceHistoryCard({ history, onPickDay }: { history: ClosingHi
 export function CollectionsCard({ data, date, shopName, shopPhone }: { data: Collections; date: string; shopName?: string; shopPhone?: string }) {
   if (data.count === 0) return null;
   function reminder(name: string, mobile: string, due: number, orderId: string) {
-    const text = `Dear *${name || "Customer"}* 🙏\n\n₹${due} is pending on your order ${orderId} at *${shopName || "our company"}*.\nPlease clear at your earliest convenience.\n📞 ${shopPhone || ""}`;
-    return `https://wa.me/91${normalizeIndianMobile(mobile)}?text=${encodeURIComponent(text)}`;
+    const text = `Dear *${name || "Customer"}* 🙏\n\n₽${due} is pending on your order ${orderId} at *${shopName || "our company"}*.\nPlease clear at your earliest convenience.\n📞 ${shopPhone || ""}`;
+    return `https://wa.me/7${normalizeIndianMobile(mobile)}?text=${encodeURIComponent(text)}`;
   }
   return (
     <ReportCard className="space-y-3 p-4">
@@ -785,9 +785,9 @@ export function TargetCard({ billed, collected, targets, billedFrom, canEdit, on
           {billedFrom ? (
             <p className="flex items-center text-xs text-muted-foreground">Billed target comes from “{billedFrom}” in Targets.</p>
           ) : (
-            <Input type="number" inputMode="decimal" min={0} placeholder="Billed target ₹" value={b} onChange={(e) => setB(e.target.value)} className="h-10" />
+            <Input type="number" inputMode="decimal" min={0} placeholder="Billed target ₽" value={b} onChange={(e) => setB(e.target.value)} className="h-10" />
           )}
-          <Input type="number" inputMode="decimal" min={0} placeholder="Collection target ₹" value={c} onChange={(e) => setC(e.target.value)} className="h-10" />
+          <Input type="number" inputMode="decimal" min={0} placeholder="Collection target ₽" value={c} onChange={(e) => setC(e.target.value)} className="h-10" />
           <Button type="submit">Save</Button>
         </form>
       ) : hasTargets ? (

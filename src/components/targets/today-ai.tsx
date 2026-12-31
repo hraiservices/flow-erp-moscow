@@ -113,7 +113,7 @@ export function FestivalNudgeCard({ canEdit }: { canEdit: boolean }) {
                   <span className="block truncate font-medium">{c.name}</span>
                   <span className="block text-xs text-muted-foreground">Last order <DateText>{fmtDate(c.lastOrder)}</DateText> · spent {inr(c.spent)}</span>
                 </span>
-                <a href={`https://wa.me/91${normalizeIndianMobile(c.mobile)}?text=${encodeURIComponent(fill(c.name))}`} target="_blank" rel="noopener noreferrer" className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-white" aria-label={`WhatsApp ${c.name}`}>
+                <a href={`https://wa.me/7${normalizeIndianMobile(c.mobile)}?text=${encodeURIComponent(fill(c.name))}`} target="_blank" rel="noopener noreferrer" className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-white" aria-label={`WhatsApp ${c.name}`}>
                   <MessageCircle className="size-4" />
                 </a>
               </li>

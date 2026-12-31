@@ -215,7 +215,7 @@ export function priceAgingInventory(batchResults: AgingBatchResult[], costByKey:
 
 // ── Sale → vendor-bill traceability ─────────────────────────────────────────────────────────
 // For a shop that buys finished products on vendor credit and resells them: "I sold this for
-// ₹3200, I owe the vendor some of that, by when?" isn't answerable from products.cost_price
+// ₽3200, I owe the vendor some of that, by when?" isn't answerable from products.cost_price
 // alone (one averaged figure, no memory of which specific bill supplied which unit). This FIFO-
 // replays the SAME product ledger the Aging Inventory report uses, but instead of reporting
 // what's left unsold, it reports what each 'sale' ref_type movement actually consumed — which

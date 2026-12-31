@@ -11,7 +11,7 @@ const DEFAULT_MIN_DAYS_OVERDUE = 3;
 const DEFAULT_COOLDOWN_DAYS = 7;
 
 /**
- * Cron entry point — auto-sends the same "₹X is due" message the Customer Balances report's
+ * Cron entry point — auto-sends the same "₽X is due" message the Customer Balances report's
  * manual WhatsApp button already builds, but on a schedule instead of requiring the owner to
  * click through the report. Mirrors the daily-briefing cron's auth pattern (CRON_SECRET bearer
  * token, service-role client, no logged-in session).
@@ -49,7 +49,7 @@ export async function GET(req: Request) {
   const [{ data: invoiceRows }, { data: paymentRows }, { data: creditRows }] = await Promise.all([
     // Drafts, voids and cancellations are not money owed — the same exclusion
     // targets-server.ts's fetchSaleFacts and collections.ts already apply. Without it this
-    // cron auto-sent a WhatsApp "₹X is due" to customers over half-finished drafts and
+    // cron auto-sent a WhatsApp "₽X is due" to customers over half-finished drafts and
     // cancelled invoices, with no human in the loop, and merged the bogus figure into their
     // genuine order balance so the amount was wrong too.
     supabase
@@ -104,7 +104,7 @@ export async function GET(req: Request) {
   let sent = 0;
   let skipped = 0;
   for (const [mobile, { name, due }] of dueByMobile) {
-    const toMobile = `91${mobile}`;
+    const toMobile = `7${mobile}`;
     if (optedOut.has(mobile) || recentlyReminded.has(toMobile) || recentlyReminded.has(mobile)) {
       skipped++;
       continue;

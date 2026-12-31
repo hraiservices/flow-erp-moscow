@@ -6,7 +6,7 @@ import { playNotificationSound } from "@/lib/notification-sound";
 
 /** Shop-local minutes since midnight (IST), so quiet hours mean the same thing on every device. */
 function istMinutes(now = new Date()): number {
-  const t = new Date(now.getTime() + 5.5 * 3_600_000);
+  const t = new Date(now.getTime() + 3 * 3_600_000);
   return t.getUTCHours() * 60 + t.getUTCMinutes();
 }
 

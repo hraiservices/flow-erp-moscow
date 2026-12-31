@@ -8,7 +8,7 @@ describe("isPlannerReminderDue", () => {
     expect(isPlannerReminderDue({ reminderAt: null, reminderSentFor: null }, today)).toBe(false);
   });
 
-  it("is true when the reminder falls on today (IST) and hasn't been sent yet", () => {
+  it("is true when the reminder falls on today (Moscow) and hasn't been sent yet", () => {
     expect(isPlannerReminderDue({ reminderAt: "2026-09-10T09:00:00.000Z", reminderSentFor: null }, today)).toBe(true);
   });
 
@@ -21,10 +21,10 @@ describe("isPlannerReminderDue", () => {
     expect(isPlannerReminderDue({ reminderAt: "2026-09-11T09:00:00.000Z", reminderSentFor: null }, today)).toBe(false);
   });
 
-  it("reads the reminder's IST calendar date, not its UTC one", () => {
-    // 2026-09-10 23:00 IST is already 2026-09-10 17:30 UTC the same day, so this isn't the
-    // interesting case — the real one is a late-night IST time that's still the PREVIOUS UTC day.
-    // 2026-09-10 02:00 IST = 2026-09-09 20:30 UTC: a naive UTC-date slice would read "09-09", not "09-10".
-    expect(isPlannerReminderDue({ reminderAt: "2026-09-09T20:30:00.000Z", reminderSentFor: null }, today)).toBe(true);
+  it("reads the reminder's Moscow calendar date, not its UTC one", () => {
+    // 2026-09-10 23:00 Moscow is already 2026-09-10 17:30 UTC the same day, so this isn't the
+    // interesting case — the real one is a late-night Moscow time that's still the PREVIOUS UTC day.
+    // 2026-09-10 02:00 Moscow = 2026-09-09 21:30 UTC: a naive UTC-date slice would read "09-09", not "09-10".
+    expect(isPlannerReminderDue({ reminderAt: "2026-09-09T21:30:00.000Z", reminderSentFor: null }, today)).toBe(true);
   });
 });

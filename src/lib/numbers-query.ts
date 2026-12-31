@@ -123,9 +123,9 @@ export function aggregateAmounts(rows: { date: string; amount: number; category?
   return finish(spec, "money", map, total);
 }
 
-const inr = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
-const monthLabel = (ym: string) => new Date(`${ym}-01T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });
-const dayLabel = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const inr = (n: number) => `₽${Math.round(n).toLocaleString("en-GB")}`;
+const monthLabel = (ym: string) => new Date(`${ym}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
+const dayLabel = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 const TITLES: Record<NumberMetric, string> = { revenue: "Sales (stitching orders)", orders: "Orders", collected: "Money collected", expenses: "Expenses", outstanding: "Still to collect" };
 

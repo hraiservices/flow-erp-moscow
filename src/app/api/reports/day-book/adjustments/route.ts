@@ -48,7 +48,7 @@ export async function POST(request: Request) {
   const { error } = await db.from("day_book_cash_adjustments").insert({ adj_date: date, kind: body.kind, amount, reason, note, created_by: user.email });
   if (error) return serverErrorResponse(error);
 
-  await logAction(db, user.email, `💵 Cash ${body.kind === "in" ? "in" : "out"}: ₹${amount} — ${reason}`, null, `${date}${note ? ` — ${note}` : ""}`);
+  await logAction(db, user.email, `💵 Cash ${body.kind === "in" ? "in" : "out"}: ₽${amount} — ${reason}`, null, `${date}${note ? ` — ${note}` : ""}`);
   return NextResponse.json({ ok: true });
 }
 
@@ -69,6 +69,6 @@ export async function DELETE(request: Request) {
   const { error } = await db.from("day_book_cash_adjustments").delete().eq("id", id);
   if (error) return serverErrorResponse(error);
 
-  await logAction(db, user.email, `🗑️ Cash adjustment removed: ₹${row.amount} ${row.kind} — ${row.reason}`, null, row.adj_date);
+  await logAction(db, user.email, `🗑️ Cash adjustment removed: ₽${row.amount} ${row.kind} — ${row.reason}`, null, row.adj_date);
   return NextResponse.json({ ok: true });
 }

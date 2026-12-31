@@ -26,5 +26,5 @@ export function isValidEmail(v: string): boolean {
 
 // normalizePhone, line ~3474.
 export function normalizePhone(p: string): string {
-  return p.replace(/\D/g, "").replace(/^91/, "").slice(-10);
+  return p.replace(/\D/g, "").replace(/^[78]/, "").slice(-10);
 }

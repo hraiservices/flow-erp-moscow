@@ -37,7 +37,7 @@ export function useCustomerBalances(): Map<string, number> {
 
 /**
  * The right-hand figure for a customer row in a SearchSelect: the combined balance due in amber
- * when they owe something, a grey ₹0 when they owe nothing. Showing ₹0 rather than leaving the
+ * when they owe something, a grey ₽0 when they owe nothing. Showing ₽0 rather than leaving the
  * row blank is deliberate — it says the balance was checked and is clear, instead of leaving
  * "no figure" ambiguous between "owes nothing" and "still loading".
  */

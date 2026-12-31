@@ -106,9 +106,9 @@ export default function LoyaltyImpactPage() {
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Points outstanding" value={loyaltyImpact.totalPointsOutstanding.toLocaleString("en-IN")} hint="unredeemed liability" icon={Coins} />
-        <StatCard label="Lifetime earned" value={loyaltyImpact.totalPointsEverEarned.toLocaleString("en-IN")} hint="all points ever given" icon={Gift} />
-        <StatCard label="Discount given" value={inr(loyaltyImpact.totalDiscountGiven)} hint="redeemed as ₹ off" icon={TicketPercent} tone="warning" />
+        <StatCard label="Points outstanding" value={loyaltyImpact.totalPointsOutstanding.toLocaleString("en-GB")} hint="unredeemed liability" icon={Coins} />
+        <StatCard label="Lifetime earned" value={loyaltyImpact.totalPointsEverEarned.toLocaleString("en-GB")} hint="all points ever given" icon={Gift} />
+        <StatCard label="Discount given" value={inr(loyaltyImpact.totalDiscountGiven)} hint="redeemed as ₽ off" icon={TicketPercent} tone="warning" />
         <StatCard
           label="Have redeemed"
           value={`${loyaltyImpact.redeemingCustomers}/${loyaltyImpact.totalCustomers}`}

@@ -121,7 +121,7 @@ export default function RecordSalesPaymentPage({ params }: { params: Promise<{ i
                 <Input value={invoice.invoiceNumber} disabled readOnly />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-sm font-bold">Amount Received (₹) — balance due {inr(invoice.balance)}</Label>
+                <Label className="text-sm font-bold">Amount Received (₽) — balance due {inr(invoice.balance)}</Label>
                 <Input type="number" inputMode="decimal" min={0} step="0.01" value={amountValue} onChange={(e) => setAmount(e.target.value)} />
               </div>
               <div className="space-y-1.5">

@@ -19,7 +19,7 @@ import { useIssueReferralCoupon } from "@/hooks/use-referral-coupons";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
-const wa = (mobile: string, text: string) => `https://wa.me/91${normalizeIndianMobile(mobile)}?text=${encodeURIComponent(text)}`;
+const wa = (mobile: string, text: string) => `https://wa.me/7${normalizeIndianMobile(mobile)}?text=${encodeURIComponent(text)}`;
 const first = (name: string) => name.trim().split(/\s+/)[0] || "there";
 
 function Collapsible({ icon: Icon, title, tone, children }: { icon: typeof Cake; title: string; tone: string; children: React.ReactNode }) {

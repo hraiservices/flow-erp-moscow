@@ -25,7 +25,7 @@ import { inr } from "@/lib/format";
 const dataSourceLabel = (v: unknown) => DATA_SOURCES[v as CustomDataSourceKey]?.label ?? "";
 const aggregationLabel = (v: unknown) => AGGREGATION_LABELS[v as Aggregation] ?? "";
 const operatorLabel = (v: unknown) => FILTER_OPERATOR_LABELS[v as FilterOperator] ?? "";
-const formatLabel = (v: unknown) => (v === "currency" ? "Currency (₹)" : "Plain number");
+const formatLabel = (v: unknown) => (v === "currency" ? "Currency (₽)" : "Plain number");
 
 function Preview({ config }: { config: CustomCardConfig }) {
   const { value, isLoading } = useCustomCardValue(config);
@@ -156,7 +156,7 @@ export function CustomCardForm({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="number">Plain number</SelectItem>
-                    <SelectItem value="currency">Currency (₹)</SelectItem>
+                    <SelectItem value="currency">Currency (₽)</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

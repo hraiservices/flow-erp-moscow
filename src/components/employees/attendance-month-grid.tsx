@@ -76,7 +76,7 @@ export function AttendanceMonthGrid({
             {days.map((d) => {
               const dayNum = Number(d.slice(8, 10));
               const isToday = d === today;
-              const weekday = new Date(d).toLocaleDateString("en-IN", { weekday: "short" }).slice(0, 1);
+              const weekday = new Date(d).toLocaleDateString("en-GB", { weekday: "short" }).slice(0, 1);
               return (
                 <th key={d} className={cn("w-8 min-w-8 px-0.5 py-2 text-center text-[10px] font-medium text-muted-foreground", isToday && "bg-primary/10 text-primary")}>
                   <div>{weekday}</div>

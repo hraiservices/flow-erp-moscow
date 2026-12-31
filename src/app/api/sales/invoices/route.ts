@@ -192,8 +192,8 @@ export async function POST(request: Request) {
   for (const p of productRows?.data || []) costById.set(p.id, p.cost_price || 0);
   // `amount` is re-derived too, on the same reasoning as costPrice: it is the taxable value
   // every GST figure and the invoice total are built from, so a request that posted
-  // `qty: 10, unitPrice: 2000, amount: 100` otherwise stored a ₹100 sale with ₹18 of tax while
-  // printing "10 × ₹2,000" and shipping ten units of stock.
+  // `qty: 10, unitPrice: 2000, amount: 100` otherwise stored a ₽100 sale with ₽18 of tax while
+  // printing "10 × ₽2,000" and shipping ten units of stock.
   const itemsWithVerifiedCost: SalesLineItem[] = fd.items.map((i) => ({
     ...i,
     costPrice: i.productId ? costById.get(i.productId) ?? 0 : 0,
@@ -319,7 +319,7 @@ export async function POST(request: Request) {
     if (stampError?.code === "23505") {
       const { data: winner } = await db.from("sales_invoices").select("id, invoice_number").eq("idempotency_key", fd.idempotencyKey).maybeSingle();
       if (winner) {
-        await logAction(supabase, user.email, `Invoice created: ${invoiceNumber} (duplicate submission, returning existing)`, null, `₹${totals.total}`, fd.customerMobile);
+        await logAction(supabase, user.email, `Invoice created: ${invoiceNumber} (duplicate submission, returning existing)`, null, `₽${totals.total}`, fd.customerMobile);
         return NextResponse.json({ ok: true, data: winner });
       }
     }
@@ -349,8 +349,8 @@ export async function POST(request: Request) {
       // Credit the sale to the lead's owner when the form didn't name a salesperson. Orders are
       // attributed through lead_id → lead owner, but invoices are credited only through
       // sales_person_id, and this block set won_at/won_value without ever copying the owner
-      // across. So a salesperson who closed a lead for ₹2,00,000 of retail saw 0% against
-      // their own ₹ target (fetchSaleFacts finds no sales_person_id to credit) while the same
+      // across. So a salesperson who closed a lead for ₽2,00,000 of retail saw 0% against
+      // their own ₽ target (fetchSaleFacts finds no sales_person_id to credit) while the same
       // lead did count towards a leads_won target.
       if (linked?.length && fd.salesPersonId === undefined && leadRow.assigned_employee_id) {
         await db.from("sales_invoices").update({ sales_person_id: leadRow.assigned_employee_id }).eq("id", savedId);
@@ -360,6 +360,6 @@ export async function POST(request: Request) {
     }
   }
 
-  await logAction(supabase, user.email, isEdit ? `Invoice updated: ${invoiceNumber}` : `Invoice created: ${invoiceNumber}`, null, `₹${totals.total}`, fd.customerMobile);
+  await logAction(supabase, user.email, isEdit ? `Invoice updated: ${invoiceNumber}` : `Invoice created: ${invoiceNumber}`, null, `₽${totals.total}`, fd.customerMobile);
   return NextResponse.json({ ok: true, data });
 }

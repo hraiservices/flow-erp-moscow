@@ -13,7 +13,7 @@ import { normalizeIndianMobile } from "@/lib/business-rules";
 import { inr } from "@/lib/format";
 import type { LeadAttachmentDto, LeadDto } from "@/lib/targets-types";
 
-const waUrl = (mobile: string, text: string) => `https://wa.me/91${normalizeIndianMobile(mobile)}?text=${encodeURIComponent(text)}`;
+const waUrl = (mobile: string, text: string) => `https://wa.me/7${normalizeIndianMobile(mobile)}?text=${encodeURIComponent(text)}`;
 
 const REPLY_INTENTS = ["Follow up", "Send the quote", "Ask for measurements", "Thank for visiting", "Gentle nudge"] as const;
 

@@ -24,7 +24,7 @@ async function fetchFlowPayments(): Promise<OrderPayment[]> {
     note: r.note || "",
     createdBy: r.created_by ?? null,
     // The day the money was received (not the day it was typed in), so day-based reports line up.
-    createdAt: r.paid_on ? `${r.paid_on}T12:00:00+05:30` : r.created_at,
+    createdAt: r.paid_on ? `${r.paid_on}T12:00:00+03:00` : r.created_at,
   }));
 }
 

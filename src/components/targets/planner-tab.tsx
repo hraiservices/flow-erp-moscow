@@ -31,12 +31,12 @@ import type { PlannerEntryDto } from "@/lib/targets-types";
 import { cn } from "@/lib/utils";
 
 const KIND_TONE: Record<PlannerKind, "blue" | "amber"> = { note: "blue", todo: "amber" };
-const dayLabel = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+const dayLabel = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 
 /** "3:00 PM" from a stored reminder_at (an ISO instant) — read in the viewer's own local clock,
  *  same as the TimePicker that set it. */
 function reminderTimeLabel(iso: string): string {
-  return new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+  return new Date(iso).toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit" });
 }
 
 /** Combines a YYYY-MM-DD date and an HH:MM (24h) time, both read in the browser's own local

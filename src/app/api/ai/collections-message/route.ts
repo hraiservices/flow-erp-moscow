@@ -28,8 +28,8 @@ export async function POST(request: Request) {
     const text = await aiText(
       serviceClient,
       "collections",
-      `${SHOP_VOICE}\nWrite one WhatsApp payment reminder from the shop. Tone: ${d.tone} (gentle = a loyal customer, just a note; friendly = polite reminder; firm = clear, still respectful, asks for payment today or a reply). Mention the exact amount ₹${d.amount} and what it is for. Never threaten, never mention legal action or fees. Under 50 words. Output only the message.`,
-      [{ text: `Customer: ${d.name}\nAmount pending: ₹${d.amount}\nFor: ${d.refs.join(", ")}\nDays late: ${d.daysLate}\nPast orders with us: ${d.orderCount}` }],
+      `${SHOP_VOICE}\nWrite one WhatsApp payment reminder from the shop. Tone: ${d.tone} (gentle = a loyal customer, just a note; friendly = polite reminder; firm = clear, still respectful, asks for payment today or a reply). Mention the exact amount ₽${d.amount} and what it is for. Never threaten, never mention legal action or fees. Under 50 words. Output only the message.`,
+      [{ text: `Customer: ${d.name}\nAmount pending: ₽${d.amount}\nFor: ${d.refs.join(", ")}\nDays late: ${d.daysLate}\nPast orders with us: ${d.orderCount}` }],
       user.email
     );
     return NextResponse.json({ text });

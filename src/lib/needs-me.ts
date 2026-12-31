@@ -10,7 +10,7 @@ export interface NeedsMeItem {
 }
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-const inr0 = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
+const inr0 = (n: number) => `₽${Math.round(n).toLocaleString("en-GB")}`;
 
 /** Ordered most urgent first. `canSeeLeads` hides the lead lines for someone without Targets access. */
 export function buildNeedsMe(s: BriefingSummary, canSeeLeads: boolean): NeedsMeItem[] {

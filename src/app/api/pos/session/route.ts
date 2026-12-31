@@ -56,7 +56,7 @@ export async function POST(request: Request) {
     if (error?.code === "23505") return NextResponse.json({ error: "A register session is already open." }, { status: 409 });
     if (error || !data) return NextResponse.json({ error: error?.message || "Could not open the register" }, { status: 500 });
 
-    await logAction(supabase, user.email, `Register opened with ₹${parsed.data.openingCash}`);
+    await logAction(supabase, user.email, `Register opened with ₽${parsed.data.openingCash}`);
     return NextResponse.json({ session: mapPosSessionRow(data) });
   }
 
@@ -87,7 +87,7 @@ export async function POST(request: Request) {
   await logAction(
     supabase,
     user.email,
-    `Register closed — counted ₹${closingCash}, expected ₹${expectedCash}${variance === 0 ? "" : ` (variance ₹${variance})`}`
+    `Register closed — counted ₽${closingCash}, expected ₽${expectedCash}${variance === 0 ? "" : ` (variance ₽${variance})`}`
   );
   return NextResponse.json({ ok: true, expectedCash, variance });
 }

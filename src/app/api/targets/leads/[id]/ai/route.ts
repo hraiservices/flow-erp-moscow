@@ -42,8 +42,8 @@ function describeLead(lead: ReturnType<typeof mapLeadRow>): string {
     lead.productInterest && `Interested in: ${lead.productInterest}`,
     lead.outfitType && `Outfit: ${lead.outfitType}${lead.pieces ? ` × ${lead.pieces}` : ""}`,
     lead.neededBy && `Needed by: ${lead.neededBy}`,
-    (lead.budgetMin || lead.budgetMax) && `Budget: ₹${lead.budgetMin || 0}–₹${lead.budgetMax || "?"}`,
-    lead.expectedValue && `Expected value: ₹${lead.expectedValue}`,
+    (lead.budgetMin || lead.budgetMax) && `Budget: ₽${lead.budgetMin || 0}–₽${lead.budgetMax || "?"}`,
+    lead.expectedValue && `Expected value: ₽${lead.expectedValue}`,
     lead.measurements && `Measurements: ${lead.measurements}`,
     lead.notes && `Notes: ${lead.notes}`,
   ];

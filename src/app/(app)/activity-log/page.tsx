@@ -137,7 +137,7 @@ export default function ActivityLogPage() {
                   <p className="text-sm">{scrubIds(cleanAction(l.action))}</p>
                   {l.details && <p className="mt-0.5 text-xs text-muted-foreground">{scrubIds(l.details)}</p>}
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {scrubIds(l.user_name || l.user_email)} · {new Date(l.created_at).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
+                    {scrubIds(l.user_name || l.user_email)} · {new Date(l.created_at).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
                   </p>
                 </div>
               </li>
