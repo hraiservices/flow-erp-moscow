@@ -68,7 +68,7 @@ export async function POST(request: Request) {
     // A stale open shift from a PRIOR day (forgot to check out) must not block today's
     // check-in indefinitely — auto-close it at end-of-day so it stops looking "open" and the
     // employee can carry on, instead of being stuck until someone manually fixes the old row.
-    const shiftEndIso = new Date(`${openShift.date}T23:59:59+05:30`).toISOString();
+    const shiftEndIso = new Date(`${openShift.date}T23:59:59+03:00`).toISOString();
     const rawHours = (new Date(shiftEndIso).getTime() - new Date(openShift.check_in_at!).getTime()) / 3_600_000;
     const hoursWorked = Math.round(Math.min(Math.max(rawHours, 0), MAX_SHIFT_HOURS) * 100) / 100;
     await supabase

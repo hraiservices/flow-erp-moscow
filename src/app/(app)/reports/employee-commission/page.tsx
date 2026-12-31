@@ -54,7 +54,7 @@ export default function EmployeeCommissionReportPage() {
   return (
     <ReportShell
       title="Employee Commission"
-      description="All-time attributed orders and commission per employee — matched by tailor name"
+      description="All-time attributed orders and commission per employee — matched by staff name"
       actions={
         <ReportActionsMenu
           rows={sortedRows.map((r) => ({ Employee: r.employee.name, Orders: r.attributedOrders, "Attributed Value": r.attributedValue, Commission: r.commission }))}

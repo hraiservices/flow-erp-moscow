@@ -28,7 +28,7 @@ import { useTableSort } from "@/hooks/use-table-sort";
 const SOURCE_FILTERS: { key: "all" | PaymentSource; label: string }[] = [
   { key: "all", label: "All" },
   { key: "invoice", label: "Invoice" },
-  { key: "stitching", label: "Stitching" },
+  { key: "stitching", label: "Orders" },
 ];
 
 const SOURCE_BADGE: Record<PaymentSource, { label: string; icon: typeof Receipt; className: string }> = {
@@ -93,7 +93,7 @@ export default function PaymentsReceivedReportPage() {
   return (
     <ReportShell
       title="Payments Received"
-      description="Every payment collected across both stitching orders and product sales, in one list"
+      description="Every payment collected across both orders and product sales, in one list"
       actions={
         <ReportActionsMenu
           rows={sortedFiltered.map((r) => ({ Date: fmtDate(r.date), Customer: r.customerName || "—", Mobile: r.customerMobile || "—", Mode: r.method, Source: SOURCE_BADGE[r.source].label, Reference: r.reference, Amount: r.amount }))}

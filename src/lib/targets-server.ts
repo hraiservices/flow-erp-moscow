@@ -1,3 +1,4 @@
+import { asFlowDb, fetchFlowOrderRows } from "@/lib/flow-db";
 import { NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getServerUser } from "@/lib/auth-server";
@@ -91,11 +92,8 @@ export async function fetchSaleFacts(db: SupabaseClient<Database>, from: string,
   type OrderRow = { id: string; in_date: string; total: number; garments?: unknown; lead_id: string | null };
   type InvoiceRow = { id: string; invoice_date: string; total: number; items?: unknown; doc_status: string; sales_person_id: string | null };
   const [orders, invoices] = await Promise.all([
-    fetchAll<OrderRow>(
-      (a, b) =>
-        (withLines
-          ? db.from("orders").select("id, in_date, total, garments, lead_id").gte("in_date", from).lte("in_date", to).order("id").range(a, b)
-          : db.from("orders").select("id, in_date, total, lead_id").gte("in_date", from).lte("in_date", to).order("id").range(a, b)) as unknown as Page<OrderRow>
+    fetchFlowOrderRows(asFlowDb(db), { limit: 50000 }).then((rows) =>
+      rows.filter((r) => r.in_date >= from && r.in_date <= to).map((r): OrderRow => ({ id: r.id, in_date: r.in_date, total: r.total, garments: withLines ? [{ type: r.title }] : undefined, lead_id: null }))
     ),
     fetchAll<InvoiceRow>(
       (a, b) =>
@@ -389,7 +387,7 @@ export async function customerSummaryForLead(db: SupabaseClient<Database>, mobil
   if (!m) return null;
   const [cust, orders] = await Promise.all([
     db.from("customers").select("name").eq("mobile", m).maybeSingle(),
-    db.from("orders").select("total, advance, in_date").eq("mobile", m).order("in_date", { ascending: false }).limit(1000),
+    fetchFlowOrderRows(asFlowDb(db), { mobile: m, limit: 1000 }).then((r) => ({ data: r.map((x) => ({ total: x.total, advance: x.advance, in_date: x.in_date })) })),
   ]);
   const rows = orders.data || [];
   if (!cust.data && rows.length === 0) return null;

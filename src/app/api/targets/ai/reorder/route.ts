@@ -1,3 +1,4 @@
+import { asFlowDb, fetchFlowOrderRows } from "@/lib/flow-db";
 import { NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
@@ -18,7 +19,7 @@ export async function GET() {
   const db: SupabaseClient<Database> = gate.ctx.db;
   const today = istDateString();
 
-  const orders = await fetchAll((a, b) => db.from("orders").select("name, mobile, in_date, garments").gte("in_date", addDaysIso(today, -1100)).order("id").range(a, b));
+  const orders = (await fetchFlowOrderRows(asFlowDb(db), { limit: 50000 })).filter((o) => o.in_date >= addDaysIso(today, -1100)).map((o) => ({ name: o.name, mobile: o.mobile, in_date: o.in_date, garments: [{ type: o.title }] as unknown }));
   const { data: leadRows } = await db.from("leads").select("mobile, stage");
   const openLeadMobiles = new Set((leadRows || []).filter((l) => isOpenStage(l.stage)).map((l) => l.mobile));
   const customers = reorderCandidates(orders, today, openLeadMobiles);
@@ -38,7 +39,7 @@ export async function GET() {
           const drafted = await aiText(
             db,
             "reorder",
-            `${SHOP_VOICE}\nWrite one WhatsApp message a boutique sends to a loyal regular customer who usually orders every couple of months and is due again. Under 40 words, warm and relaxed, no pressure, no discounts or offers. Start with "Hi {name}!" and mention their last outfit using {garment}. Keep {name} and {garment} literally — they are filled in per customer. Output only the message.`,
+            `${SHOP_VOICE}\nWrite one WhatsApp message a business sends to a loyal regular customer who usually orders every couple of months and is due again. Under 40 words, warm and relaxed, no pressure, no discounts or offers. Start with "Hi {name}!" and mention their last outfit using {garment}. Keep {name} and {garment} literally — they are filled in per customer. Output only the message.`,
             [{ text: "Write the message." }],
             gate.ctx.email
           );

@@ -25,7 +25,7 @@ async function apiJson<T>(url: string, method: string, body?: unknown): Promise<
  * C-1: Permission check (managePayroll) is now server-enforced.
  * C-3: Advance deductions no longer silently forgive shortfalls.
  * C-4: Duplicate period runs rejected by DB UNIQUE constraint + preflight check.
- * C-5: Monthly employees with no attendance records get ₹0, not full salary.
+ * C-5: Monthly employees with no attendance records get ₽0, not full salary.
  * H-8: Actor email resolved from session cookie, not client body.
  */
 export function useRunPayroll() {

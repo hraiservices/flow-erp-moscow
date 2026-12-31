@@ -76,7 +76,7 @@ export function CustomerQuickPeek({ mobile, open, onOpenChange }: { mobile: stri
             <div>
               <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Recent orders ({custOrders.length})</p>
               {custOrders.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No stitching orders yet.</p>
+                <p className="text-sm text-muted-foreground">No orders yet.</p>
               ) : (
                 <ul className="divide-y rounded-lg border">
                   {custOrders.slice(0, 5).map((o) => (

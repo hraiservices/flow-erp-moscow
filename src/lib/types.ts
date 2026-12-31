@@ -166,7 +166,7 @@ export interface Order {
    *  normal way. Purely a grouping label for staff to see related orders together; it carries
    *  no other meaning (no shared money, no shared stage). */
   groupId: string | null;
-  /** The lead this order came from (Targets module) — how a per-person target credits a stitching order. */
+  /** The lead this order came from (Targets module) — how a per-person target credits an order order. */
   leadId: string | null;
   /** Which of the customer's saved measurement profiles (if any) this order's measurements were
    *  taken from — a snapshot label, not a live foreign key, so it stays meaningful even if the
@@ -1154,7 +1154,7 @@ export interface Employee {
   salaryType: SalaryType;
   salaryRate: number;
   /** Whether this employee also earns per-garment/per-unit piece-rate pay on top of their
-   *  salary — see src/lib/piece-rate.ts. Salary can be ₹0 for a pure piece-rate tailor. */
+   *  salary — see src/lib/piece-rate.ts. Salary can be ₽0 for a pure piece-rate tailor. */
   pieceRateEligible: boolean;
   /** Assigned shop location for geofenced self-check-in — null if not assigned/single-location shop. */
   locationId: string | null;

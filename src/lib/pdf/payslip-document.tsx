@@ -1,11 +1,10 @@
 import { Document, Page, View, Text, Image, StyleSheet } from "@react-pdf/renderer";
 import { fmtDate } from "@/lib/format";
 import type { Payslip, Employee, PayrollRun, EmployeeAdvance } from "@/lib/types";
-import type { PieceRateItem } from "@/lib/piece-rate";
 
-// react-pdf's built-in fonts have no ₹ glyph — same convention as invoice-document.tsx.
+// react-pdf's built-in fonts have no ₽ glyph — same convention as invoice-document.tsx.
 function money(n: number): string {
-  return "Rs. " + Math.round(n || 0).toLocaleString("en-IN");
+  return "Rs. " + Math.round(n || 0).toLocaleString("en-GB");
 }
 
 const styles = StyleSheet.create({
@@ -42,7 +41,6 @@ export function PayslipDocument({
   employee,
   run,
   advances,
-  pieceRateItems,
   shopName,
   shopAddress,
   shopPhone,
@@ -52,10 +50,6 @@ export function PayslipDocument({
   employee: Employee;
   run: PayrollRun;
   advances: EmployeeAdvance[];
-  /** What the "Piece-rate pay" total below is made of — one row per garment/work order paid out
-   *  in this run, so a tailor who tracks his own work on paper has something to check it
-   *  against. Empty for a non-piece-rate employee, or one who earned nothing this run. */
-  pieceRateItems?: PieceRateItem[];
   shopName: string;
   shopAddress?: string;
   shopPhone?: string;
@@ -138,21 +132,6 @@ export function PayslipDocument({
               <Text style={styles.rowLabel}>Overtime pay ({payslip.overtimeHours}h)</Text>
               <Text style={styles.rowValue}>{money(payslip.overtimePay)}</Text>
             </View>
-          )}
-          {payslip.pieceRatePay > 0 && (
-            <>
-              <View style={styles.row}>
-                <Text style={styles.rowLabel}>Piece-rate pay</Text>
-                <Text style={styles.rowValue}>{money(payslip.pieceRatePay)}</Text>
-              </View>
-              {(pieceRateItems ?? []).map((it, i) => (
-                <View style={styles.itemRow} key={`${it.source}-${it.id}-${i}`}>
-                  <Text style={styles.itemLabel}>{it.label}</Text>
-                  <Text style={styles.itemDate}>{it.date ? fmtDate(it.date) : "—"}</Text>
-                  <Text style={styles.itemValue}>{money(it.amount)}</Text>
-                </View>
-              ))}
-            </>
           )}
           {advances.map((a) => (
             <View style={styles.row} key={a.id}>

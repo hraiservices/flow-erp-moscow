@@ -1,3 +1,4 @@
+import { asFlowDb, fetchFlowOrderRows } from "@/lib/flow-db";
 import { NextResponse } from "next/server";
 import { serverErrorResponse } from "@/lib/server-error";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -71,10 +72,10 @@ async function tomorrowSection(db: SupabaseClient<Database>, today: string): Pro
   try {
     const tomorrow = addDaysIso(today, 1);
     const [orders, followUps] = await Promise.all([
-      db.from("orders").select("id", { count: "exact", head: true }).eq("delivery_date", tomorrow).not("status", "in", "(delivered,payment,cancelled)"),
+      fetchFlowOrderRows(asFlowDb(db), { limit: 20000 }).then((rows) => ({ count: rows.filter((r) => !r.isFinal && r.delivery_date === tomorrow).length })),
       db.from("work_tasks").select("id", { count: "exact", head: true }).eq("link_type", "lead").not("status", "in", "(done,cancelled)").eq("due_date", tomorrow),
     ]);
-    const o = orders.count ?? 0;
+    const o = orders.count;
     const f = followUps.count ?? 0;
     if (o === 0 && f === 0) return "";
     return `\n\nTomorrow: ${[o ? `${o} ${o === 1 ? "order" : "orders"} due` : "", f ? `${f} lead ${f === 1 ? "follow-up" : "follow-ups"}` : ""].filter(Boolean).join(" · ")}`;
@@ -88,7 +89,7 @@ async function withAiNote(db: SupabaseClient<Database>, message: string): Promis
   try {
     const config = await loadAiConfig(db);
     if (!aiFeatureOn(config, "eod")) return message;
-    const note = await aiText(db, "eod", `${SHOP_VOICE}\nYou read a boutique owner's end-of-day numbers. Write ONE short sentence (under 25 words) pointing out the single most useful thing to notice or do tomorrow. Use only the numbers given. No greeting, no markdown. Output only the sentence.`, [{ text: message }]);
+    const note = await aiText(db, "eod", `${SHOP_VOICE}\nYou read a business owner's end-of-day numbers. Write ONE short sentence (under 25 words) pointing out the single most useful thing to notice or do tomorrow. Use only the numbers given. No greeting, no markdown. Output only the sentence.`, [{ text: message }]);
     return `${message}\n\n💡 ${note.replace(/\s+/g, " ").slice(0, 200)}`;
   } catch {
     return message;

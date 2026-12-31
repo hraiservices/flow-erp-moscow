@@ -179,7 +179,7 @@ export function CustomerPicker({
                           <p className="truncate text-sm font-medium">{c.name}</p>
                           <p className="truncate text-xs text-muted-foreground">{c.mobile}</p>
                         </div>
-                        {/* Combined balance due (orders + invoices) — amber when owed, a quiet grey ₹0 otherwise. */}
+                        {/* Combined balance due (orders + invoices) — amber when owed, a quiet grey ₽0 otherwise. */}
                         {(customerBalances.get(c.mobile) || 0) > 0 ? (
                           <span title="Balance due" className="shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums text-amber-700 dark:text-amber-400">
                             {inr(customerBalances.get(c.mobile) || 0)}

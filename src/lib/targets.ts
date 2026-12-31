@@ -7,7 +7,7 @@ import { isOpenStage } from "@/lib/lead-stages";
  * below, and everything else (progress, pace, status, forecast, leaderboard) is computed here.
  *
  * Counting rules, kept deliberately simple so a number can always be explained:
- *  - "Sales ₹", "Orders" and "Pieces" count real orders and invoices only, so they match the books.
+ *  - "Sales ₽", "Orders" and "Pieces" count real orders and invoices only, so they match the books.
  *  - An invoice is credited to its `sales_person_id`; an order is credited to the owner of the lead
  *    it was created from. A shop-wide target counts everything, credited or not.
  *  - "New customers won" counts leads marked Won (in the date range, owned by the assignees).
@@ -19,7 +19,7 @@ export const TARGET_METRICS = ["sales_value", "order_count", "units", "leads_won
 export type TargetMetric = (typeof TARGET_METRICS)[number];
 
 export const METRIC_LABELS: Record<TargetMetric, string> = {
-  sales_value: "Sales ₹",
+  sales_value: "Sales ₽",
   order_count: "Number of orders / invoices",
   units: "Pieces of chosen products",
   leads_won: "New customers won",
@@ -108,7 +108,7 @@ export interface TargetProgress {
   expected: number;
   /** Linear projection of the final figure at the current pace. */
   projected: number;
-  /** Open leads starred "Likely to close" — ₹ for sales targets, a count for leads-won targets. */
+  /** Open leads starred "Likely to close" — ₽ for sales targets, a count for leads-won targets. */
   likely: number;
   /** achieved + likely. */
   forecast: number;
@@ -228,10 +228,10 @@ export function computeProgress(t: TargetDef, sales: SaleFact[], leads: LeadFact
 // ── Formatting (plain words) ──────────────────────────────────────────────
 
 export function formatMetricValue(metric: TargetMetric, value: number): string {
-  return metric === "sales_value" ? inr(value) : Math.round(value || 0).toLocaleString("en-IN");
+  return metric === "sales_value" ? inr(value) : Math.round(value || 0).toLocaleString("en-GB");
 }
 
-/** "₹60,000 of ₹1,00,000" and "8 days left · behind pace" — a target read as a sentence. */
+/** "₽60,000 of ₽1,00,000" and "8 days left · behind pace" — a target read as a sentence. */
 export function describeTarget(metric: TargetMetric, p: TargetProgress): { headline: string; detail: string } {
   const headline = `${formatMetricValue(metric, p.achieved)} of ${formatMetricValue(metric, p.target)}`;
   let detail: string;
@@ -264,7 +264,7 @@ export function monthRange(today: string): { start: string; end: string } {
 }
 
 /**
- * The Day Book's daily billed target, taken from Targets: the shop-wide "Sales ₹" target that
+ * The Day Book's daily billed target, taken from Targets: the shop-wide "Sales ₽" target that
  * covers `date` (no product or garment filter, not a draft or cancelled), spread evenly over its
  * days. When several qualify, the one that started most recently wins. Null when none applies,
  * so the Day Book falls back to its own manual target.
@@ -286,12 +286,12 @@ export function dailyTargetFor(
 
 export interface LeaderRow {
   personId: string | null;
-  /** ₹ credited (orders via leads + invoices with a sales person). */
+  /** ₽ credited (orders via leads + invoices with a sales person). */
   value: number;
   /** Number of orders/invoices credited. */
   sales: number;
   leadsWon: number;
-  /** ₹ entered on Won leads — shown separately from `value`, never added to it. */
+  /** ₽ entered on Won leads — shown separately from `value`, never added to it. */
   wonValue: number;
 }
 

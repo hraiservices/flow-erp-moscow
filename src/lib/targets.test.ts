@@ -75,7 +75,7 @@ describe("saleContribution — credit and scope", () => {
 });
 
 describe("saleContribution — product and garment filters", () => {
-  it("sums only matching invoice lines for a product-filtered ₹ target", () => {
+  it("sums only matching invoice lines for a product-filtered ₽ target", () => {
     const s = sale({
       value: 15_000,
       lines: [
@@ -164,7 +164,7 @@ describe("computeProgress — leads won and 'likely to close'", () => {
     ];
     expect(computeProgress(t, [], leads, "2026-09-10").achieved).toBe(1);
   });
-  it("adds starred open leads to the forecast for a ₹ target", () => {
+  it("adds starred open leads to the forecast for a ₽ target", () => {
     const leads = [
       lead({ id: "a", likelyToClose: true, expectedValue: 20_000, stage: "quoted" }),
       lead({ id: "b", likelyToClose: false, expectedValue: 90_000 }),
@@ -183,14 +183,14 @@ describe("computeProgress — leads won and 'likely to close'", () => {
 });
 
 describe("formatting", () => {
-  it("formats ₹ and plain counts", () => {
-    expect(formatMetricValue("sales_value", 100000)).toBe("₹1,00,000");
+  it("formats ₽ and plain counts", () => {
+    expect(formatMetricValue("sales_value", 100000)).toBe("₽100,000");
     expect(formatMetricValue("units", 1234)).toBe("1,234");
   });
   it("reads a target as a sentence", () => {
     const p = computeProgress(target(), [sale({ value: 5_000 })], [], "2026-09-22");
     const d = describeTarget("sales_value", p);
-    expect(d.headline).toBe("₹5,000 of ₹1,00,000");
+    expect(d.headline).toBe("₽5,000 of ₽100,000");
     expect(d.detail).toBe("8 days left · behind pace");
   });
   it("gives the month for a date", () => {

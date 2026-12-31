@@ -82,6 +82,6 @@ export async function POST(request: Request) {
     if (itemsError) return NextResponse.json({ error: itemsError.message }, { status: 500 });
   }
 
-  await logAction(supabase, user.email, fd.id ? "cost_sheet_updated" : "cost_sheet_created", id, `${fd.product_name} | Final: ₹${totals.finalPrice}`);
+  await logAction(supabase, user.email, fd.id ? "cost_sheet_updated" : "cost_sheet_created", id, `${fd.product_name} | Final: ₽${totals.finalPrice}`);
   return NextResponse.json({ id, totals });
 }

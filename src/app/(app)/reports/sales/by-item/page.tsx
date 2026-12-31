@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { Info } from "lucide-react";
 import { ShoppingBagDuotoneIcon } from "@/components/icons/duotone-icons";
-import Link from "next/link";
 import { useSalesInvoices } from "@/hooks/use-sales-invoices";
 import { inr } from "@/lib/format";
 import { ReportShell, ReportTable, ReportTotalsRow, Th, Td } from "@/components/reports/report-shell";
@@ -26,7 +25,7 @@ const SORT_COMPARATORS: Record<string, (a: ByItemRow, b: ByItemRow) => number> =
 };
 const SORT_DESC_KEYS = new Set(["qty", "orders", "revenue"]);
 
-/** Product-only — stitching orders aren't broken down by product/item, only by garment type (see Garment Analysis). */
+/** Product-only — orders aren't broken down by product/item, only by garment type (see Garment Analysis). */
 export default function SalesByItemPage() {
   const { data: invoices, isLoading } = useSalesInvoices();
   const { preset, setPreset, customFrom, setCustomFrom, customTo, setCustomTo, range } = useReportDateRange();
@@ -72,11 +71,7 @@ export default function SalesByItemPage() {
       <div className="flex items-start gap-2 rounded-lg border bg-muted/20 p-3 text-sm text-muted-foreground">
         <Info className="mt-0.5 size-4 shrink-0" />
         <span>
-          Product Sales only — stitching orders aren&apos;t itemized by product. See{" "}
-          <Link href="/reports/garments" className="text-primary hover:underline">
-            Garment Analysis
-          </Link>{" "}
-          for stitching order breakdowns.
+          Product Sales only — Business Flow items aren&apos;t itemized by product.
         </span>
       </div>
 

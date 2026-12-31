@@ -6,7 +6,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { ChevronRight, ChevronDown, Plus } from "lucide-react";
 import { cn, PRESS_FEEDBACK } from "@/lib/utils";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
-import { PRIMARY_NAV, SECONDARY_NAV, REPORTS_GROUP, resolveReportSection, MANUFACTURING_NAV_ITEM, COPILOT_NAV_ITEM, POS_NAV_ITEM, TARGETS_NAV_ITEM, PAYMENTS_RECEIVED_NAV_ITEM, settingsLeafVisible, employeesLeafVisible, ordersLeafVisible, type NavGroup, type NavLeaf, type NavFlatItem } from "@/components/app-shell/nav-config";
+import { PRIMARY_NAV, SECONDARY_NAV, REPORTS_GROUP, resolveReportSection, MANUFACTURING_NAV_ITEM, COPILOT_NAV_ITEM, POS_NAV_ITEM, TARGETS_NAV_ITEM, PAYMENTS_RECEIVED_NAV_ITEM, settingsLeafVisible, employeesLeafVisible, type NavGroup, type NavLeaf, type NavFlatItem } from "@/components/app-shell/nav-config";
 import { resolveNavLayout, DEFAULT_NAV_LAYOUT, type NavLayoutSetting } from "@/lib/nav-layout";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { useAppSetting } from "@/hooks/use-app-setting";
@@ -410,9 +410,7 @@ function NavContentInner({ onNavigate, collapsed }: { onNavigate?: () => void; c
             ? (href: string) => settingsLeafVisible(href, isAdmin, canManageShop, isSuperAdmin, user!.perms) && (isSuperAdmin || isSettingEnabled(entitlements!, href))
             : node.group.id === "employees"
               ? (href: string) => employeesLeafVisible(href, user!.perms) && (isSuperAdmin || isSettingEnabled(entitlements!, href))
-              : node.group.id === "orders"
-                ? (href: string) => ordersLeafVisible(href, canManageShop) && (isSuperAdmin || isSettingEnabled(entitlements!, href))
-                : undefined;
+              : undefined;
         return collapsed ? (
           <CollapsedGroupFlyout
             key={node.group.id}

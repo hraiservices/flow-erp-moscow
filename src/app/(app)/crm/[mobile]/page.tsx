@@ -32,8 +32,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { DetailStatRow, DetailStatTile } from "@/components/ui/detail-stat-tile";
 import { WhatsAppButton } from "@/components/ui/whatsapp-button";
 import { EditCustomerModal } from "@/components/crm/edit-customer-modal";
-import { CustomerMeasurements } from "@/components/crm/customer-measurements";
-import { CustomerMeasurementProfiles } from "@/components/crm/customer-measurement-profiles";
 import { CustomerBuyingProfileCard } from "@/components/crm/customer-buying-profile-card";
 import { CustomerProductRecommendations } from "@/components/crm/customer-product-recommendations";
 import { CustomerPhotoAvatar } from "@/components/crm/customer-photo-avatar";
@@ -58,7 +56,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 
 /** CustProfile(), Stitching_Manager_Pro_v16.html ~line 7443. */
 /** The tabs on the customer page that switch a panel in place (Statement is a separate page and opens instead). */
-const TAB_KEYS = ["overview", "transactions", "measurements", "activity"] as const;
+const TAB_KEYS = ["overview", "transactions", "activity"] as const;
 type TabKey = (typeof TAB_KEYS)[number];
 
 /**
@@ -149,14 +147,14 @@ function CustomerProfileView({ params }: { params: Promise<{ mobile: string }> }
   const activeCount = custOrders.filter((o) => o.status !== "delivered" && o.status !== "payment").length;
 
   // Sales invoices for this customer — same customers table as stitching, joined by mobile.
-  // Stitch Due and Sales Due are always shown separately; only "Combined" totals merge them.
+  // Order Due and Sales Due are always shown separately; only "Combined" totals merge them.
   const custInvoices = (allInvoices || [])
     .filter((i) => i.customerMobile === mobile)
     .sort((a, b) => new Date(b.invoiceDate).getTime() - new Date(a.invoiceDate).getTime());
   const salesDue = custInvoices.reduce((s, i) => s + i.balance, 0);
   const salesSpent = custInvoices.reduce((s, i) => s + i.total, 0);
 
-  // Every payment this customer has made, across stitching orders and product-sale invoices —
+  // Every payment this customer has made, across orders and product-sale invoices —
   // same row-building helpers as the Payments Received report, just pre-filtered to this
   // customer's own orders/invoices instead of the whole shop's ledger.
   const custOrderIds = new Set(custOrders.map((o) => o.id));
@@ -168,9 +166,9 @@ function CustomerProfileView({ params }: { params: Promise<{ mobile: string }> }
   const totalPaid = paymentRows.reduce((s, r) => s + r.amount, 0);
   const combinedDue = outstanding + salesDue;
   const combinedLifetime = cust.spent + salesSpent;
-  const tel = `tel:+91${mobile.replace(/\D/g, "").replace(/^91/, "").slice(-10)}`;
-  const reminderUrl = `https://wa.me/91${normalizeIndianMobile(mobile)}?text=${encodeURIComponent(
-    `Dear *${cust.name}* 🙏\n\n₹${combinedDue} is due on your account at *${shop?.name || "our company"}* (across orders and invoices).\nPlease clear at your earliest convenience.\n📞 ${shop?.phone || ""}`
+  const tel = `tel:+7${mobile.replace(/\D/g, "").replace(/^[78]/, "").slice(-10)}`;
+  const reminderUrl = `https://wa.me/7${normalizeIndianMobile(mobile)}?text=${encodeURIComponent(
+    `Dear *${cust.name}* 🙏\n\n₽${combinedDue} is due on your account at *${shop?.name || "our company"}* (across orders and invoices).\nPlease clear at your earliest convenience.\n📞 ${shop?.phone || ""}`
   )}`;
   const wardrobeUrl = buildWardrobeSummaryUrl(mobile, cust.name, custOrders, shop);
   const tier = loyaltyCfg?.enabled ? loyaltyTier(cust.totalEarned, loyaltyCfg) : null;
@@ -258,12 +256,12 @@ function CustomerProfileView({ params }: { params: Promise<{ mobile: string }> }
               <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
                 {cust.dob && (
                   <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <Cake className="size-3.5" /> {new Date(cust.dob).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                    <Cake className="size-3.5" /> {new Date(cust.dob).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
                   </span>
                 )}
                 {cust.anniversary && (
                   <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <Heart className="size-3.5" /> {new Date(cust.anniversary).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                    <Heart className="size-3.5" /> {new Date(cust.anniversary).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
                   </span>
                 )}
               </div>
@@ -275,12 +273,12 @@ function CustomerProfileView({ params }: { params: Promise<{ mobile: string }> }
             )}
             <p className="mt-2 text-base font-bold text-emerald-600 dark:text-emerald-400">
               Lifetime value: {inr(combinedLifetime)}
-              <span className="ml-1 text-xs font-normal"> (stitching {inr(cust.spent)} + product sales {inr(salesSpent)})</span>
+              <span className="ml-1 text-xs font-normal"> (orders {inr(cust.spent)} + product sales {inr(salesSpent)})</span>
             </p>
             <CustomerProfileLink mobile={cust.mobile} name={cust.name} shareToken={cust.shareToken} />
             {/* Prepaid balance — e.g. a payment that outlived the order/invoice it was recorded
                 against (see order DELETE route) and got converted here instead of being lost.
-                Shown only when non-zero so most customers never see an empty "Credit: ₹0" line. */}
+                Shown only when non-zero so most customers never see an empty "Credit: ₽0" line. */}
             {!!creditBalance && (
               <p className="mt-1 text-sm font-medium text-sky-600 dark:text-sky-400">
                 Credit balance: {inr(creditBalance)} <span className="font-normal text-muted-foreground">(apply it from the Record Payment page)</span>
@@ -391,7 +389,7 @@ function CustomerProfileView({ params }: { params: Promise<{ mobile: string }> }
                 </AlertDialogTitle>
                 <AlertDialogDescription>
                   This cannot be undone.
-                  {outstanding > 0 && ` This customer still owes ${inr(outstanding)} on stitching orders — deleting erases that record.`}
+                  {outstanding > 0 && ` This customer still owes ${inr(outstanding)} on orders — deleting erases that record.`}
                   {salesDue > 0 && ` They also owe ${inr(salesDue)} on sales invoices, which will remain on record separately.`}
                   {activeCount > 0 && ` ${activeCount} order(s) still in progress will be lost.`}
                 </AlertDialogDescription>
@@ -414,7 +412,6 @@ function CustomerProfileView({ params }: { params: Promise<{ mobile: string }> }
         <TabsList variant="line" className="w-full justify-start overflow-x-auto border-b">
           <TabsTrigger value="overview" className={TAB_TRIGGER_CLASS}>Overview</TabsTrigger>
           <TabsTrigger value="transactions" className={TAB_TRIGGER_CLASS}>Transactions</TabsTrigger>
-          <TabsTrigger value="measurements" className={TAB_TRIGGER_CLASS}>Measurements</TabsTrigger>
           <TabsTrigger value="activity" className={TAB_TRIGGER_CLASS}>Activity</TabsTrigger>
         </TabsList>
 
@@ -498,19 +495,12 @@ function CustomerProfileView({ params }: { params: Promise<{ mobile: string }> }
         <TabsContent value="transactions" className="pt-2">
           <CustomerTransactions
             mobile={mobile}
-            orders={custOrders}
             invoices={custInvoices}
             payments={paymentRows}
-            orderDue={outstanding}
             invoiceDue={salesDue}
             totalPaid={totalPaid}
             canRecordPayment={!!user?.perms.managePayments && combinedDue > 0}
           />
-        </TabsContent>
-
-        <TabsContent value="measurements" className="space-y-4 pt-2">
-          <CustomerMeasurements cust={cust} />
-          <CustomerMeasurementProfiles cust={cust} />
         </TabsContent>
 
         {/* Mounted only while its tab is open, so the activity feed is not fetched until someone asks for it. */}

@@ -25,7 +25,7 @@ export default function Page() {
           <MobileSection title="Sales WhatsApp templates" defaultOpen>
             <WhatsAppSalesSection />
           </MobileSection>
-          <MobileSection title="Stitching order WhatsApp templates">
+          <MobileSection title="Order WhatsApp templates">
             <WhatsAppStitchingSection />
           </MobileSection>
           <MobileSection title="Product recommendation messages">

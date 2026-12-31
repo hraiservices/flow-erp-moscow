@@ -490,7 +490,7 @@ function TaskTabs({
   const [logHours, setLogHours] = useState("");
   const [logNote, setLogNote] = useState("");
   const nameOf = (id: string | null) => meta?.staff.find((s) => s.id === id)?.name ?? "—";
-  const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   const candidates = siblings.filter((t) => t.id !== task.id && !t.parentTaskId && !dependsOn.includes(t.id));
   const err = (e: unknown) => toast.error(e instanceof Error ? e.message : "Something went wrong");
 

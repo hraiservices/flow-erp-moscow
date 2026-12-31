@@ -1,3 +1,4 @@
+import { asFlowDb, fetchFlowOrderRows } from "@/lib/flow-db";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -59,7 +60,7 @@ export async function POST(_request: Request, { params }: Ctx) {
   const existing = (await readNotes(serviceClient, mobile)).notes;
 
   const [{ data: orders }, { data: leads }] = await Promise.all([
-    serviceClient.from("orders").select("id, in_date, garments, special").eq("mobile", mobile).order("created_at", { ascending: false }).limit(40),
+    fetchFlowOrderRows(asFlowDb(serviceClient), { mobile, limit: 40 }).then((rows) => ({ data: rows.map((r) => ({ id: r.id, in_date: r.in_date, garments: [{ type: r.title }] as unknown, special: "" })) })),
     serviceClient.from("leads").select("id").eq("mobile", mobile).limit(10),
   ]);
   const leadIds = (leads || []).map((l) => l.id);
@@ -76,7 +77,7 @@ export async function POST(_request: Request, { params }: Ctx) {
     const out = await aiJson<{ notes?: string[] }>(
       serviceClient,
       "memory",
-      `${SHOP_VOICE}\nYou keep short style notes on a boutique customer so staff remember her taste. From the history below, write up to 6 NEW notes, each under 15 words, about clear, repeated or explicitly stated preferences: colours, fabrics, fits, necklines, work (zari etc.), budget habits, delivery habits, occasions. Only things the history actually shows — never guess or infer personal details (age, religion, health, family). Skip anything already in the existing notes. Answer as JSON: {"notes": ["..."]}.`,
+      `${SHOP_VOICE}\nYou keep short style notes on a business customer so staff remember her taste. From the history below, write up to 6 NEW notes, each under 15 words, about clear, repeated or explicitly stated preferences: colours, fabrics, fits, necklines, work (zari etc.), budget habits, delivery habits, occasions. Only things the history actually shows — never guess or infer personal details (age, religion, health, family). Skip anything already in the existing notes. Answer as JSON: {"notes": ["..."]}.`,
       [{ text: `EXISTING NOTES:\n${existing.join("\n") || "(none)"}\n\nHISTORY:\n${history.join("\n")}` }],
       user.email
     );

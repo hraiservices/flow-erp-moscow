@@ -215,7 +215,7 @@ function EmployeesPageContent() {
         <EmptyState
           icon={UserCog}
           title="No employees yet"
-          description="Add your tailors, salespeople and other staff — used for the Tailor dropdown, attendance and commission."
+          description="Add your staff, salespeople and other staff — used for assignments, attendance and commission."
           action={
             canManage && (
               <NewButton href="/employees/new" ariaLabel="Add employee" />

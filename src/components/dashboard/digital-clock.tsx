@@ -25,19 +25,13 @@ function RotatingGlobe() {
   );
 }
 
-/** Inline SVG Indian tricolor — avoids relying on the OS/browser having a flag-emoji font (Windows often shows "IN" instead). */
-function IndiaFlag() {
+/** Inline SVG Russian tricolor — avoids relying on the OS/browser having a flag-emoji font (Windows often shows "RU" instead). */
+function MoscowFlag() {
   return (
-    <svg viewBox="0 0 36 24" className="h-4 w-6 shrink-0 rounded-[2px] shadow-sm ring-1 ring-black/10" aria-label="India" role="img">
-      <rect width="36" height="8" y="0" fill="#FF9933" />
-      <rect width="36" height="8" y="8" fill="#FFFFFF" />
-      <rect width="36" height="8" y="16" fill="#138808" />
-      <circle cx="18" cy="12" r="3.2" fill="none" stroke="#000080" strokeWidth="0.4" />
-      <circle cx="18" cy="12" r="0.5" fill="#000080" />
-      {Array.from({ length: 24 }).map((_, i) => {
-        const angle = (i * 360) / 24;
-        return <line key={i} x1="18" y1="12" x2="18" y2="8.9" stroke="#000080" strokeWidth="0.3" transform={`rotate(${angle} 18 12)`} />;
-      })}
+    <svg viewBox="0 0 36 24" className="h-4 w-6 shrink-0 rounded-[2px] shadow-sm ring-1 ring-black/10" aria-label="Russia" role="img">
+      <rect width="36" height="8" y="0" fill="#FFFFFF" />
+      <rect width="36" height="8" y="8" fill="#0039A6" />
+      <rect width="36" height="8" y="16" fill="#D52B1E" />
     </svg>
   );
 }
@@ -69,7 +63,7 @@ export function DigitalClock() {
   const m = pad(now.getMinutes());
   const s = pad(now.getSeconds());
   const ampm = now.getHours() >= 12 ? "PM" : "AM";
-  const dateStr = now.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  const dateStr = now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
 
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm sm:gap-2.5">
@@ -90,7 +84,7 @@ export function DigitalClock() {
        *  (the device's own status bar shows the date). */}
       {cfg.showDate && <span className="hidden text-muted-foreground sm:inline">{dateStr}</span>}
       {cfg.showGlobe && <span className="hidden sm:inline-flex"><RotatingGlobe /></span>}
-      {cfg.showFlag && <span className="hidden sm:inline-flex"><IndiaFlag /></span>}
+      {cfg.showFlag && <span className="hidden sm:inline-flex"><MoscowFlag /></span>}
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { LeadTypesSection } from "@/components/settings/lead-types-section";
 
 export default function Page() {
   return (
-    <SettingsPage title="Lead Types" description="What a lead is for — a stitching customer, an App Sale, a referral, or anything else worth sorting separately">
+    <SettingsPage title="Lead Types" description="What a lead is for — a regular customer, an App Sale, a referral, or anything else worth sorting separately">
       <SettingsGuard allow={({ perms }) => perms.manageTargets}>
         <LeadTypesSection />
       </SettingsGuard>

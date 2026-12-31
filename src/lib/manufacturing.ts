@@ -1,5 +1,5 @@
 // Manufacturing business logic — Work Orders that turn raw materials into finished-goods
-// stock, using the same tailor pool as stitching orders.
+// stock, using the same tailor pool as orders.
 
 export interface WorkOrderMaterial {
   rawMaterialId: string;
@@ -23,7 +23,7 @@ export const WO_STATUS_LABELS: Record<WoStatus, string> = {
   completed: "Completed",
 };
 
-/** Linear progression — a work order can only move to the next stage, same rule as stitching orders. */
+/** Linear progression — a work order can only move to the next stage, same rule as orders. */
 export const WO_STAGES: WoStatus[] = ["draft", "in_progress", "qc", "completed"];
 
 export function nextWoStatus(status: WoStatus): WoStatus | null {

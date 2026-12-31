@@ -1,19 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { CheckCircle2, Store, Package, UserPlus, ClipboardList, Receipt, type LucideIcon } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ShopSection } from "@/components/settings/shop-section";
 import { CustomerForm } from "@/components/crm/customer-form";
-import { OrderForm } from "@/components/orders/order-form";
 import { InvoiceForm } from "@/components/sales/invoice-form";
 import { ProductFormDialog } from "@/components/inventory/product-form-dialog";
 import { useShopSettings } from "@/hooks/use-shop-settings";
 import { useProducts } from "@/hooks/use-products";
 import { useCustomerProfiles } from "@/hooks/use-customer-profiles";
-import { useOrdersLight } from "@/hooks/use-orders-light";
+import { useFlowItems } from "@/hooks/use-business-flows";
 import { useSalesInvoices } from "@/hooks/use-sales-invoices";
 import { cn } from "@/lib/utils";
 
@@ -39,7 +39,7 @@ const STEPS: Step[] = [
     id: "product",
     icon: Package,
     title: "Add your first product",
-    description: "Products you sell off the shelf (not stitched to order) — used for sales invoices and inventory.",
+    description: "Products you sell off the shelf (not made to order) — used for sales invoices and inventory.",
     actionLabel: "Add product",
   },
   {
@@ -52,15 +52,15 @@ const STEPS: Step[] = [
   {
     id: "order",
     icon: ClipboardList,
-    title: "Create your first stitching order",
-    description: "Orders are the core of a tailoring shop's work — garments, measurements, delivery date, and payment.",
-    actionLabel: "New order",
+    title: "Set up your Business Flow",
+    description: "Define the stages your work goes through, then add your first order or job.",
+    actionLabel: "Open Business Flow",
   },
   {
     id: "invoice",
     icon: Receipt,
     title: "Send your first sales invoice",
-    description: "For product sales rather than stitching work — line items, tax, and a shareable payment link.",
+    description: "For product sales — line items, tax, and a shareable payment link.",
     actionLabel: "New invoice",
   },
 ];
@@ -73,7 +73,8 @@ export function GettingStartedTab() {
   const { data: shop } = useShopSettings();
   const { data: products } = useProducts();
   const { profiles } = useCustomerProfiles();
-  const { data: orders } = useOrdersLight();
+  const { data: flowItems } = useFlowItems();
+  const router = useRouter();
   const { data: invoices } = useSalesInvoices();
   const [openStep, setOpenStep] = useState<StepId | null>(null);
 
@@ -81,7 +82,7 @@ export function GettingStartedTab() {
     company: !!shop?.logoDataUrl,
     product: (products?.length || 0) > 0,
     customer: profiles.length > 0,
-    order: (orders?.length || 0) > 0,
+    order: (flowItems?.length || 0) > 0,
     invoice: (invoices?.length || 0) > 0,
   };
   const doneCount = STEPS.filter((s) => doneById[s.id]).length;
@@ -108,7 +109,7 @@ export function GettingStartedTab() {
               </CardHeader>
               <CardContent className="space-y-3">
                 <p className="text-sm text-muted-foreground">{step.description}</p>
-                <Button variant={done ? "outline" : "default"} size="sm" className="h-11 text-sm sm:h-7 sm:text-[0.8rem]" onClick={() => setOpenStep(step.id)}>
+                <Button variant={done ? "outline" : "default"} size="sm" className="h-11 text-sm sm:h-7 sm:text-[0.8rem]" onClick={() => (step.id === "order" ? router.push("/flow") : setOpenStep(step.id))}>
                   {done ? "Add another" : step.actionLabel}
                 </Button>
               </CardContent>
@@ -134,15 +135,6 @@ export function GettingStartedTab() {
             <DialogTitle>Add customer</DialogTitle>
           </DialogHeader>
           <CustomerForm />
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={openStep === "order"} onOpenChange={(v) => !v && setOpenStep(null)}>
-        <DialogContent className="sm:max-w-4xl">
-          <DialogHeader>
-            <DialogTitle>New order</DialogTitle>
-          </DialogHeader>
-          <OrderForm />
         </DialogContent>
       </Dialog>
 

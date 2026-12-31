@@ -448,17 +448,17 @@ export function InvoiceForm({ prefillQuoteId, prefillCloneId, prefillMobile, pre
                     <FieldGroup label="Tax rate (%)">
                       <Input type="number" inputMode="decimal" min={0} max={100} step="0.01" value={taxRate} onChange={(e) => setTaxRate(e.target.value)} disabled={gstType === "none"} className="h-10" />
                     </FieldGroup>
-                    <FieldGroup label="Shipping charges (₹)">
+                    <FieldGroup label="Shipping charges (₽)">
                       <Input type="number" inputMode="decimal" min={0} step="0.01" placeholder="0" value={shippingCharges} onChange={(e) => setShippingCharges(e.target.value)} className="h-10" />
                     </FieldGroup>
                     <div className="grid grid-cols-2 gap-3">
                       <FieldGroup label="Discount type">
                         <Select value={discountType} onValueChange={(v) => v && setDiscountType(v as DiscountType)}>
                           <SelectTrigger className="h-10 w-full">
-                            <SelectValue>{discountType === "percent" ? "Percent (%)" : "Flat (₹)"}</SelectValue>
+                            <SelectValue>{discountType === "percent" ? "Percent (%)" : "Flat (₽)"}</SelectValue>
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="flat">Flat (₹)</SelectItem>
+                            <SelectItem value="flat">Flat (₽)</SelectItem>
                             <SelectItem value="percent">Percent (%)</SelectItem>
                           </SelectContent>
                         </Select>
@@ -600,7 +600,7 @@ export function InvoiceForm({ prefillQuoteId, prefillCloneId, prefillMobile, pre
               { label: "Customer selected", done: !!customer },
               { label: "At least one item", done: items.length > 0 },
               { label: "Invoice date set", done: !!invoiceDate },
-              { label: "Total > ₹0", done: totals.total > 0 },
+              { label: "Total > ₽0", done: totals.total > 0 },
             ].map(({ label, done }) => (
               <div key={label} className="flex items-center gap-2 text-sm">
                 <div className={cn("size-4 rounded-full flex items-center justify-center text-[10px] font-bold", done ? "bg-emerald-100 text-emerald-600 dark:bg-emerald-900/40 dark:text-emerald-400" : "bg-muted text-muted-foreground")}>

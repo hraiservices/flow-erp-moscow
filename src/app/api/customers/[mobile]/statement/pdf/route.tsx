@@ -1,8 +1,11 @@
+import { asFlowDb } from "@/lib/flow-db";
+import { flowItemsToOrders } from "@/lib/flow-compat";
+import { mapFlowRows, mapItemRow } from "@/lib/flow-types";
 import { NextResponse } from "next/server";
 import { renderToBuffer } from "@react-pdf/renderer";
 import { getServerUser } from "@/lib/auth-server";
 import { createServiceClient } from "@/lib/supabase/service";
-import { mapOrderRow, mapSalesInvoiceRow } from "@/lib/types";
+import { mapSalesInvoiceRow } from "@/lib/types";
 import { buildCustomerTransactions, type LedgerTransaction } from "@/lib/customer-ledger";
 import { deriveInvoiceBalance, invoicePaymentStatus } from "@/lib/sales";
 import { CustomerStatementDocument } from "@/lib/pdf/customer-statement-document";
@@ -42,7 +45,16 @@ export async function GET(req: Request, { params }: { params: Promise<{ mobile: 
     { data: shopSetting },
     { data: templateSetting },
   ] = await Promise.all([
-    db.from("orders").select("*").eq("mobile", mobile),
+    (async () => {
+      const flow = asFlowDb(db);
+      const [items, flows, stages] = await Promise.all([
+        flow.from("flow_items").select("*").eq("customer_mobile", mobile),
+        flow.from("business_flows").select("*"),
+        flow.from("flow_stages").select("*"),
+      ]);
+      if (items.error) return { data: null, error: items.error };
+      return { data: flowItemsToOrders((items.data ?? []).map(mapItemRow), mapFlowRows(flows.data ?? [], stages.data ?? [])), error: null };
+    })(),
     db.from("sales_invoices").select("*").eq("customer_mobile", mobile),
     db.from("sales_payments").select("invoice_id, amount").eq("customer_mobile", mobile),
     db.from("sales_credit_notes").select("invoice_id, total").eq("customer_mobile", mobile),
@@ -54,7 +66,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ mobile: 
   if (paymentError) return NextResponse.json({ error: paymentError.message }, { status: 500 });
   if (creditError) return NextResponse.json({ error: creditError.message }, { status: 500 });
 
-  const orders = (orderRows || []).map(mapOrderRow);
+  const orders = orderRows || [];
   if (orders.length === 0 && (invoiceRows || []).length === 0) {
     return NextResponse.json({ error: "No transactions found for this customer" }, { status: 404 });
   }
@@ -83,7 +95,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ mobile: 
   const allTransactions = buildCustomerTransactions(orders, invoices);
   const transactions: LedgerTransaction[] = allTransactions.filter((t) => {
     if (typeFilter !== "all" && t.type !== typeFilter) return false;
-    // Delivery date only exists for stitching orders — a retail row (no equivalent field) falls
+    // Delivery date only exists for orders — a retail row (no equivalent field) falls
     // back to its own document date rather than being silently excluded from the range.
     const filterDate = dateField === "delivery" ? t.deliveryDate || t.date : t.date;
     if (from && filterDate < from) return false;
@@ -92,7 +104,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ mobile: 
   });
 
   const filterParts = [
-    typeFilter === "all" ? null : typeFilter === "stitching" ? "Stitching Orders only" : "Product Sales only",
+    typeFilter === "all" ? null : typeFilter === "stitching" ? "Orders only" : "Product Sales only",
     from || to ? `By ${dateField} date: ${from ? fmtDate(from) : "Start"} to ${to ? fmtDate(to) : "Today"}` : "All time",
   ];
   const filterLabel = filterParts.filter(Boolean).join(" · ");

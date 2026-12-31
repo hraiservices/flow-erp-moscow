@@ -37,7 +37,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       db.from("lead_activities").update({ lead_id: id }).eq("lead_id", fromId),
       db.from("lead_attachments").update({ lead_id: id }).eq("lead_id", fromId),
       db.from("work_tasks").update({ link_id: id }).eq("link_type", "lead").eq("link_id", fromId),
-      db.from("orders").update({ lead_id: id }).eq("lead_id", fromId),
     ]);
     // lead_attachments only exists once its migration has run — a missing table is not a failure.
     const failed = moves.find((m, i) => m.error && !(i === 1 && /lead_attachments/.test(m.error.message)));

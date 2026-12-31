@@ -189,10 +189,10 @@ export function ProductFormDialog({
             <section className="space-y-3">
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Pricing & stock</p>
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Selling price (₹)" error={errors.sellingPrice?.message}>
+                <Field label="Selling price (₽)" error={errors.sellingPrice?.message}>
                   <Controller control={control} name="sellingPrice" render={({ field }) => <NumberInput min={0} step={0.01} value={field.value} onChange={field.onChange} onBlur={field.onBlur} />} />
                 </Field>
-                <Field label="Cost price (₹)" error={errors.costPrice?.message}>
+                <Field label="Cost price (₽)" error={errors.costPrice?.message}>
                   <Controller control={control} name="costPrice" render={({ field }) => <NumberInput min={0} step={0.01} placeholder="Optional — for margin tracking" value={field.value} onChange={field.onChange} onBlur={field.onBlur} />} />
                 </Field>
                 <Field label="Low stock alert" error={errors.lowStockAlert?.message}>

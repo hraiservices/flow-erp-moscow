@@ -212,12 +212,12 @@ function CloseRegisterDialog({ open, onOpenChange, sessionId, openingCash }: { o
           </div>
           {counted && (
             <p className={`text-sm font-medium ${variance === 0 ? "text-muted-foreground" : variance > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>
-              {variance === 0 ? "Matches exactly" : variance > 0 ? `₹${variance.toFixed(2)} over` : `₹${Math.abs(variance).toFixed(2)} short`}
+              {variance === 0 ? "Matches exactly" : variance > 0 ? `₽${variance.toFixed(2)} over` : `₽${Math.abs(variance).toFixed(2)} short`}
             </p>
           )}
           <div className="space-y-1.5">
             <label className="text-xs font-medium">Handover note for the next shift (optional)</label>
-            <Textarea placeholder="e.g. ₹500 taken to bank, register float short by ₹20" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
+            <Textarea placeholder="e.g. ₽500 taken to bank, register float short by ₽20" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
           </div>
         </div>
         <DialogFooter>
@@ -563,7 +563,7 @@ function PosScreen({ sessionId, openingCash }: { sessionId: string; openingCash:
   const remaining = Math.max(0, Math.round((total - tenderTotal) * 100) / 100);
   // What to hand back. Only the amount up to the sale total is recorded as collected (see
   // completeSale), so the excess has to be shown to the cashier — otherwise the difference
-  // between "typed ₹2,000" and "₹1,750 taken" is invisible at the counter.
+  // between "typed ₽2,000" and "₽1,750 taken" is invisible at the counter.
   const changeDue = Math.max(0, Math.round((tenderTotal - total) * 100) / 100);
 
   const categories = useMemo(() => Array.from(new Set((products || []).filter((p) => p.active).map((p) => p.category).filter(Boolean))).sort(), [products]);
@@ -684,7 +684,7 @@ function PosScreen({ sessionId, openingCash }: { sessionId: string; openingCash:
       `Dear ${customer.name} 🙏\n\nYour receipt — *${lastReceipt.invoiceNumber}*\n\n${itemLines}\n\n*Total: ${inr(lastReceipt.total)}*` +
       ((lastReceipt.balance || 0) > 0 ? `\nBalance due: ${inr(lastReceipt.balance || 0)}` : `\nPaid in full — thank you!`) +
       `\n\n_${shop?.name || ""}_`;
-    window.open(`https://wa.me/91${customer.mobile.replace(/\D/g, "").slice(-10)}?text=${encodeURIComponent(message)}`, "_blank");
+    window.open(`https://wa.me/7${customer.mobile.replace(/\D/g, "").slice(-10)}?text=${encodeURIComponent(message)}`, "_blank");
   }
 
   function lookupAndAdd(code: string) {
@@ -782,10 +782,10 @@ function PosScreen({ sessionId, openingCash }: { sessionId: string; openingCash:
     // deducted with no matching payment recorded, or one tender saved and a later one lost.
     //
     // Each tender is recorded only up to what is still owed — the money KEPT, not the money
-    // handed over. The cashier types the ₹2,000 note they were given for a ₹1,750 sale and
-    // hands back ₹250; recording the full ₹2,000 overstated the day's collections by the
+    // handed over. The cashier types the ₽2,000 note they were given for a ₽1,750 sale and
+    // hands back ₽250; recording the full ₽2,000 overstated the day's collections by the
     // change given, and POS close-out computes expected_cash as opening + Σ cash payments, so
-    // the drawer read ₹250 short and the cashier was answerable for a shortage that never
+    // the drawer read ₽250 short and the cashier was answerable for a shortage that never
     // happened. It also walked straight past the overpayment guard, since the POS path writes
     // payments through save_sales_invoice rather than record_sales_payment.
     let dueLeft = Math.max(0, Math.round((total - (appliedLoyalty?.discount || 0)) * 100) / 100);
@@ -800,8 +800,8 @@ function PosScreen({ sessionId, openingCash }: { sessionId: string; openingCash:
     if (appliedLoyalty) payments.push({ amount: appliedLoyalty.discount, method: "Loyalty Points", date: istDateString(), note: `${appliedLoyalty.ptsUsed} pts redeemed`, posSessionId: sessionId });
     // What the shop actually keeps, which is what the receipt should call "Paid". tenderTotal
     // is what the customer handed over, change included, so printing that against a clamped
-    // balance gave a receipt whose three numbers did not add up (total ₹1,750, paid ₹2,000,
-    // balance ₹0).
+    // balance gave a receipt whose three numbers did not add up (total ₽1,750, paid ₽2,000,
+    // balance ₽0).
     const collected = Math.round(payments.reduce((s, p) => s + p.amount, 0) * 100) / 100;
 
     const input: SaveInvoiceInput = {
@@ -1243,7 +1243,7 @@ function PosScreen({ sessionId, openingCash }: { sessionId: string; openingCash:
                 onChange={(e) => setSaleDiscountType(e.target.value as DiscountType)}
               >
                 <option value="percent">%</option>
-                <option value="flat">₹</option>
+                <option value="flat">₽</option>
               </select>
               <Input
                 type="number"

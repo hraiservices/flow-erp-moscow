@@ -2,13 +2,14 @@ import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { createServiceClient } from "@/lib/supabase/service";
 import { sendWhatsAppTextMessage, type WhatsAppCloudApiConfig } from "@/lib/whatsapp-cloud-api";
+import { asFlowDb, fetchFlowOrderRows } from "@/lib/flow-db";
 import { generateConciergeReply } from "@/lib/chatbot/gemini";
 import { captureInboundForLead, extractAllMessages } from "@/lib/whatsapp-lead-capture";
 import { logWhatsAppSend, updateWhatsAppStatus, type WhatsAppMessageStatus } from "@/lib/whatsapp-log";
 
 /**
  * Meta WhatsApp Business Cloud API webhook — receives inbound customer messages and replies
- * with a read-only summary of THAT customer's own recent stitching orders (status, delivery
+ * with a read-only summary of THAT customer's own recent orders (status, delivery
  * date, balance due). Never changes any data, never books/reschedules anything, and never
  * queries or mentions any other customer's records — see generateConciergeReply's doc comment
  * for how the "only this customer's data" guarantee is enforced (a plain SQL WHERE, not an
@@ -179,14 +180,9 @@ export async function POST(request: Request) {
   const mobile = normalizeMobile(inbound.from);
 
   try {
-    const { data: orders } = await serviceClient
-      .from("orders")
-      .select("id, status, delivery_date, total, balance")
-      .eq("mobile", mobile)
-      .order("created_at", { ascending: false })
-      .limit(5);
+    const orders = (await fetchFlowOrderRows(asFlowDb(serviceClient), { mobile, limit: 5 })).map((o) => ({ id: o.id, status: o.stage, delivery_date: o.delivery_date ?? "", total: o.total, balance: o.balance }));
 
-    const reply = await generateConciergeReply(inbound.text, orders || []);
+    const reply = await generateConciergeReply(inbound.text, orders);
     const waMessageId = await sendWhatsAppTextMessage(config, inbound.from, reply);
     await logWhatsAppSend(serviceClient, { messageType: "concierge_reply", toMobile: inbound.from, waMessageId, status: "sent" });
   } catch (e) {

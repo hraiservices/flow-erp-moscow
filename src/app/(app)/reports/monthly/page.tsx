@@ -42,7 +42,7 @@ const SORT_DESC_KEYS = new Set(["count", "billed", "collected", "pending", "tail
  *  Cost side (see getStitchingPnl in @/lib/analytics for the full rule, and the forensic-audit
  *  note there): every order's cost is `computeOrderProfit()` — the same canonical calculation
  *  used by the New/Edit Order forms, Order Details, and the Order Profitability report — summed
- *  into the month it was billed in. Tailor Cost comes from each order's own garments[]
+ *  into the month it was billed in. Staff Cost comes from each order's own garments[]
  *  payableAmount; Material Cost here combines fabric, other order-level costs, and stitching
  *  expense line items. Profit is Billed (accrual) minus that cost, not Collected minus cost. */
 export default function MonthlyPnlPage() {
@@ -76,7 +76,7 @@ export default function MonthlyPnlPage() {
   return (
     <ReportShell
       title="Stitching Monthly P&L"
-      description="Stitching orders only — billed revenue minus each order's own tailor and material cost (the same calculation as the New/Edit Order forms and Order Profitability) over the last 6 months. For both revenue streams combined, see Combined P&L."
+      description="Orders only — billed revenue minus each order's own tailor and material cost (the same calculation as the New/Edit Order forms and Order Profitability) over the last 6 months. For both revenue streams combined, see Combined P&L."
       actions={
         <ReportActionsMenu
           rows={sortedMonthly.map((m) => ({
@@ -85,16 +85,16 @@ export default function MonthlyPnlPage() {
             Billed: m.billed,
             Collected: m.collected,
             Pending: m.pending,
-            "Tailor Cost": m.tailorCost,
+            "Staff Cost": m.tailorCost,
             "Material Cost": m.fabricCost + m.otherCost + m.stitchingExpenses,
             "Net Profit": m.netProfit,
           }))}
-          filename="stitching-monthly-pl"
+          filename="orders-monthly-pl"
           title="Stitching Monthly P&L"
           summaryLines={[
             `Total billed: ${inr(totals.billed)}`,
             `Total collected: ${inr(totals.collected)}`,
-            `Total tailor cost: ${inr(totals.tailorCost)}`,
+            `Total staff cost: ${inr(totals.tailorCost)}`,
             `Total material cost: ${inr(totals.materialCost)}`,
             `Net profit: ${inr(totals.netProfit)}`,
           ]}
@@ -123,7 +123,7 @@ export default function MonthlyPnlPage() {
           <MobileRecordRow label="Billed" value={inr(totals.billed)} />
           <MobileRecordRow label="Collected" value={inr(totals.collected)} valueClassName="text-emerald-600 dark:text-emerald-400" />
           <MobileRecordRow label="Pending" value={inr(totals.pending)} />
-          <MobileRecordRow label="Tailor Cost" value={inr(totals.tailorCost)} valueClassName="text-red-600 dark:text-red-400" />
+          <MobileRecordRow label="Staff Cost" value={inr(totals.tailorCost)} valueClassName="text-red-600 dark:text-red-400" />
           <MobileRecordRow label="Material Cost" value={inr(totals.materialCost)} valueClassName="text-red-600 dark:text-red-400" />
           <MobileRecordRow label="Net Profit" value={inr(totals.netProfit)} valueClassName={totals.netProfit >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"} />
         </MobileRecordCard>
@@ -134,7 +134,7 @@ export default function MonthlyPnlPage() {
             <MobileRecordRow label="Billed" value={inr(m.billed)} />
             <MobileRecordRow label="Collected" value={inr(m.collected)} valueClassName="text-emerald-600 dark:text-emerald-400" />
             <MobileRecordRow label="Pending" value={m.pending > 0 ? <BalanceDue amount={m.pending} /> : "—"} />
-            <MobileRecordRow label="Tailor Cost" value={inr(m.tailorCost)} valueClassName="text-red-600 dark:text-red-400" />
+            <MobileRecordRow label="Staff Cost" value={inr(m.tailorCost)} valueClassName="text-red-600 dark:text-red-400" />
             <MobileRecordRow label="Material Cost" value={inr(m.fabricCost + m.otherCost + m.stitchingExpenses)} valueClassName="text-red-600 dark:text-red-400" />
             <MobileRecordRow label="Net Profit" value={inr(m.netProfit)} valueClassName={m.netProfit >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"} />
           </MobileRecordCard>
@@ -149,7 +149,7 @@ export default function MonthlyPnlPage() {
             <Th align="right" sortKey="billed" currentSort={{ key: sortKey, asc: sortAsc }} onSort={toggleSort}>Billed</Th>
             <Th align="right" sortKey="collected" currentSort={{ key: sortKey, asc: sortAsc }} onSort={toggleSort}>Collected</Th>
             <Th align="right" sortKey="pending" currentSort={{ key: sortKey, asc: sortAsc }} onSort={toggleSort}>Pending</Th>
-            <Th align="right" sortKey="tailorCost" currentSort={{ key: sortKey, asc: sortAsc }} onSort={toggleSort}>Tailor Cost</Th>
+            <Th align="right" sortKey="tailorCost" currentSort={{ key: sortKey, asc: sortAsc }} onSort={toggleSort}>Staff Cost</Th>
             <Th align="right" sortKey="materialCost" currentSort={{ key: sortKey, asc: sortAsc }} onSort={toggleSort}>Material Cost</Th>
             <Th align="right" sortKey="netProfit" currentSort={{ key: sortKey, asc: sortAsc }} onSort={toggleSort}>Net Profit</Th>
           </tr>

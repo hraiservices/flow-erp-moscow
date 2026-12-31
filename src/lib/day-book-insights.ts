@@ -46,7 +46,7 @@ export interface DiscountSummary {
   total: number;
   byUser: DiscountByUser[];
   flagged: FlaggedDiscount[];
-  /** Loyalty-point value redeemed against stitching orders — tracked apart from invoice discounts. */
+  /** Loyalty-point value redeemed against orders — tracked apart from invoice discounts. */
   loyaltyRedeemed: number;
 }
 

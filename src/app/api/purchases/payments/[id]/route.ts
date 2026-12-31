@@ -22,6 +22,6 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
   const { error } = await db.from("vendor_payments").delete().eq("id", id);
   if (error) return serverErrorResponse(error);
 
-  await logAction(supabase, user.email, `Vendor payment deleted: ₹${payment?.amount ?? "?"}`);
+  await logAction(supabase, user.email, `Vendor payment deleted: ₽${payment?.amount ?? "?"}`);
   return NextResponse.json({ ok: true });
 }

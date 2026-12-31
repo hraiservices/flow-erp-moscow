@@ -1,3 +1,4 @@
+import { asFlowDb, fetchFlowOrderRows, fetchFlowPayments } from "@/lib/flow-db";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -30,7 +31,7 @@ export async function POST(request: Request) {
     const raw = await aiJson<Record<string, unknown>>(
       db,
       "numbers",
-      `${SHOP_VOICE}\nYou turn a boutique owner's question about their numbers into a structured query. Today is ${today} (financial year starts 1 April). Answer as JSON: {"metric": "revenue" (sales billed on stitching orders) | "orders" (number of orders or garments) | "collected" (money received from customers) | "expenses" | "outstanding" (money customers still owe), "groupBy": "none" | "month" | "garment" | "customer" | "category" (category only for expenses), "from": "YYYY-MM-DD", "to": "YYYY-MM-DD", "garment": optional garment name like "blouse", "customer": optional customer name}. Work out the dates from phrases like "last month" or "this year". If the question cannot be answered with these (profit, forecasts, anything else), answer {"unsupported": "one short sentence saying what you can answer instead"}.`,
+      `${SHOP_VOICE}\nYou turn a business owner's question about their numbers into a structured query. Today is ${today} (financial year starts 1 April). Answer as JSON: {"metric": "revenue" (sales billed on orders) | "orders" (number of orders or garments) | "collected" (money received from customers) | "expenses" | "outstanding" (money customers still owe), "groupBy": "none" | "month" | "garment" | "customer" | "category" (category only for expenses), "from": "YYYY-MM-DD", "to": "YYYY-MM-DD", "garment": optional garment name like "blouse", "customer": optional customer name}. Work out the dates from phrases like "last month" or "this year". If the question cannot be answered with these (profit, forecasts, anything else), answer {"unsupported": "one short sentence saying what you can answer instead"}.`,
       [{ text: parsed.data.question }],
       user.email
     );
@@ -40,13 +41,13 @@ export async function POST(request: Request) {
 
     let answer;
     if (spec.metric === "collected") {
-      const rows = await fetchAll((a, b) => db.from("order_payments").select("amount, created_at").gte("created_at", `${spec.from}T00:00:00+05:30`).lte("created_at", `${spec.to}T23:59:59+05:30`).order("created_at").range(a, b));
-      answer = aggregateAmounts(rows.map((r) => ({ date: istDateString(new Date(r.created_at)), amount: Number(r.amount) || 0 })), spec);
+      const rows = await fetchFlowPayments(asFlowDb(db), { fromDate: spec.from, toDate: spec.to, limit: 50000 });
+      answer = aggregateAmounts(rows.map((r) => ({ date: r.paid_on, amount: r.amount })), spec);
     } else if (spec.metric === "expenses") {
       const rows = await fetchAll((a, b) => db.from("expenses").select("date, amount, category").gte("date", spec.from).lte("date", spec.to).order("date").range(a, b));
       answer = aggregateAmounts(rows.map((r) => ({ date: r.date, amount: Number(r.amount) || 0, category: r.category })), spec);
     } else {
-      const rows = await fetchAll((a, b) => db.from("orders").select("name, in_date, total, balance, garments").gte("in_date", spec.from).lte("in_date", spec.to).order("id").range(a, b));
+      const rows = (await fetchFlowOrderRows(asFlowDb(db), { limit: 50000 })).filter((r) => r.in_date >= spec.from && r.in_date <= spec.to).map((r) => ({ name: r.name, in_date: r.in_date, total: r.total, balance: r.balance, garments: [{ type: r.title }] as unknown }));
       answer = aggregateOrders(rows, spec);
     }
     return NextResponse.json({ ...describeAnswer(answer, spec), spec });

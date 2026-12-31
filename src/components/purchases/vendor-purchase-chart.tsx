@@ -22,7 +22,7 @@ export function buildVendorPurchasesByMonth(orders: { date: string; total: numbe
   const now = new Date();
   for (let i = 5; i >= 0; i--) {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    months.push({ key: `${d.getFullYear()}-${d.getMonth()}`, label: d.toLocaleDateString("en-IN", { month: "short" }), total: 0 });
+    months.push({ key: `${d.getFullYear()}-${d.getMonth()}`, label: d.toLocaleDateString("en-GB", { month: "short" }), total: 0 });
   }
   const byKey = new Map(months.map((m) => [m.key, m]));
   function add(dateStr: string, total: number) {

@@ -10,8 +10,8 @@ export interface GlossaryEntry {
  */
 export const DEFAULT_GLOSSARY: GlossaryEntry[] = [
   {
-    term: "stitching orders / tailoring orders",
+    term: "orders / tailoring orders",
     meaning:
-      "The generic name for every row in the orders table — this is the business line name (custom tailoring), not a status filter. \"Show stitching orders\" means ALL orders, no status filter. Only filter by status='stitching' when the question is clearly about the pipeline stage, e.g. \"orders currently being stitched\".",
+      "The generic name for every row in the orders table — this is the business line name (custom tailoring), not a status filter. \"Show orders\" means ALL orders, no status filter. Only filter by status='stitching' when the question is clearly about the pipeline stage, e.g. \"orders currently being stitched\".",
   },
 ];

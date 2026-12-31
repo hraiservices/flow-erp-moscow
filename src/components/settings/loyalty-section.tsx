@@ -51,7 +51,7 @@ export function LoyaltySection() {
         {lc.enabled && (
           <CardContent className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Points earned per ₹100 spent</Label>
+              <Label>Points earned per ₽100 spent</Label>
               <NumberInput min={1} {...field("earnPer100")} />
             </div>
             <div className="space-y-2">
@@ -67,7 +67,7 @@ export function LoyaltySection() {
               <NumberInput min={0} {...field("reviewBonus")} />
             </div>
             <div className="space-y-2">
-              <Label>₹ discount per 100 pts redeemed</Label>
+              <Label>₽ discount per 100 pts redeemed</Label>
               <NumberInput min={1} {...field("redeemPer100pts")} />
             </div>
             <div className="space-y-2">

@@ -6,7 +6,7 @@ describe("referralInviteMessage", () => {
     const msg = referralInviteMessage("Meera Shah", "REF-AB12CD", 100, "Swaroop Boutique");
     expect(msg).toContain("Hi Meera!");
     expect(msg).toContain("REF-AB12CD");
-    expect(msg).toContain("₹100 off");
+    expect(msg).toContain("₽100 off");
     expect(msg).toContain("Swaroop Boutique");
   });
 

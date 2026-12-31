@@ -27,7 +27,7 @@ export interface EditableSalesLine {
   discountType?: "flat" | "percent";
   /** Per-line discount, percent (0-100), as a string for controlled-input editing. */
   discountPercent: string;
-  /** Per-line discount, ₹, as a string for controlled-input editing. */
+  /** Per-line discount, ₽, as a string for controlled-input editing. */
   discountFlat?: string;
   /** Optional free-text note printed under the item name on the document. */
   description?: string;
@@ -571,10 +571,10 @@ export function ProductLineItemsEditor({
                           type="button"
                           onClick={() => updateLine(line.key, { discountType: discountType === "percent" ? "flat" : "percent" })}
                           className="flex w-8 shrink-0 items-center justify-center border-r bg-muted text-xs font-medium text-muted-foreground hover:text-foreground"
-                          title={discountType === "percent" ? "Switch to flat ₹ discount" : "Switch to % discount"}
+                          title={discountType === "percent" ? "Switch to flat ₽ discount" : "Switch to % discount"}
                           aria-label="Toggle discount type"
                         >
-                          {discountType === "percent" ? "%" : "₹"}
+                          {discountType === "percent" ? "%" : "₽"}
                         </button>
                         <Input
                           type="number"

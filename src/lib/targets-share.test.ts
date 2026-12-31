@@ -142,7 +142,7 @@ describe("lead message", () => {
       "👤 *Lead: Sneha Kapoor*",
       "Phone: 9876543210",
       "Stage: Talking · ★ Likely to close",
-      "Wants: Bridal lehenga · Expected: ₹45,000",
+      "Wants: Bridal lehenga · Expected: ₽45,000",
       "Owner: Asha Verma · Came from: Instagram",
       "Next follow-up: Call back — 11 Oct",
       "Note: Wants it before Diwali",
@@ -153,7 +153,7 @@ describe("lead message", () => {
     expect(leadShareMessage(lead({ stage: "visit", likelyToClose: false }), ctx, { labels: { visit: "Store visit" } }).text).toContain("Stage: Store visit\n");
   });
   it("shows the value of a won lead and the reason for a lost one", () => {
-    expect(leadShareMessage(lead({ stage: "won", wonValue: 52000 }), ctx).text).toContain("Won: ₹52,000");
+    expect(leadShareMessage(lead({ stage: "won", wonValue: 52000 }), ctx).text).toContain("Won: ₽52,000");
     expect(leadShareMessage(lead({ stage: "lost", lostReason: "Price too high" }), ctx).text).toContain("Lost because: Price too high");
   });
   it("leaves out what it doesn't have", () => {
@@ -169,10 +169,10 @@ describe("target and scoreboard messages", () => {
   it("reads a running target as a sentence with the pace", () => {
     expect(targetShareMessage(target(), ctx).text.split("\n")).toEqual([
       "🎯 *October Sales*",
-      "₹35,000 of ₹5,00,000 (7%)",
+      "₽35,000 of ₽500,000 (7%)",
       "Status: Behind pace · 21 days left",
-      "Should be at ₹1,45,000 by now · heading for ₹1,08,000",
-      "Likely to close: +₹1,200",
+      "Should be at ₽145,000 by now · heading for ₽108,000",
+      "Likely to close: +₽1,200",
       "For: Whole shop · 1 Oct – 31 Oct",
       "Open: https://shop.example.com/targets/g-1",
     ]);
@@ -194,8 +194,8 @@ describe("target and scoreboard messages", () => {
     expect(m.subject).toBe("Scoreboard — 1 Oct to 31 Oct");
     expect(m.text.split("\n")).toEqual([
       "🏆 *Scoreboard — 1 Oct to 31 Oct*",
-      "1. Asha Verma — ₹35,000 · 30 sales · 2 won",
-      "2. Not credited to anyone — ₹1,000 · 1 sale",
+      "1. Asha Verma — ₽35,000 · 30 sales · 2 won",
+      "2. Not credited to anyone — ₽1,000 · 1 sale",
       "Open: https://shop.example.com/reports/sales-leaderboard",
     ]);
   });
@@ -254,7 +254,7 @@ describe("list digests", () => {
     const m = leadListShareMessage("Talking", [lead(), lead({ id: "l-2", name: "Himanshu", productInterest: "", expectedValue: 0, likelyToClose: false, stage: "new", assignedEmployeeId: null })], ctx);
     expect(m.text.split("\n")).toEqual([
       "👥 *Talking (2)*",
-      "• Sneha Kapoor — Talking · Bridal lehenga · ₹45,000 · ★ · Asha Verma",
+      "• Sneha Kapoor — Talking · Bridal lehenga · ₽45,000 · ★ · Asha Verma",
       "• Himanshu — New · Not assigned",
       "Open: https://shop.example.com/targets?tab=leads",
     ]);
@@ -263,16 +263,16 @@ describe("list digests", () => {
 
 describe("lead lists without owners", () => {
   it("leaves the owner out when asked", () => {
-    expect(leadListShareMessage("Mine", [lead()], ctx, { showOwner: false }).text).toContain("• Sneha Kapoor — Talking · Bridal lehenga · ₹45,000 · ★\n");
+    expect(leadListShareMessage("Mine", [lead()], ctx, { showOwner: false }).text).toContain("• Sneha Kapoor — Talking · Bridal lehenga · ₽45,000 · ★\n");
   });
 });
 
 describe("links", () => {
   it("opens a chat with a valid Indian number, in any common spelling", () => {
     const text = "Hi *there*\nline 2";
-    const expected = `https://wa.me/919876543210?text=${encodeURIComponent(text)}`;
+    const expected = `https://wa.me/79876543210?text=${encodeURIComponent(text)}`;
     expect(waChatHref("9876543210", text)).toBe(expected);
-    expect(waChatHref("+91 98765 43210", text)).toBe(expected);
+    expect(waChatHref("+7 987 654-32-10", text)).toBe(expected);
     expect(waChatHref("98765-43210", text)).toBe(expected);
   });
   it("never turns a missing or unusable number into the contact picker", () => {

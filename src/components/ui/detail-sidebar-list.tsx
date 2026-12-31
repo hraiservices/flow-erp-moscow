@@ -10,7 +10,7 @@ export interface SidebarListItem {
   id: string;
   title: string;
   subtitle?: string;
-  /** Already-formatted (e.g. "₹1,200 due", "₹500") — left blank to show nothing. */
+  /** Already-formatted (e.g. "₽1,200 due", "₽500") — left blank to show nothing. */
   amountLabel?: string;
   /** "due" renders red (something owed); "plain" renders muted (a neutral figure, e.g. an expense amount). */
   amountTone?: "due" | "plain";

@@ -21,7 +21,7 @@ function fileToDataUrl(file: File): Promise<string> {
 
 /**
  * Optional photo thumbnail next to the usual letter-avatar, with a camera-icon overlay to
- * add/change it. Many tailoring shops recognize a customer by face before name, so this sits
+ * add/change it. Many businesss recognize a customer by face before name, so this sits
  * right at the top of the customer page.
  *
  * No `capture="environment"` on the file input, deliberately — that attribute forces Chrome's

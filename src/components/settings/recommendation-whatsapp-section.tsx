@@ -136,7 +136,7 @@ export function RecommendationWhatsAppSection() {
             <p className="text-xs font-medium">AI order-status concierge (optional)</p>
             <p className="mt-0.5 text-[11px] text-muted-foreground">
               When a customer texts your WhatsApp Business number (e.g. &quot;where&apos;s my order&quot;), auto-reply
-              with their own recent stitching orders&apos; status, delivery date, and balance due — read-only, never
+              with their own recent orders&apos; status, delivery date, and balance due — read-only, never
               books, cancels, or reschedules anything. Requires the Phone Number ID/Access Token above, plus a
               webhook registered in Meta Business Manager pointing at{" "}
               <code className="rounded bg-muted px-1 py-0.5">/api/webhooks/whatsapp</code> on this deployment.

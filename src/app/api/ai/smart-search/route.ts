@@ -1,3 +1,4 @@
+import { asFlowDb, fetchFlowOrderRows } from "@/lib/flow-db";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getServerUser } from "@/lib/auth-server";
@@ -24,22 +25,22 @@ export async function POST(request: Request) {
   const restricted = isRestrictedRole(user.role);
 
   const [ordersRes, customersRes] = await Promise.all([
-    serviceClient.from("orders").select("id, name, mobile, status, in_date, delivery_date, garments, special, total").order("created_at", { ascending: false }).limit(MAX_ORDERS),
+    fetchFlowOrderRows(asFlowDb(serviceClient), { limit: MAX_ORDERS }).then((rows) => ({ data: rows.map((r) => ({ id: r.id, name: r.name, mobile: r.mobile, status: r.stage, in_date: r.in_date, delivery_date: r.delivery_date ?? "", garments: r.title, special: "", total: r.total })) })),
     restricted ? Promise.resolve({ data: [] as { name: string; mobile: string }[] }) : serviceClient.from("customers").select("name, mobile").limit(MAX_CUSTOMERS),
   ]);
   const orders = ordersRes.data || [];
   const customers = customersRes.data || [];
 
-  const garmentTypes = (g: unknown) => (Array.isArray(g) ? g.map((x) => (x as { type?: string })?.type).filter(Boolean).join("+") : "");
-  const orderLines = orders.map((o) => `${o.id}|${o.name}|${o.mobile}|${o.status}|in ${o.in_date}|due ${o.delivery_date}|${garmentTypes(o.garments)}|₹${o.total}|${(o.special || "").slice(0, 60).replace(/\n/g, " ")}`);
+  const garmentTypes = (g: unknown) => (typeof g === "string" ? g : "");
+  const orderLines = orders.map((o) => `${o.id}|${o.name}|${o.mobile}|${o.status}|in ${o.in_date}|due ${o.delivery_date}|${garmentTypes(o.garments)}|₽${o.total}|${(o.special || "").slice(0, 60).replace(/\n/g, " ")}`);
   const customerLines = customers.map((c) => `${c.mobile}|${c.name}`);
 
   try {
     const out = await aiJson<{ orderIds?: string[]; customerMobiles?: string[] }>(
       serviceClient,
       "search",
-      `${SHOP_VOICE}\nYou search a tailoring shop's records. Given a request, pick the matching orders and customers ONLY from the lists provided — copy ids exactly, never invent one. Answer as JSON: {"orderIds": [up to 8 order ids, best match first], "customerMobiles": [up to 5 customer mobiles]}. Match loosely on names (spelling variants, first names), garments, dates ("last Diwali" means around that festival in the most recent year it appears in the data) and notes. Return empty lists if nothing fits.`,
-      [{ text: `REQUEST: ${parsed.data.query}\n\nORDERS (id|name|mobile|status|in date|due date|garments|total|notes):\n${orderLines.join("\n")}\n\nCUSTOMERS (mobile|name):\n${customerLines.join("\n")}` }],
+      `${SHOP_VOICE}\nYou search a business's records. Given a request, pick the matching orders and customers ONLY from the lists provided — copy ids exactly, never invent one. Answer as JSON: {"orderIds": [up to 8 order ids, best match first], "customerMobiles": [up to 5 customer mobiles]}. Match loosely on names (spelling variants, first names), items, dates ("last Diwali" means around that festival in the most recent year it appears in the data) and notes. Return empty lists if nothing fits.`,
+      [{ text: `REQUEST: ${parsed.data.query}\n\nORDERS (id|name|mobile|status|in date|due date|item|total|notes):\n${orderLines.join("\n")}\n\nCUSTOMERS (mobile|name):\n${customerLines.join("\n")}` }],
       user.email
     );
     const orderById = new Map(orders.map((o) => [o.id, o]));

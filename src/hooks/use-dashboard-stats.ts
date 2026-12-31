@@ -1,79 +1,69 @@
 "use client";
 
 import { useMemo } from "react";
-import { useOrders } from "@/hooks/use-orders";
-import { getMonthly, getTailorStats, getCustMap, getGarmentStats } from "@/lib/analytics";
-import { daysLeft, loyaltyDiscountOf, couponDiscountOf } from "@/lib/business-rules";
-import { isOrderOutstanding, getOrderOutstanding } from "@/lib/balances";
+import { useBusinessFlows, useFlowItems } from "@/hooks/use-business-flows";
 
-/** Shared stitching-side aggregation used by multiple dashboard widgets — kept in one place so every widget agrees on the same numbers. */
+export interface MonthStat {
+  month: string;
+  label: string;
+  billed: number;
+  collected: number;
+  pending: number;
+  count: number;
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function last6Months(): { month: string; label: string }[] {
+  const now = new Date();
+  return Array.from({ length: 6 }, (_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - (5 - i), 1);
+    const month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    return { month, label: `${MONTHS[d.getMonth()]} ${String(d.getFullYear()).slice(2)}` };
+  });
+}
+
+/** Money figures for the dashboard cards, computed from Business Flow items so every card agrees. */
 export function useDashboardStats() {
-  const { data: allOrders, isLoading } = useOrders();
+  const flows = useBusinessFlows();
+  const items = useFlowItems();
+  const isLoading = flows.isLoading || items.isLoading;
 
   const stats = useMemo(() => {
-    if (!allOrders) return null;
+    if (!items.data || !flows.data) return null;
+    const stageById = new Map(flows.data.flatMap((f) => f.stages.map((s) => [s.id, s] as const)));
+    const today = new Date().toISOString().slice(0, 10);
+    const all = items.data;
 
-    // Cancelled orders are excluded up front, for every figure on the dashboard. Cancellation
-    // deliberately isn't a `status` (add_order_cancellation.sql), so a cancelled order was
-    // still "active" and still counted in totalRev/avgOrder/monthly — which meant the
-    // Receivable tile showed a 100%-collected bar on a voided order's unpaid balance (its
-    // outstanding is zeroed by balances.ts, its total was not) while the Revenue tile beside
-    // it showed something else again.
-    const orders = allOrders.filter((o) => !o.cancelledAt);
+    const collected = (i: (typeof all)[number]) => Math.max(0, Math.min(i.advance, i.amount));
+    const balance = (i: (typeof all)[number]) => Math.max(0, i.amount - i.advance);
+    const totalRev = all.reduce((t, i) => t + i.amount, 0);
+    const totalCollected = all.reduce((t, i) => t + collected(i), 0);
 
-    const active = orders.filter((o) => o.status !== "delivered" && o.status !== "payment");
-    const overdue = active.filter((o) => daysLeft(o.deliveryDate) < 0);
-    const ready = orders.filter((o) => o.status === "ready");
-    const dueTodayCount = active.filter((o) => daysLeft(o.deliveryDate) === 0).length;
+    let overdueBalance = 0;
+    let currentBalance = 0;
+    for (const i of all) {
+      const b = balance(i);
+      if (b <= 0) continue;
+      const late = !!i.dueDate && i.dueDate < today && !stageById.get(i.stageId)?.isFinal;
+      if (late) overdueBalance += b;
+      else currentBalance += b;
+    }
 
-    const overdueOrders = orders.filter((o) => isOrderOutstanding(o) && daysLeft(o.deliveryDate) < 0);
-    const currentOrders = orders.filter((o) => isOrderOutstanding(o) && daysLeft(o.deliveryDate) >= 0);
-    const overdueBalance = overdueOrders.reduce((s, o) => s + getOrderOutstanding(o), 0);
-    const currentBalance = currentOrders.reduce((s, o) => s + getOrderOutstanding(o), 0);
-    const totalPending = overdueBalance + currentBalance;
+    const monthly: MonthStat[] = last6Months().map(({ month, label }) => {
+      const mo = all.filter((i) => i.createdAt?.startsWith(month));
+      return {
+        month,
+        label,
+        billed: mo.reduce((t, i) => t + i.amount, 0),
+        collected: mo.reduce((t, i) => t + collected(i), 0),
+        pending: mo.reduce((t, i) => t + balance(i), 0),
+        count: mo.length,
+      };
+    });
 
-    const totalRev = orders.reduce((s, o) => s + (o.total || 0), 0);
-    // Same formula as the Monthly P&L report's "Collected" column (lib/analytics.ts getMonthly)
-    // — real cash received, i.e. advance capped at total, minus any loyalty-point-funded
-    // discount (which isn't cash). Using `total - balance` here would double-count loyalty
-    // discounts as if they were collected cash, and silently disagree with Monthly P&L.
-    const totalCollected = orders.reduce((s, o) => s + Math.max(0, Math.min(o.advance || 0, o.total || 0) - loyaltyDiscountOf(o) - couponDiscountOf(o)), 0);
-    const totalUnpaid = totalRev - totalCollected;
+    return { totalRev, totalCollected, totalUnpaid: totalRev - totalCollected, totalPending: overdueBalance + currentBalance, overdueBalance, currentBalance, monthly };
+  }, [items.data, flows.data]);
 
-    const custMap = getCustMap(orders);
-    const repeatRate = custMap.length ? Math.round((custMap.filter((c) => c.orders.length > 1).length / custMap.length) * 100) : 0;
-    const avgOrder = orders.length ? Math.round(totalRev / orders.length) : 0;
-
-    const urgent = [...overdue, ...ready].filter((o, i, a) => a.findIndex((x) => x.id === o.id) === i).slice(0, 6);
-    const monthly = getMonthly(orders);
-    const garmentStats = getGarmentStats(orders).slice(0, 6);
-    const pendingPayments = orders
-      .filter(isOrderOutstanding)
-      .sort((a, b) => (b.balance || 0) - (a.balance || 0))
-      .slice(0, 8);
-
-    return {
-      active,
-      overdue,
-      ready,
-      dueTodayCount,
-      totalPending,
-      overdueBalance,
-      currentBalance,
-      totalRev,
-      totalCollected,
-      totalUnpaid,
-      avgOrder,
-      repeatRate,
-      monthly,
-      tailorStats: getTailorStats(orders).slice(0, 5),
-      recent: orders.slice(0, 5),
-      urgent,
-      stageTotal: orders.length || 1,
-      garmentStats,
-      pendingPayments,
-    };
-  }, [allOrders]);
-
-  return { orders: allOrders || [], stats, isLoading };
+  return { items: items.data ?? [], stats, isLoading };
 }

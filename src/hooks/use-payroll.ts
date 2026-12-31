@@ -86,10 +86,6 @@ export interface BulkAdvanceCandidate {
   id: string;
   name: string;
   role: string;
-  pieceRateEligible: boolean;
-  /** Most this employee can be advanced right now, or null if they're not piece-rate eligible
-   *  (salaried employees have no cap here — a manager judgment call). */
-  pieceRateCap: number | null;
   outstandingAdvances: number;
 }
 

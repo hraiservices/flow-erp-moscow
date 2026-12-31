@@ -76,6 +76,6 @@ export async function POST(request: Request) {
     .single();
   if (error) return serverErrorResponse(error);
 
-  await logAction(supabase, user.email, isNew ? `Quotation created: ${fd.quoteNumber}` : `Quotation updated: ${fd.quoteNumber}`, null, `₹${gst.total}`);
+  await logAction(supabase, user.email, isNew ? `Quotation created: ${fd.quoteNumber}` : `Quotation updated: ${fd.quoteNumber}`, null, `₽${gst.total}`);
   return NextResponse.json({ quotation: data });
 }

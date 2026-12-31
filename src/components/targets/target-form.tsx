@@ -27,7 +27,7 @@ function SectionHeadingInline({ icon: Icon, label }: { icon: React.ElementType; 
 
 const METRICS = Object.keys(METRIC_LABELS) as TargetMetric[];
 const GOAL_HINT: Record<TargetMetric, string> = {
-  sales_value: "Goal in ₹",
+  sales_value: "Goal in ₽",
   order_count: "Number of orders / invoices",
   units: "Number of pieces",
   leads_won: "Number of new customers",

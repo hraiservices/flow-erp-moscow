@@ -12,7 +12,7 @@ export interface AttributeCount {
 }
 
 export interface CustomerBuyingProfile {
-  /** Number of ready-made retail sales invoices — stitching orders are a separate concept (see D). */
+  /** Number of ready-made retail sales invoices — orders are a separate concept (see D). */
   totalPurchases: number;
   totalSpend: number;
   averageOrderValue: number;
@@ -33,7 +33,7 @@ function topN(counts: Map<string, number>, n: number): AttributeCount[] {
 }
 
 /**
- * Computed purely from sales_invoices — stitching orders (garment `type` only, no product
+ * Computed purely from sales_invoices — orders (garment `type` only, no product
  * catalog link) are out of scope per the agreed Phase-2 boundary. Product attributes (category/
  * size/color/fabric) are read from the CURRENT product row via productId, not snapshotted at
  * sale time — acceptable since this only needs to be meaningful for tagged products sold going

@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     const out = await aiImage(
       serviceClient,
       "tryon",
-      `The first image is a customer's photo. The second image is a garment design they like. Make one realistic preview of the customer wearing that garment design, keeping their face, body shape, skin tone, pose and the background unchanged. Show the garment's colour, neckline, sleeves and embroidery as in the design photo. Do not add text, logos or watermarks.${parsed.data.notes ? ` Extra notes from the shop: ${parsed.data.notes}` : ""}`,
+      `The first image is a customer's photo. The second image is a design they like. Make one realistic preview of the customer wearing that garment design, keeping their face, body shape, skin tone, pose and the background unchanged. Show the garment's colour, neckline, sleeves and embroidery as in the design photo. Do not add text, logos or watermarks.${parsed.data.notes ? ` Extra notes from the shop: ${parsed.data.notes}` : ""}`,
       [person, design],
       user.email
     );

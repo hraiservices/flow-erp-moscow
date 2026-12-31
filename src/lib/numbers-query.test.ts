@@ -52,10 +52,10 @@ describe("aggregateAmounts and describeAnswer", () => {
     expect(a.total).toBe(550);
     expect(a.rows[0]).toEqual({ label: "Rent", value: 400 });
   });
-  it("words the answer with ₹ and the date range", () => {
+  it("words the answer with ₽ and the date range", () => {
     const s = spec({ metric: "expenses" });
     const d = describeAnswer(aggregateAmounts(rows, s), s);
-    expect(d.headline).toContain("₹550");
+    expect(d.headline).toContain("₽550");
     expect(d.note).toContain("Calculated from your records");
   });
 });

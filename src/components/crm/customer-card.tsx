@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { Phone, Pencil, Trash2, Ruler, MoreVertical } from "lucide-react";
+import { Phone, Pencil, Trash2, MoreVertical } from "lucide-react";
 import { loyaltyTier, type LoyaltyConfig } from "@/lib/business-rules";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { useDeleteCustomerAndOrders } from "@/hooks/use-customer-mutations";
@@ -33,7 +33,6 @@ export function CustomerCard({ cust, loyaltyCfg, invoices = [] }: { cust: Custom
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const latestOrder = [...cust.orders].sort((a, b) => new Date(b.inDate).getTime() - new Date(a.inDate).getTime())[0];
-  const hasMeasurements = cust.measurements && Object.keys(cust.measurements).length > 0;
   const tier = loyaltyCfg?.enabled ? loyaltyTier(cust.totalEarned, loyaltyCfg) : null;
   const initial = cust.name?.[0]?.toUpperCase() || "?";
   const stitchDue = sumOrdersOutstanding(cust.orders);
@@ -109,11 +108,6 @@ export function CustomerCard({ cust, loyaltyCfg, invoices = [] }: { cust: Custom
             {tier.label} · {cust.loyaltyPoints} pts
           </span>
         )}
-        {hasMeasurements && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
-            <Ruler className="size-3" /> Measured
-          </span>
-        )}
         {cust.tags.map((tag) => (
           <Badge key={tag} variant="outline" className={tagBadgeClass(tag)}>
             {tag}
@@ -123,7 +117,7 @@ export function CustomerCard({ cust, loyaltyCfg, invoices = [] }: { cust: Custom
 
       {outstanding > 0 && (
         <div className="grid grid-cols-3 gap-px border-t bg-border/60 text-center">
-          <Stat label="Stitch Due" value={inr(stitchDue)} />
+          <Stat label="Order Due" value={inr(stitchDue)} />
           <Stat label="Sales Due" value={inr(salesDue)} />
           <Stat label="Total Due" value={inr(outstanding)} valueClassName="text-red-600 dark:text-red-400" />
         </div>

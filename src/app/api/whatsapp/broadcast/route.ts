@@ -45,7 +45,7 @@ export async function POST(request: Request) {
   let sent = 0;
   let failed = 0;
   for (const c of targets) {
-    const toMobile = `91${normalizeIndianMobile(c.mobile)}`;
+    const toMobile = `7${normalizeIndianMobile(c.mobile)}`;
     try {
       const waMessageId = await sendWhatsAppTemplateText(cloudApi, toMobile, cloudApi.broadcastTemplateName, cloudApi.languageCode || "en_US", [
         c.name || "Customer",

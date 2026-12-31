@@ -109,7 +109,7 @@ function invoiceMargin(inv: SalesInvoiceWithBalance): number | null {
 
 /** null means cost is unknown for at least one line (a legacy invoice saved before margin was
  *  server-verified) — shown as a muted dash rather than a number that could be mistaken for a
- *  real ₹0 margin. */
+ *  real ₽0 margin. */
 function marginText(m: number | null): string {
   return m === null ? "—" : inr(m);
 }

@@ -46,7 +46,7 @@ export function LeadTypesSection() {
       <CardHeader>
         <CardTitle>Lead types</CardTitle>
         <CardDescription>
-          What a lead is for, beyond a regular stitching customer — a sale of the {"Flow >"} app itself, a referral, a wholesale enquiry, or anything else worth sorting separately.
+          What a lead is for, beyond a regular customer — a sale of the {"Flow >"} app itself, a referral, a wholesale enquiry, or anything else worth sorting separately.
           Shown on the New Lead form, the Leads list filter, and the Targets reports. Renaming one here changes it everywhere it&rsquo;s used; removing one leaves any lead already set to it unchanged, just no longer offered for new leads.
         </CardDescription>
       </CardHeader>

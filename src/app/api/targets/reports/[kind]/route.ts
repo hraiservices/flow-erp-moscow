@@ -64,7 +64,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ kind
         ]);
         const commission = new Map((empRes.data || []).map((e) => [e.id, e]));
         const hit = targets.filter((t) => t.progress.status === "achieved" && rangesOverlap({ start: t.startDate, end: t.endDate }, { start: from, end: to }));
-        // Sales (invoices/stitching orders) have no lead_type of their own, so the type filter
+        // Sales (invoices/orders) have no lead_type of their own, so the type filter
         // only narrows the lead side of the board — a sales-only row still counts regardless.
         const typedLeadRows = leadRows.filter((l) => matchesLeadTypeFilter(l.lead_type, leadType));
         const rows: LeaderboardReportRow[] = buildLeaderboard(sales, typedLeadRows.map(leadFactOf), { start: from, end: to }).map((r) => {

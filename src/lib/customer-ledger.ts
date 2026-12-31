@@ -1,5 +1,5 @@
-// Combines stitching orders and sales invoices into one per-customer ledger — the two
-// numbers are always kept separate (Stitch Due vs Sales Due) and only summed into a
+// Combines orders and sales invoices into one per-customer ledger — the two
+// numbers are always kept separate (Order Due vs Sales Due) and only summed into a
 // "Total Due" for the collection-follow-up view, never merged silently elsewhere.
 import type { Order, OrderLight, Customer } from "@/lib/types";
 import type { SalesInvoiceWithBalance } from "@/hooks/use-sales-invoices";
@@ -57,10 +57,10 @@ export function buildCustomerLedger(orders: OrderLight[], invoices: SalesInvoice
 export interface LedgerTransaction {
   id: string;
   date: string;
-  /** Delivery date for a stitching order, null for a retail/invoice row (no equivalent field) —
+  /** Delivery date for an order order, null for a retail/invoice row (no equivalent field) —
    *  lets the statement filter by delivery date instead of order/invoice date when asked to. */
   deliveryDate: string | null;
-  /** Workflow stage label (Received/Cutting/.../Delivered) for a stitching order, null for a
+  /** Workflow stage label (Received/Cutting/.../Delivered) for an order order, null for a
    *  retail/invoice row — invoices have no equivalent workflow. */
   stage: string | null;
   type: "stitching" | "retail";

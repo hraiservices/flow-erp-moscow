@@ -1,5 +1,5 @@
 // Single source of truth for stitching-order profit — used by the New Order form (live,
-// estimated), the Edit Order form, Order Details, the Stitching Orders list, and the Order
+// estimated), the Edit Order form, Order Details, the Orders list, and the Order
 // Profitability report. Every one of those must show the exact same number for the same order,
 // so nothing here may be duplicated locally in any of those places.
 import type { Garment, Order, OrderExpense } from "@/lib/types";

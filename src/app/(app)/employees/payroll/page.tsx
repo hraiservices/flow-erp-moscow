@@ -60,11 +60,10 @@ export default function PayrollRunsPage() {
   const latestRunNet = latestRun ? netByRunId.get(latestRun.id) || 0 : 0;
   const outstandingAdvances = (advanceCandidates || []).reduce((s, c) => s + c.outstandingAdvances, 0);
   const breakdown = useMemo(() => {
-    const totals = { gross: 0, pieceRate: 0, overtime: 0 };
+    const totals = { gross: 0, overtime: 0 };
     for (const p of allPayslips || []) {
       if (latestRun && p.payrollRunId === latestRun.id) {
         totals.gross += p.grossPay;
-        totals.pieceRate += p.pieceRatePay;
         totals.overtime += p.overtimePay;
       }
     }
@@ -128,7 +127,6 @@ export default function PayrollRunsPage() {
             {latestRun && (
               <div className="col-span-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 bg-card p-3 text-center text-xs text-muted-foreground sm:p-4 lg:col-span-1">
                 <span>Gross {inr(breakdown.gross)}</span>
-                <span>Piece-rate {inr(breakdown.pieceRate)}</span>
                 <span>Overtime {inr(breakdown.overtime)}</span>
               </div>
             )}

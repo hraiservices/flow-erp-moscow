@@ -125,7 +125,7 @@ export default function PaymentMethodsReportPage() {
   return (
     <ReportShell
       title="Payment Methods"
-      description="Cash, UPI, bank transfer and card totals across stitching orders and product sales — useful for daily reconciliation against your bank deposits"
+      description="Cash, UPI, bank transfer and card totals across orders and product sales — useful for daily reconciliation against your bank deposits"
       actions={
         <ReportActionsMenu
           rows={[

@@ -28,7 +28,7 @@ export async function POST(request: Request) {
     const out = await aiJson<{ ideas?: Idea[] }>(
       serviceClient,
       "deadstock",
-      `${SHOP_VOICE}\nYou help a tailoring and fashion boutique clear stock that has sat unsold. Raw materials (fabric, lace, buttons) can be used in custom orders or sold as a bundle; products can be discounted or bundled. Answer as JSON: {"ideas": [up to 5 items {"items": [names, copied exactly from the list], "idea": one practical sentence, "discountPercent": a suggested discount 0-40 or 0 for none — NEVER so deep that the price falls below the unit cost given, "message": a short WhatsApp offer text for customers, no invented prices}]}. Prefer ideas that use old stock in real orders (for example offering a fabric as a free upgrade on a bridal order) over plain discounts.`,
+      `${SHOP_VOICE}\nYou help a business clear stock that has sat unsold. Raw materials (fabric, lace, buttons) can be used in custom orders or sold as a bundle; products can be discounted or bundled. Answer as JSON: {"ideas": [up to 5 items {"items": [names, copied exactly from the list], "idea": one practical sentence, "discountPercent": a suggested discount 0-40 or 0 for none — NEVER so deep that the price falls below the unit cost given, "message": a short WhatsApp offer text for customers, no invented prices}]}. Prefer ideas that use old stock in real orders (for example offering a fabric as a free upgrade on a bridal order) over plain discounts.`,
       [{ text: JSON.stringify(parsed.data.items) }],
       user.email
     );

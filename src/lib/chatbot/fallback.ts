@@ -51,15 +51,6 @@ const RULES: FallbackRule[] = [
     },
   },
   {
-    keywords: ["ready but not picked", "ready but not collect", "ready uncollected", "ready for pickup", "ready ho gaye"],
-    run: async () => {
-      const rows = (await executeTool("get_ready_uncollected", {})) as { customer_name: string; balance: number }[];
-      if (!rows.length) return "Nothing sitting ready-but-uncollected right now.";
-      const top = rows.slice(0, 5).map((r) => `${r.customer_name} (${inr(r.balance)} due)`);
-      return `${rows.length} order${rows.length === 1 ? "" : "s"} ready but not picked up: ${top.join(", ")}${rows.length > 5 ? ` and ${rows.length - 5} more` : ""}.`;
-    },
-  },
-  {
     keywords: ["delivered but not paid", "picked up not paid", "delivered unpaid"],
     run: async () => {
       const rows = (await executeTool("get_delivered_unpaid", {})) as { customer_name: string; balance: number }[];
@@ -92,15 +83,6 @@ const RULES: FallbackRule[] = [
       const rows = (await executeTool("get_inventory_value", {})) as { item_type: string; item_count: number; total_qty: number }[];
       if (!rows.length) return "No inventory data found.";
       return rows.map((r) => `${r.item_type === "product" ? "Products" : "Raw materials"}: ${r.item_count} items, ${r.total_qty} units in stock`).join(". ") + ".";
-    },
-  },
-  {
-    keywords: ["tailor workload", "tailor busy", "orders per tailor", "kis tailor"],
-    run: async () => {
-      const rows = (await executeTool("get_tailor_workload", {})) as { tailor: string; active_orders: number; balance_due: number }[];
-      if (!rows.length) return "No active orders assigned to any tailor right now.";
-      const top = rows.slice(0, 5).map((r) => `${r.tailor} (${r.active_orders} active)`);
-      return `Tailor workload: ${top.join(", ")}.`;
     },
   },
   {

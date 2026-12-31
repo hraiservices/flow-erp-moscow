@@ -82,7 +82,7 @@ export default function ManufacturingPage() {
         <EmptyState
           icon={Factory}
           title="No work orders yet"
-          description="Create a work order to convert raw materials into finished-goods stock via your tailors."
+          description="Create a work order to convert raw materials into finished-goods stock via your staff."
           action={
             canManage && (
               <NewButton href="/manufacturing/new" ariaLabel="New work order" />
@@ -102,7 +102,7 @@ export default function ManufacturingPage() {
                   {o.qtyToProduce}x {o.productName} · {o.tailor ? tailorName(o.tailor) : "Unassigned"} · <DateText>{fmtDate(o.startDate)}</DateText>
                 </p>
               </div>
-              {o.costPerUnit != null && <span className="shrink-0 text-xs text-muted-foreground">₹{o.costPerUnit}/unit</span>}
+              {o.costPerUnit != null && <span className="shrink-0 text-xs text-muted-foreground">₽{o.costPerUnit}/unit</span>}
               <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
             </Link>
           ))}

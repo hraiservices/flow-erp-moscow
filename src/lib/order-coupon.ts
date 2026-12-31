@@ -45,7 +45,7 @@ export function printCoupon(coupon: ReferralCoupon, shop?: Shop) {
   ${shop?.name ? `<div class="shop">${escapeHtml(shop.name)}</div>` : ""}
   <div class="headline">Referral Coupon</div>
   ${svg}
-  <div class="discount">₹${coupon.discountAmount} OFF</div>
+  <div class="discount">₽${coupon.discountAmount} OFF</div>
   <div class="row"><div class="label">Referred by</div><div class="value">${escapeHtml(coupon.referrerName || "—")}</div></div>
   <div class="row"><div class="label">Valid until</div><div class="value">${escapeHtml(fmtDate(coupon.expiresAt.slice(0, 10)))}</div></div>
   <div class="fineprint">Present this code when booking a new stitching order. One-time use, non-transferable value beyond the printed discount.</div>

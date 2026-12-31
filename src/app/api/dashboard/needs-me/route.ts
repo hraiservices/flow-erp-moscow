@@ -13,6 +13,6 @@ export async function GET() {
   const serviceClient = createServiceClient();
   if (!serviceClient) return NextResponse.json({ error: "Server is not configured" }, { status: 501 });
 
-  const [summary, ready] = await Promise.all([buildBriefingSummary(serviceClient), serviceClient.from("orders").select("id", { count: "exact", head: true }).eq("status", "ready")]);
-  return NextResponse.json({ date: summary.date, items: buildNeedsMe(summary, ready.count ?? 0, !!user.perms.accessTargets) });
+  const summary = await buildBriefingSummary(serviceClient);
+  return NextResponse.json({ date: summary.date, items: buildNeedsMe(summary, !!user.perms.accessTargets) });
 }

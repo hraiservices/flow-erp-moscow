@@ -31,12 +31,11 @@ export const TOOL_DECLARATIONS: ToolDeclaration[] = [
   {
     name: "get_pending_orders",
     description:
-      "Stitching orders still owing money (balance > 0), excluding fully-paid ('payment') orders. Use for 'pending orders', 'orders with balance due', 'who owes money'.",
+      "Orders still owing money (balance > 0), excluding fully-paid orders. Use for 'pending orders', 'orders with balance due', 'who owes money'.",
     parameters: {
       type: "object",
       properties: {
         overdueOnly: { type: "boolean", description: "Only include orders past their delivery date (is_overdue). Default false." },
-        tailor: { type: "string", description: "Filter to one tailor's name, if the question names one." },
       },
     },
   },
@@ -50,11 +49,6 @@ export const TOOL_DECLARATIONS: ToolDeclaration[] = [
         minDaysOverdue: { type: "number", description: "Only orders overdue by at least this many days." },
       },
     },
-  },
-  {
-    name: "get_ready_uncollected",
-    description: "Orders marked 'ready' (finished, waiting for customer pickup) but not yet delivered. Use for 'ready but not picked up'.",
-    parameters: { type: "object", properties: {} },
   },
   {
     name: "get_delivered_unpaid",
@@ -126,11 +120,6 @@ export const TOOL_DECLARATIONS: ToolDeclaration[] = [
     parameters: { type: "object", properties: {} },
   },
   {
-    name: "get_tailor_workload",
-    description: "Active (not delivered/paid) order counts per tailor, right now. Use for 'tailor workload', 'who is busy', 'orders per tailor'.",
-    parameters: { type: "object", properties: {} },
-  },
-  {
     name: "search_customer_orders",
     description: "All orders for one customer, matched by name or mobile number. Use whenever a question names a specific customer.",
     parameters: {
@@ -176,10 +165,8 @@ export async function executeTool(name: string, rawArgs: ToolArgs): Promise<unkn
       const clauses = ["status <> 'payment'", "balance > 0"];
       const params: unknown[] = [];
       if (bool(args, "overdueOnly")) clauses.push("is_overdue = true");
-      const tailor = str(args, "tailor");
-      if (tailor) { params.push(`%${tailor}%`); clauses.push(`tailor ILIKE $${params.length}`); }
       return query(
-        `SELECT id, customer_name, customer_mobile, delivery_date, total, advance, balance, status, tailor, is_overdue, days_overdue
+        `SELECT id, customer_name, customer_mobile, delivery_date, total, advance, balance, status, is_overdue, days_overdue
          FROM v_chatbot_orders WHERE ${clauses.join(" AND ")} ORDER BY delivery_date ASC LIMIT ${MAX_ROWS}`,
         params
       );
@@ -187,20 +174,15 @@ export async function executeTool(name: string, rawArgs: ToolArgs): Promise<unkn
     case "get_aging_report": {
       const minDays = num(args, "minDaysOverdue") ?? 0;
       return query(
-        `SELECT id, customer_name, customer_mobile, delivery_date, total, balance, status, tailor, days_overdue
+        `SELECT id, customer_name, customer_mobile, delivery_date, total, balance, status, days_overdue
          FROM v_chatbot_orders WHERE is_overdue = true AND days_overdue >= $1
          ORDER BY days_overdue DESC LIMIT ${MAX_ROWS}`,
         [minDays]
       );
     }
-    case "get_ready_uncollected":
-      return query(
-        `SELECT id, customer_name, customer_mobile, delivery_date, total, balance, tailor
-         FROM v_chatbot_orders WHERE status = 'ready' ORDER BY delivery_date ASC LIMIT ${MAX_ROWS}`
-      );
     case "get_delivered_unpaid":
       return query(
-        `SELECT id, customer_name, customer_mobile, delivery_date, total, balance, tailor
+        `SELECT id, customer_name, customer_mobile, delivery_date, total, balance
          FROM v_chatbot_orders WHERE status = 'delivered' AND balance > 0 ORDER BY balance DESC LIMIT ${MAX_ROWS}`
       );
     case "get_revenue_summary": {
@@ -274,17 +256,11 @@ export async function executeTool(name: string, rawArgs: ToolArgs): Promise<unkn
         `SELECT item_type, COUNT(*) AS item_count, COALESCE(SUM(stock_qty), 0) AS total_qty
          FROM v_chatbot_inventory GROUP BY item_type`
       );
-    case "get_tailor_workload":
-      return query(
-        `SELECT tailor, COUNT(*) AS active_orders, COALESCE(SUM(balance), 0) AS balance_due
-         FROM v_chatbot_orders WHERE status NOT IN ('delivered', 'payment') AND tailor IS NOT NULL
-         GROUP BY tailor ORDER BY active_orders DESC LIMIT ${MAX_ROWS}`
-      );
     case "search_customer_orders": {
       const q = str(args, "query");
       if (!q) throw new Error("query is required");
       return query(
-        `SELECT id, customer_name, customer_mobile, in_date, delivery_date, total, advance, balance, status, tailor
+        `SELECT id, customer_name, customer_mobile, in_date, delivery_date, total, advance, balance, status
          FROM v_chatbot_orders WHERE customer_name ILIKE $1 OR customer_mobile ILIKE $1
          ORDER BY in_date DESC LIMIT ${MAX_ROWS}`,
         [`%${q}%`]

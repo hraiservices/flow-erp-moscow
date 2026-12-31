@@ -79,7 +79,7 @@ export async function POST(request: Request) {
   // closes a stale shift (at its own end of day, flagged in notes) and tell the employee
   // there was nothing live to check out of, rather than letting today's tap land on it.
   if (rawHours > MAX_SHIFT_HOURS) {
-    const shiftEndIso = new Date(`${existing.date}T23:59:59+05:30`).toISOString();
+    const shiftEndIso = new Date(`${existing.date}T23:59:59+03:00`).toISOString();
     const staleHours = Math.round(Math.min(Math.max((new Date(shiftEndIso).getTime() - new Date(existing.check_in_at).getTime()) / 3_600_000, 0), MAX_SHIFT_HOURS) * 100) / 100;
     await supabase
       .from("employee_attendance")

@@ -100,7 +100,7 @@ function digest(header: string[], rows: string[], footer: string[], maxRows = MA
 
 // ── Links ─────────────────────────────────────────────────────────────────
 
-/** A 10-digit Indian mobile, or null — the only kind wa.me/91… can open. */
+/** A 10-digit Indian mobile, or null — the only kind wa.me/7… can open. */
 export function whatsAppNumber(mobile: string | null | undefined): string | null {
   const m = normalizeIndianMobile(mobile || "");
   return m.length === 10 ? m : null;
@@ -114,7 +114,7 @@ export function waPickerHref(text: string): string {
 /** A chat with this person's number with the text typed in; null when they have no number WhatsApp can open. */
 export function waChatHref(mobile: string | null | undefined, text: string): string | null {
   const m = whatsAppNumber(mobile);
-  return m ? `https://wa.me/91${m}?text=${encodeURIComponent(text)}` : null;
+  return m ? `https://wa.me/7${m}?text=${encodeURIComponent(text)}` : null;
 }
 
 /** WhatsApp markup (*bold*) taken out, for email and anywhere the stars would just look odd. */

@@ -28,7 +28,7 @@ import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/
 import { istDateString } from "@/lib/ist-date";
 
 const gstTypeLabel = (v: unknown) => GST_TYPE_LABELS[v as GstType] ?? "";
-const discountTypeLabel = (v: unknown) => (v === "percent" ? "Percent (%)" : "Flat (₹)");
+const discountTypeLabel = (v: unknown) => (v === "percent" ? "Percent (%)" : "Flat (₽)");
 const frequencyLabel = (v: unknown) => RECURRING_FREQUENCY_LABELS[v as RecurringFrequency] ?? "";
 const endTypeLabel = (v: unknown) => RECURRING_END_TYPE_LABELS[v as RecurringEndType] ?? "";
 
@@ -212,7 +212,7 @@ export function RecurringInvoiceForm({ existing }: { existing?: RecurringInvoice
 
           <div className="grid grid-cols-3 gap-3">
             <div className="space-y-1.5">
-              <Label className="text-sm font-bold">Shipping charges (₹)</Label>
+              <Label className="text-sm font-bold">Shipping charges (₽)</Label>
               <Input type="number" inputMode="decimal" min={0} step="0.01" value={shippingCharges} onChange={(e) => setShippingCharges(e.target.value)} />
             </div>
             <div className="space-y-1.5">
@@ -222,7 +222,7 @@ export function RecurringInvoiceForm({ existing }: { existing?: RecurringInvoice
                   <SelectValue>{discountTypeLabel}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="flat">Flat (₹)</SelectItem>
+                  <SelectItem value="flat">Flat (₽)</SelectItem>
                   <SelectItem value="percent">Percent (%)</SelectItem>
                 </SelectContent>
               </Select>

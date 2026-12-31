@@ -61,7 +61,7 @@ const CUSTOMER_BALANCES_COLUMNS = [
   { key: "customer", label: "Customer", required: true },
   { key: "orders", label: "Orders" },
   { key: "invoices", label: "Invoices" },
-  { key: "stitchDue", label: "Stitch Due", required: true },
+  { key: "stitchDue", label: "Order Due", required: true },
   { key: "salesDue", label: "Product Sales Due", required: true },
   { key: "totalDue", label: "Total Due", required: true },
   { key: "lifetime", label: "Lifetime" },
@@ -100,8 +100,8 @@ export default function CustomerBalancesPage() {
   );
 
   function reminderUrl(name: string, mobile: string, due: number) {
-    const text = `Dear *${name || "Customer"}* 🙏\n\n₹${due} is due on your account at *${shop?.name || "our company"}*.\nPlease clear at your earliest convenience.\n📞 ${shop?.phone || ""}`;
-    return `https://wa.me/91${normalizeIndianMobile(mobile)}?text=${encodeURIComponent(text)}`;
+    const text = `Dear *${name || "Customer"}* 🙏\n\n₽${due} is due on your account at *${shop?.name || "our company"}*.\nPlease clear at your earliest convenience.\n📞 ${shop?.phone || ""}`;
+    return `https://wa.me/7${normalizeIndianMobile(mobile)}?text=${encodeURIComponent(text)}`;
   }
 
   const filtered = useMemo(() => {
@@ -132,7 +132,7 @@ export default function CustomerBalancesPage() {
             Mobile: r.mobile,
             Orders: r.orderCount,
             Invoices: r.invoiceCount,
-            "Stitch Due": r.stitchDue,
+            "Order Due": r.stitchDue,
             "Product Sales Due": r.salesDue,
             "Total Due": r.totalDue,
             Lifetime: r.lifetime,
@@ -190,7 +190,7 @@ export default function CustomerBalancesPage() {
                   <Th sortKey="mobile" currentSort={{ key: sortKey, asc: sortAsc }} onSort={toggleSort}>Mobile</Th>
                   <Th align="right" sortKey="orders" currentSort={{ key: sortKey, asc: sortAsc }} onSort={toggleSort}>Orders</Th>
                   {isVisible("invoices") && <Th align="right" sortKey="invoices" currentSort={{ key: sortKey, asc: sortAsc }} onSort={toggleSort}>Invoices</Th>}
-                  <Th align="right" sortKey="stitchDue" currentSort={{ key: sortKey, asc: sortAsc }} onSort={toggleSort}>Stitch Due</Th>
+                  <Th align="right" sortKey="stitchDue" currentSort={{ key: sortKey, asc: sortAsc }} onSort={toggleSort}>Order Due</Th>
                   <Th align="right" sortKey="salesDue" currentSort={{ key: sortKey, asc: sortAsc }} onSort={toggleSort}>Product Sales Due</Th>
                   <Th align="right" sortKey="totalDue" currentSort={{ key: sortKey, asc: sortAsc }} onSort={toggleSort}>Total Due</Th>
                   {isVisible("lifetime") && <Th align="right" sortKey="lifetime" currentSort={{ key: sortKey, asc: sortAsc }} onSort={toggleSort}>Lifetime</Th>}
@@ -240,7 +240,7 @@ export default function CustomerBalancesPage() {
               <MobileRecordHeader boldTitle title="Total" value={inr(totals.totalDue)} showChevron={false} />
               <MobileRecordGrid
                 items={[
-                  { label: "Stitch Due", value: inr(totals.stitchDue) },
+                  { label: "Order Due", value: inr(totals.stitchDue) },
                   { label: "Product Sales Due", value: inr(totals.salesDue) },
                 ]}
               />
@@ -263,7 +263,7 @@ export default function CustomerBalancesPage() {
                   items={[
                     { label: "Orders · Invoices", value: `${r.orderCount} · ${r.invoiceCount}` },
                     { label: "Lifetime", value: inr(r.lifetime), valueClassName: "text-muted-foreground" },
-                    { label: "Stitch Due", value: r.stitchDue > 0 ? inr(r.stitchDue) : "—" },
+                    { label: "Order Due", value: r.stitchDue > 0 ? inr(r.stitchDue) : "—" },
                     { label: "Product Sales Due", value: r.salesDue > 0 ? inr(r.salesDue) : "—" },
                   ]}
                 />

@@ -137,7 +137,7 @@ export function DocumentNumberingSection() {
       </div>
 
       <FormatEditor icon={FileTextDuotoneIcon} title="Invoices" docTypeLabel="Invoice" fmt={draft.invoice} onChange={(fmt) => setDraft({ ...draft, invoice: fmt })} />
-      <FormatEditor icon={Shirt} title="Stitching Orders" docTypeLabel="Order" fmt={draft.stitchingOrder} onChange={(fmt) => setDraft({ ...draft, stitchingOrder: fmt })} />
+      <FormatEditor icon={Shirt} title="Orders" docTypeLabel="Order" fmt={draft.stitchingOrder} onChange={(fmt) => setDraft({ ...draft, stitchingOrder: fmt })} />
 
       <Button onClick={handleSave} disabled={save.isPending}>
         {save.isPending ? "Saving…" : "Save"}

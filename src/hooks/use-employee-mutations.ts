@@ -16,7 +16,6 @@ interface SaveEmployeeInput {
   notes: string;
   salaryType?: SalaryType;
   salaryRate?: number;
-  pieceRateEligible?: boolean;
   locationId?: string | null;
   photoUrl?: string | null;
   userEmail?: string;

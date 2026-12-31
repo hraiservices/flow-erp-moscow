@@ -35,7 +35,7 @@ export default function PrivacyPolicyPage() {
       <div className="mt-8 space-y-8">
         <Section title="Overview">
           <p>
-            {APP_NAME} is a business-management app used by tailoring and boutique shops to manage their own orders, customers, inventory,
+            {APP_NAME} is a business-management app used by tailoring and business shops to manage their own orders, customers, inventory,
             billing and staff. This policy explains what data the app collects, how it is stored, and how it is used — whether you are using
             {` ${APP_NAME}`} as a shop owner/staff member, or you are a shop&apos;s customer whose details a shop has entered into the app.
           </p>
@@ -57,9 +57,9 @@ export default function PrivacyPolicyPage() {
           <p>Depending on how a shop uses the app, the following may be collected and stored in that shop&apos;s own database:</p>
           <ul className="list-disc space-y-1 pl-5">
             <li><strong>Account information:</strong> name, email address, mobile number, and password (stored securely, hashed — never in plain text) for shop owners and staff who sign in.</li>
-            <li><strong>Customer and order records:</strong> customer names, mobile numbers, addresses, measurements, order details, photos of garments/work-in-progress, and payment/billing history that a shop enters.</li>
+            <li><strong>Customer and order records:</strong> customer names, mobile numbers, addresses, order details, photos of garments/work-in-progress, and payment/billing history that a shop enters.</li>
             <li><strong>Staff attendance location:</strong> if a shop enables check-in location tracking, the device&apos;s GPS location is recorded at the moment of check-in/check-out, for that staff member&apos;s own attendance record.</li>
-            <li><strong>Photos:</strong> images taken via the in-app camera (e.g. garment reference photos) or uploaded, stored in the shop&apos;s private file storage.</li>
+            <li><strong>Photos:</strong> images taken via the in-app camera (e.g. reference photos) or uploaded, stored in the shop&apos;s private file storage.</li>
             <li><strong>Push notification token:</strong> a device identifier used only to deliver that shop&apos;s own notifications (e.g. order updates) to its own users — not used for advertising or cross-app tracking.</li>
             <li><strong>Usage data:</strong> basic technical logs (errors, performance) used to keep the app working reliably.</li>
           </ul>

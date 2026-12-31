@@ -105,7 +105,7 @@ function resolveLoggedUser(userName: string | null, userEmail: string | null, em
 }
 
 function fmtTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Kolkata" });
+  return new Date(iso).toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Europe/Moscow" });
 }
 
 export { fmtTime };
@@ -157,7 +157,7 @@ export function buildSalesPaymentEntries(rows: SalesPaymentRow[], invoiceByIdMap
       time: r.created_at,
       module: "payments",
       activity: "Payment Received",
-      description: `₹${r.amount} via ${r.method}${inv ? ` for ${inv.invoiceNumber}` : ""}`,
+      description: `₽${r.amount} via ${r.method}${inv ? ` for ${inv.invoiceNumber}` : ""}`,
       reference: inv?.invoiceNumber,
       referenceHref: inv ? `/sales/invoices/${r.invoice_id}` : undefined,
       amount: r.amount,
@@ -186,7 +186,7 @@ export function buildSalesCreditNoteEntries(rows: SalesCreditNoteRow[], invoiceB
       time: r.created_at,
       module: "sales",
       activity: "Refund / Credit Note",
-      description: `${r.credit_number} — ₹${r.total}${r.reason ? ` (${r.reason})` : ""}${inv ? ` against ${inv.invoiceNumber}` : ""}`,
+      description: `${r.credit_number} — ₽${r.total}${r.reason ? ` (${r.reason})` : ""}${inv ? ` against ${inv.invoiceNumber}` : ""}`,
       reference: r.credit_number,
       referenceHref: inv ? `/sales/invoices/${r.invoice_id}` : undefined,
       amount: r.total,
@@ -266,7 +266,7 @@ export function buildVendorPaymentEntries(rows: VendorPaymentRow[], vendorByIdMa
     time: r.created_at,
     module: "purchases",
     activity: "Payment to Vendor",
-    description: `₹${r.amount} via ${r.method} to ${vendorByIdMap.get(r.vendor_id) || "vendor"}${billByIdMap.get(r.bill_id) ? ` for ${billByIdMap.get(r.bill_id)}` : ""}`,
+    description: `₽${r.amount} via ${r.method} to ${vendorByIdMap.get(r.vendor_id) || "vendor"}${billByIdMap.get(r.bill_id) ? ` for ${billByIdMap.get(r.bill_id)}` : ""}`,
     reference: billByIdMap.get(r.bill_id),
     referenceHref: `/purchases/bills/${r.bill_id}`,
     amount: r.amount,
@@ -293,7 +293,7 @@ export function buildVendorCreditEntries(rows: VendorCreditRow[], vendorByIdMap:
     time: r.created_at,
     module: "purchases",
     activity: "Vendor Credit / Return",
-    description: `${r.credit_number} — ₹${r.total}${r.reason ? ` (${r.reason})` : ""} from ${vendorByIdMap.get(r.vendor_id) || "vendor"}`,
+    description: `${r.credit_number} — ₽${r.total}${r.reason ? ` (${r.reason})` : ""} from ${vendorByIdMap.get(r.vendor_id) || "vendor"}`,
     reference: r.credit_number,
     referenceHref: r.bill_id ? `/purchases/bills/${r.bill_id}` : undefined,
     amount: r.total,
@@ -303,7 +303,7 @@ export function buildVendorCreditEntries(rows: VendorCreditRow[], vendorByIdMap:
   }));
 }
 
-// ── Stitching orders ─────────────────────────────────────────────────────
+// ── Orders ─────────────────────────────────────────────────────
 
 interface OrderRow {
   id: string;
@@ -373,7 +373,7 @@ export function buildOrderPaymentEntries(rows: OrderPaymentTableRow[], orderById
       time: r.created_at,
       module: "stitching",
       activity: "Payment Collected",
-      description: `₹${r.amount} via ${r.method}${r.pt_discount > 0 ? ` + ₹${r.pt_discount} pts` : ""}${r.note ? ` — ${r.note}` : ""}`,
+      description: `₽${r.amount} via ${r.method}${r.pt_discount > 0 ? ` + ₽${r.pt_discount} pts` : ""}${r.note ? ` — ${r.note}` : ""}`,
       reference: r.order_id,
       referenceHref: `/orders/${r.order_id}`,
       // Cash only — pt_discount isn't real money collected, so it's excluded from the amount
@@ -393,7 +393,7 @@ export function buildOrderActivityLogEntries(rows: ActivityLogRow[], employeeNam
     if (!r.order_id) continue;
     const user = resolveLoggedUser(r.user_name, r.user_email, employeeNameById);
     const base = { id: `al-${r.id}`, time: r.created_at, reference: r.order_id, referenceHref: `/orders/${r.order_id}`, user, userEmail: r.user_email || undefined };
-    if (r.action.startsWith("💰 Payment ₹")) {
+    if (r.action.startsWith("💰 Payment ₽")) {
       // Covered by buildOrderPaymentEntries (real order_payments table) — skip to avoid a
       // duplicate/stale row (this text line still exists here even after the payment itself
       // is deleted, since logAction rows are never removed).
@@ -594,7 +594,7 @@ export function buildAdvanceEntries(rows: EmployeeAdvanceRow[], employeeNameById
     time: r.created_at,
     module: "payroll",
     activity: "Advance Given",
-    description: `₹${r.amount} advance to ${employeeNameById.get(r.employee_id) || "employee"}${r.note ? ` — ${r.note}` : ""}`,
+    description: `₽${r.amount} advance to ${employeeNameById.get(r.employee_id) || "employee"}${r.note ? ` — ${r.note}` : ""}`,
     employee: employeeNameById.get(r.employee_id),
     referenceHref: `/employees/${r.employee_id}`,
     amount: r.amount,
@@ -684,7 +684,7 @@ interface StageChangeOrder {
   garments: { tailor?: string; payableAmount?: number; no?: number }[];
 }
 
-/** "Stage changed: Cutting → Stitching for X" / "Stitching → Finishing for X" / "Finishing →
+/** "Stage changed: Cutting → Stitching for X" / "Stage progress for X" / "Finishing →
  *  Ready for X" — same STAGE_META labels advance-stage/route.ts and set-stage/route.ts both
  *  build the logged line from, so these match regardless of which route triggered the change. */
 const RECEIVED_TO_CUTTING = `Stage changed: ${STAGE_META.received.label} → ${STAGE_META.cutting.label} for`;

@@ -167,7 +167,7 @@ export function ExpenseForm({ existing }: { existing?: Expense }) {
             <FieldGroup label="Date" required error={errors.date?.message}>
               <Controller control={control} name="date" render={({ field }) => <DatePicker value={field.value} onChange={field.onChange} />} />
             </FieldGroup>
-            <FieldGroup label="Amount (₹)" required error={errors.amount?.message}>
+            <FieldGroup label="Amount (₽)" required error={errors.amount?.message}>
               <Controller
                 control={control}
                 name="amount"

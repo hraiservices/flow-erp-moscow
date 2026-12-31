@@ -118,8 +118,8 @@ describe("buildEndOfDaySummary", () => {
       unpaidOnDelivered: 0,
     });
     expect(text).toContain("Day not closed yet");
-    expect(text).toContain("Cash ₹1,000");
-    expect(text).toContain("UPI ₹500");
+    expect(text).toContain("Cash ₽1,000");
+    expect(text).toContain("UPI ₽500");
     expect(text).not.toContain("Overdue");
   });
 });

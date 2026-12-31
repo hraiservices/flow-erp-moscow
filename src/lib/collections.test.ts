@@ -22,7 +22,7 @@ describe("buildCollections", () => {
     expect(toneFor(45, 9)).toBe("firm");
   });
   it("writes a message with the amount", () => {
-    expect(collectionMessage({ name: "Asha Rao", amount: 1500, refs: ["order A1"], tone: "friendly" }, "Rose", "₹1,500")).toContain("₹1,500");
+    expect(collectionMessage({ name: "Asha Rao", amount: 1500, refs: ["order A1"], tone: "friendly" }, "Rose", "₽1,500")).toContain("₽1,500");
   });
 });
 

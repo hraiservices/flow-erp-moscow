@@ -46,7 +46,7 @@ export function ShopLinksSection() {
         </div>
         <div className="space-y-1">
           <Label className="text-xs">Name shown to the customer when they pay</Label>
-          <Input value={d.upiName} onChange={(e) => setDraft({ ...d, upiName: e.target.value })} placeholder="Your boutique name" className="h-11" />
+          <Input value={d.upiName} onChange={(e) => setDraft({ ...d, upiName: e.target.value })} placeholder="Your business name" className="h-11" />
         </div>
         <Button className="h-12 px-6 text-base sm:h-9 sm:px-4 sm:text-sm" disabled={save.isPending} onClick={onSave}>
           {save.isPending ? "Saving…" : "Save"}

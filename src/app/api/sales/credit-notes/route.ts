@@ -32,7 +32,7 @@ const bodySchema = z.object({
  * invoice, minting phantom positive balance (free credit) and generating
  * phantom stock restocks that never actually happened.
  *
- * All of the validation (aggregate ₹ cap, per-product invoiced-quantity cap) plus the credit
+ * All of the validation (aggregate ₽ cap, per-product invoiced-quantity cap) plus the credit
  * note insert and its inventory_ledger restock now happen inside record_sales_credit_note() —
  * one SELECT ... FOR UPDATE-locked transaction, not a separate read-then-insert followed by a
  * best-effort compensating delete. Two near-simultaneous credit notes against the same invoice
@@ -71,6 +71,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: error.message }, { status });
   }
 
-  await logAction(supabase, user.email, `Credit note raised: ${fd.creditNumber} (₹${total}) against invoice ${fd.invoiceNumber}`);
+  await logAction(supabase, user.email, `Credit note raised: ${fd.creditNumber} (₽${total}) against invoice ${fd.invoiceNumber}`);
   return NextResponse.json({ ok: true, id: creditId });
 }

@@ -68,7 +68,7 @@ export default function LedgerReconciliationPage() {
           summaryLines={[
             `Orders checked: ${data?.checkedOrders ?? 0}`,
             `Breaks found: ${data?.breakCount ?? 0}`,
-            `Net advance drift: ₹${data?.totalAdvanceDrift ?? 0}`,
+            `Net advance drift: ₽${data?.totalAdvanceDrift ?? 0}`,
           ]}
           hideWhatsApp
         />

@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import { orderRisks, type OrderRisk } from "@/lib/order-risk";
 import { addDaysIso } from "@/lib/work-tasks";
@@ -163,16 +164,23 @@ export function useOrderRisks(today: string, enabled: boolean) {
     queryKey: ["order-risks", today],
     enabled: enabled && !!today,
     queryFn: async (): Promise<OrderRisk[]> => {
-      const supabase = createClient();
-      const { data, error } = await supabase
-        .from("orders")
-        .select("id, name, status, delivery_date")
-        .in("status", ["received", "cutting", "stitching", "finishing", "ready"])
-        .lte("delivery_date", addDaysIso(today, 10))
-        .order("delivery_date")
-        .limit(300);
-      if (error || !data) return [];
-      return orderRisks(data, today);
+      const db = createClient() as unknown as SupabaseClient;
+      const [itemsRes, stagesRes] = await Promise.all([
+        db.from("flow_items").select("id, number, title, customer_name, stage_id, due_date").not("due_date", "is", null).lte("due_date", addDaysIso(today, 1)).order("due_date").limit(300),
+        db.from("flow_stages").select("id, name, is_final"),
+      ]);
+      if (itemsRes.error || !itemsRes.data) return [];
+      const stage = new Map<string, { name: string; is_final: boolean }>((stagesRes.data ?? []).map((s: { id: string; name: string; is_final: boolean }) => [s.id, s]));
+      return orderRisks(
+        itemsRes.data.map((i: { id: string; number: string; title: string; customer_name: string; stage_id: string; due_date: string }) => ({
+          id: i.id,
+          name: i.title || i.customer_name || i.number,
+          status: stage.get(i.stage_id)?.name ?? "",
+          delivery_date: i.due_date,
+          open: !stage.get(i.stage_id)?.is_final,
+        })),
+        today
+      );
     },
     staleTime: 5 * 60_000,
   });

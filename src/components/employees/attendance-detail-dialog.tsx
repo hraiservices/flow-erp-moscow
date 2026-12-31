@@ -7,7 +7,7 @@ import type { Attendance } from "@/lib/types";
 
 function fmtTime(iso: string | null): string {
   if (!iso) return "—";
-  return new Date(iso).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+  return new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 }
 
 function mapUrl(lat: number | null, lng: number | null): string | null {

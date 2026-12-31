@@ -41,7 +41,7 @@ export function taskKind(task: TaskDto): Kind {
   return "other";
 }
 
-const dayLabel = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
+const dayLabel = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
 export function WeekCalendar({ tasks, today, onOpen }: { tasks: TaskDto[]; today: string; onOpen: (task: TaskDto) => void }) {
   const [start, setStart] = useState(() => weekStart(today || new Date().toISOString().slice(0, 10)));

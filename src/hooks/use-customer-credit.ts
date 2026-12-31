@@ -11,7 +11,7 @@ async function fetchCreditBalance(mobile: string): Promise<number> {
 }
 
 /** Available customer-credit balance (supabase/migrations/add_customer_credit_ledger.sql) —
- *  usable against either a stitching order or a sales invoice on the Record Payment page. */
+ *  usable against either an order order or a sales invoice on the Record Payment page. */
 export function useCustomerCredit(mobile: string | null | undefined) {
   return useQuery({
     queryKey: ["customer-credit", mobile],

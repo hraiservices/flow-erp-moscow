@@ -20,5 +20,5 @@ export function applyNameTemplate(template: string, name: string): string {
 
 export function buildBulkWhatsAppUrl(mobile: string, name: string, template: string): string {
   const message = applyNameTemplate(template, name);
-  return `https://wa.me/91${normalizeIndianMobile(mobile)}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/7${normalizeIndianMobile(mobile)}?text=${encodeURIComponent(message)}`;
 }

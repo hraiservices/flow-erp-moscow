@@ -27,7 +27,7 @@ export async function GET() {
   for (let i = WINDOW_HOURS - 1; i >= 0; i--) {
     const bucketStart = new Date(now.getTime() - i * 60 * 60_000);
     bucketStart.setMinutes(0, 0, 0);
-    buckets.push({ hour: bucketStart.toLocaleTimeString("en-IN", { hour: "numeric", hour12: true }), count: 0 });
+    buckets.push({ hour: bucketStart.toLocaleTimeString("en-GB", { hour: "numeric", hour12: true }), count: 0 });
   }
 
   for (const row of data || []) {

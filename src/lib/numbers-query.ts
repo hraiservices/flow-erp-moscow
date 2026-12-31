@@ -76,7 +76,7 @@ function finish(spec: NumbersSpec, unit: NumbersAnswer["unit"], map: Map<string,
   return { metric: spec.metric, unit, total, rows: rows.slice(0, 12), from: spec.from, to: spec.to };
 }
 
-/** revenue / orders / outstanding, from stitching orders already limited to the date range. */
+/** revenue / orders / outstanding, from orders already limited to the date range. */
 export function aggregateOrders(orders: OrderRow[], spec: NumbersSpec): NumbersAnswer {
   const map = new Map<string, number>();
   let total = 0;
@@ -123,11 +123,11 @@ export function aggregateAmounts(rows: { date: string; amount: number; category?
   return finish(spec, "money", map, total);
 }
 
-const inr = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
-const monthLabel = (ym: string) => new Date(`${ym}-01T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });
-const dayLabel = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const inr = (n: number) => `₽${Math.round(n).toLocaleString("en-GB")}`;
+const monthLabel = (ym: string) => new Date(`${ym}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
+const dayLabel = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
-const TITLES: Record<NumberMetric, string> = { revenue: "Sales (stitching orders)", orders: "Orders", collected: "Money collected", expenses: "Expenses", outstanding: "Still to collect" };
+const TITLES: Record<NumberMetric, string> = { revenue: "Sales (orders)", orders: "Orders", collected: "Money collected", expenses: "Expenses", outstanding: "Still to collect" };
 
 export function describeAnswer(a: NumbersAnswer, spec: NumbersSpec): { headline: string; rows: { label: string; text: string }[]; note: string } {
   const fmt = (n: number) => (a.unit === "money" ? inr(n) : String(n));

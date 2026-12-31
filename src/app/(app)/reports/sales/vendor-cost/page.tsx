@@ -39,7 +39,7 @@ interface InvoiceVendorRow {
 /** Per sales invoice: revenue, FIFO-traced vendor cost basis, your margin, and exactly which
  *  vendor bill(s) — by how much, due when — fund that cost. Built from the same ledger-replay
  *  technique as Aging Inventory, but tracking what each sale actually consumed rather than
- *  what's left unsold. Product Sales only — stitching orders are made in-house, not bought
+ *  what's left unsold. Product Sales only — orders are made in-house, not bought
  *  from a vendor on credit. */
 export default function SalesVendorCostPage() {
   const { data: invoices, isLoading: l1 } = useSalesInvoices();
@@ -142,7 +142,7 @@ export default function SalesVendorCostPage() {
       <div className="flex items-start gap-2 rounded-lg border bg-muted/20 p-3 text-sm text-muted-foreground">
         <Info className="mt-0.5 size-4 shrink-0" />
         <span>
-          Product Sales only — traces resold finished goods back to the purchase bill(s) that supplied them (oldest stock first). Stitching orders are made in-house, not bought from a vendor.
+          Product Sales only — traces resold finished goods back to the purchase bill(s) that supplied them (oldest stock first). Orders are made in-house, not bought from a vendor.
         </span>
       </div>
 

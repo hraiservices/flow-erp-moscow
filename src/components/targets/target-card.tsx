@@ -8,7 +8,7 @@ import { fmtDateShort } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { ProgressBar, TargetStatusChip } from "@/components/targets/shared";
 
-/** "₹60,000 of ₹1,00,000 · 8 days left · behind pace" — a target read as a sentence, one tap to open. */
+/** "₽60,000 of ₽1,00,000 · 8 days left · behind pace" — a target read as a sentence, one tap to open. */
 export function TargetCard({ target, nameOf, className }: { target: TargetWithProgress; nameOf: (id: string) => string; className?: string }) {
   const p = target.progress;
   const { headline, detail } = describeTarget(target.metric, p);

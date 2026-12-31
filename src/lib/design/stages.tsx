@@ -1,4 +1,4 @@
-import { Inbox, Scissors, Shirt, Sparkles, CheckCircle2, Truck, IndianRupee, type LucideIcon } from "lucide-react";
+import { Inbox, Scissors, Shirt, Sparkles, CheckCircle2, Truck, Banknote, type LucideIcon } from "lucide-react";
 import type { Stage } from "@/lib/business-rules";
 
 /**
@@ -63,7 +63,7 @@ export const STAGE_STYLE: Record<Stage, StageStyle> = {
     solid: "bg-cyan-600 text-white hover:bg-cyan-700",
   },
   payment: {
-    icon: IndianRupee,
+    icon: Banknote,
     badge: "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300",
     surface: "bg-green-50 dark:bg-green-950/30",
     accent: "bg-green-500",

@@ -8,9 +8,9 @@ import { inr } from "@/lib/format";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /**
- * "Total Revenue" is whole-business revenue, not just stitching orders — it must include
+ * "Total Revenue" is whole-business revenue, not just orders — it must include
  * product-sales invoices too, or it silently reads lower than Combined P&L (which does
- * include both) for any shop that sells finished products alongside custom stitching.
+ * include both) for any shop that sells finished products alongside Business Flow.
  */
 export function TotalRevenueWidget() {
   const { stats, isLoading } = useDashboardStats();
@@ -32,7 +32,7 @@ export function TotalRevenueWidget() {
           View <ArrowRight className="size-3" />
         </Link>
       </div>
-      <p className="mb-1 text-xs text-muted-foreground">All-time billed amount — stitching &amp; product sales</p>
+      <p className="mb-1 text-xs text-muted-foreground">All-time billed amount — order &amp; product sales</p>
       <p className="mb-4 text-2xl font-bold tabular-nums">{inr(totalRev)}</p>
 
       <div className="mb-2 h-2 overflow-hidden rounded-full bg-muted">

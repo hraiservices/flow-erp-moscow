@@ -98,6 +98,6 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   if (error) return serverErrorResponse(error);
   if (row?.receipt_path) await deleteExpenseReceipt(db, row.receipt_path);
 
-  await logAction(supabase, user.email, `🗑️ Expense deleted: ${row?.category || id}${row ? ` — ₹${row.amount}` : ""}`);
+  await logAction(supabase, user.email, `🗑️ Expense deleted: ${row?.category || id}${row ? ` — ₽${row.amount}` : ""}`);
   return NextResponse.json({ ok: true });
 }

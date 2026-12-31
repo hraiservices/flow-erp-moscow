@@ -31,7 +31,7 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
   if (fetchError || !row) return NextResponse.json({ error: "Advance not found" }, { status: 404 });
   if (row.payslip_id) {
     return NextResponse.json(
-      { error: `This advance of ₹${row.amount} has already been deducted in a finalized payslip and cannot be deleted. Correct it via a new advance/adjustment instead.` },
+      { error: `This advance of ₽${row.amount} has already been deducted in a finalized payslip and cannot be deleted. Correct it via a new advance/adjustment instead.` },
       { status: 409 }
     );
   }

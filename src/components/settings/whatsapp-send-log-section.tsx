@@ -27,7 +27,7 @@ const STATUS_CLASSES: Record<string, string> = {
 };
 
 function fmtDateTime(iso: string): string {
-  return new Date(iso).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+  return new Date(iso).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
 /** Every automated WhatsApp send attempt in one place — concierge replies, ready-for-pickup

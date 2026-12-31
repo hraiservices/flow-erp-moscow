@@ -352,7 +352,7 @@ export const ROLE_OPTIONS: [Role, string][] = [
   ["admin", "Admin"],
   ["manager", "Manager"],
   ["sales", "Sales Staff"],
-  ["tailor", "Tailor"],
+  ["tailor", "Staff"],
 ];
 
 /** "admin" -> "Admin", falling back to the raw value for a role string that isn't one of the
@@ -391,4 +391,4 @@ export function isRestrictedRole(role: string): boolean {
 }
 
 /** Fallback landing route for a restricted role that requests a hidden path. Mirrors setTab("kanban"). */
-export const RESTRICTED_FALLBACK_ROUTE = "/orders";
+export const RESTRICTED_FALLBACK_ROUTE = "/flow";

@@ -3,9 +3,9 @@ import { fmtDate } from "@/lib/format";
 import type { LedgerTransaction } from "@/lib/customer-ledger";
 import { blankStitchingOrderTemplate, type StitchingOrderTemplateConfig, type StitchingTemplateFont } from "@/lib/stitching-order-template";
 
-// react-pdf's built-in fonts have no ₹ glyph — same workaround as invoice-document.tsx.
+// react-pdf's built-in fonts have no ₽ glyph — same workaround as invoice-document.tsx.
 function money(n: number): string {
-  return "Rs. " + Math.round(n || 0).toLocaleString("en-IN");
+  return "Rs. " + Math.round(n || 0).toLocaleString("en-GB");
 }
 
 const TYPE_LABEL: Record<LedgerTransaction["type"], string> = {
@@ -137,7 +137,7 @@ export function CustomerStatementDocument({
           </View>
           <View style={styles.summaryCell}>
             <Text style={[styles.summaryValue, { fontFamily: bold }]}>{money(stitchBalance)}</Text>
-            <Text style={styles.summaryLabel}>Stitch Due</Text>
+            <Text style={styles.summaryLabel}>Order Due</Text>
           </View>
           <View style={styles.summaryCell}>
             <Text style={[styles.summaryValue, { fontFamily: bold }]}>{money(retailBalance)}</Text>

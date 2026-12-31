@@ -21,7 +21,7 @@ const bodySchema = z.object({
  * Redeem loyalty points at POS checkout — separate from the stitching-order redemption flow
  * (reserve_loyalty_discount, used by /api/orders) because that RPC is keyed to an order id and
  * sales invoices don't have an equivalent reservation step. This recomputes both the customer's
- * live point balance and the redemption math server-side (never trusts a client-supplied ₹ or
+ * live point balance and the redemption math server-side (never trusts a client-supplied ₽ or
  * pts figure — same rule as the order-creation route), then deducts the points immediately via
  * award_loyalty_points.
  *
@@ -58,11 +58,11 @@ export async function POST(request: Request) {
   }
 
   try {
-    await awardLoyaltyPoints(db, mobile, name, -redemption.ptsToRedeem, "redeem", null, `POS redeemed for ₹${redemption.maxPtDiscount} off ${invoiceNumber}`);
+    await awardLoyaltyPoints(db, mobile, name, -redemption.ptsToRedeem, "redeem", null, `POS redeemed for ₽${redemption.maxPtDiscount} off ${invoiceNumber}`);
   } catch (err) {
     return NextResponse.json({ error: err instanceof Error ? err.message : "Could not redeem points" }, { status: 500 });
   }
 
-  await logAction(supabase, user.email, `🎁 POS loyalty redemption: -${redemption.ptsToRedeem} pts (₹${redemption.maxPtDiscount}) for ${name} (${mobile}) on ${invoiceNumber}`, null, null, mobile);
+  await logAction(supabase, user.email, `🎁 POS loyalty redemption: -${redemption.ptsToRedeem} pts (₽${redemption.maxPtDiscount}) for ${name} (${mobile}) on ${invoiceNumber}`, null, null, mobile);
   return NextResponse.json({ ok: true, discount: redemption.maxPtDiscount, ptsUsed: redemption.ptsToRedeem });
 }

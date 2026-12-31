@@ -44,7 +44,7 @@ export interface LeadDto {
   notes: string;
   /** YYYY-MM-DD the person needs the outfit by (e.g. a wedding date). */
   neededBy: string | null;
-  /** Budget range in ₹; 0 means not given. */
+  /** Budget range in ₽; 0 means not given. */
   budgetMin: number;
   budgetMax: number;
   /** Sizes or measurements they shared, free text. */

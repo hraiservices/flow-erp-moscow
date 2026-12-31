@@ -8,7 +8,7 @@ import type { Order, OrderLight, Customer, ReferralCoupon, OrderExpense } from "
 
 function fmtMon(yyyyMm: string): string {
   const [y, m] = yyyyMm.split("-").map(Number);
-  return new Date(y, m - 1, 1).toLocaleDateString("en-IN", { month: "short", year: "2-digit" });
+  return new Date(y, m - 1, 1).toLocaleDateString("en-GB", { month: "short", year: "2-digit" });
 }
 
 function getLast6Months(): string[] {
@@ -80,7 +80,7 @@ export interface StitchingPnlStat extends MonthlyStat {
  *
  *  Now derives every bucket's cost from `computeOrderProfit()` — the one canonical,
  *  non-duplicated calculation this codebase already uses for the New Order form, Edit Order
- *  form, Order Details, the Stitching Orders list, and the Order Profitability report — summed
+ *  form, Order Details, the Orders list, and the Order Profitability report — summed
  *  per order into the month it was billed in. tailorCost is sourced from each order's own
  *  `garments[].payableAmount`, never from expense-category string matching or payroll, so this
  *  report can no longer double-count a tailor's pay against a Payroll run or an Expense entry
@@ -692,7 +692,7 @@ export interface LoyaltyImpactStat {
 /**
  * Loyalty Impact — an original construction for this rewrite (the old app's sidebar had this
  * label but no corresponding memo was found in ReportsView), built from data we already have:
- * current/lifetime points across customers, total ₹ discounted via loyalty (loyaltyDiscountOf
+ * current/lifetime points across customers, total ₽ discounted via loyalty (loyaltyDiscountOf
  * summed across every order's history), and how many customers have ever redeemed.
  */
 export function getLoyaltyImpact(orders: Order[], customers: Customer[], cfg: LoyaltyConfig = DEFAULT_LOYALTY_CONFIG): LoyaltyImpactStat {
@@ -949,8 +949,8 @@ export interface OrderProfitabilityRow extends Order {
 
 /** Profit = customer price − tailor cost (the sum of each garment's payableAmount, whatever
  *  was entered on the order — real once a payroll run pays it out, an editable working figure
- *  before that) − stitching expenses − manually-entered fabric/other cost. Same
- *  computeOrderProfit() used by the New Order form, Order Details, and the Stitching Orders
+ *  before that) − order expenses − manually-entered fabric/other cost. Same
+ *  computeOrderProfit() used by the New Order form, Order Details, and the Orders
  *  list — see src/lib/order-profit.ts. Only as accurate as whoever fills in fabric/other cost
  *  and each garment's tailor payable. */
 export interface ReorderCandidateRow {

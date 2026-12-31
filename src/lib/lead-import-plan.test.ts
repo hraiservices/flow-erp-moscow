@@ -73,7 +73,7 @@ describe("planLeadImport — existing leads and repeats", () => {
     if (op.kind === "update") {
       expect(op.id).toBe("lead-1");
       expect(op.patch).toMatchObject({ name: "Sneha K", source: "Instagram", likely_to_close: true, updated_at: NOW });
-      expect(op.patch).not.toHaveProperty("expected_value"); // blank ₹ column leaves the amount alone
+      expect(op.patch).not.toHaveProperty("expected_value"); // blank ₽ column leaves the amount alone
       expect(op.patch).not.toHaveProperty("assigned_employee_id");
       expect(op.patch).not.toHaveProperty("stage");
     }
@@ -95,7 +95,7 @@ describe("planLeadImport — existing leads and repeats", () => {
   });
 
   it("matches numbers however they are written", () => {
-    const { ops } = planLeadImport([row({ mobile: "+91 98765 43210" })], staff, [existing()], seller, NOW);
+    const { ops } = planLeadImport([row({ mobile: "+7 987 654-32-10" })], staff, [existing()], seller, NOW);
     expect(ops[0].kind).toBe("update");
   });
 });

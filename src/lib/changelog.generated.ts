@@ -11,7 +11,7 @@ export const SHIPPED_UPDATES: ChangelogEntry[] = [
   {
     "date": "2026-11-02",
     "title": "Add AR Aging Details report for sales invoices",
-    "description": "Comparing our Invoices list against Zoho Books' AR aging view surfaced a real gap: we had two aging-style reports already (Balance Aging, Customer Balances), but neither is actually a transaction-level, overdue-ranked invoice report — Balance Aging covers stitching orders only,…"
+    "description": "Comparing our Invoices list against Zoho Books' AR aging view surfaced a real gap: we had two aging-style reports already (Balance Aging, Customer Balances), but neither is actually a transaction-level, overdue-ranked invoice report — Balance Aging covers orders only,…"
   },
   {
     "date": "2026-11-02",
@@ -106,7 +106,7 @@ export const SHIPPED_UPDATES: ChangelogEntry[] = [
   {
     "date": "2026-10-27",
     "title": "CRM: add a Zoho-style customer sidebar list to the customer detail page",
-    "description": "Opening a customer's page dropped you into a dead end — switching to another customer meant going back to the full /crm list every time. Added a persistent left sidebar (desktop/tablet only, lg+) listing every customer with their combined (stitching + sales) due, search box at t…"
+    "description": "Opening a customer's page dropped you into a dead end — switching to another customer meant going back to the full /crm list every time. Added a persistent left sidebar (desktop/tablet only, lg+) listing every customer with their combined (orders + sales) due, search box at t…"
   },
   {
     "date": "2026-10-27",
@@ -216,7 +216,7 @@ export const SHIPPED_UPDATES: ChangelogEntry[] = [
   {
     "date": "2026-10-27",
     "title": "POS: category filters, discounts, hold/resume, low-stock badges, till summary, returns",
-    "description": "Implements the 7 improvements suggested after the POS color-accents pass: 1. Category filter chips above the product grid, derived from Product.category. 2. Quick per-line discount buttons (0/5/10/20%) plus a whole-sale discount (flat ₹ or %) in the Payment card — wired through…"
+    "description": "Implements the 7 improvements suggested after the POS color-accents pass: 1. Category filter chips above the product grid, derived from Product.category. 2. Quick per-line discount buttons (0/5/10/20%) plus a whole-sale discount (flat ₽ or %) in the Payment card — wired through…"
   },
   {
     "date": "2026-10-26",
@@ -226,7 +226,7 @@ export const SHIPPED_UPDATES: ChangelogEntry[] = [
   {
     "date": "2026-10-26",
     "title": "Reports: keep the category sidebar visible on every report page",
-    "description": "Reports: keep the category sidebar visible on every report page The Reports category rail (Favourites / All Reports / Summary / Stitching Orders / Sales / ...) previously only existed on the Reports index page (/reports) itself — opening any individual report lost it, so switchi…"
+    "description": "Reports: keep the category sidebar visible on every report page The Reports category rail (Favourites / All Reports / Summary / Orders / Sales / ...) previously only existed on the Reports index page (/reports) itself — opening any individual report lost it, so switchi…"
   },
   {
     "date": "2026-10-26",
@@ -451,7 +451,7 @@ export const SHIPPED_UPDATES: ChangelogEntry[] = [
   {
     "date": "2026-10-21",
     "title": "Payslip PDF: itemize a tailor's piece-rate pay, not just the lump total",
-    "description": "Reported real problem: a tailor paid on 30 Sep disputes a later payslip because he finished pieces on 3 Oct and can't tell from a single \"Piece-rate pay: ₹X\" line whether those were skipped or just belong to the next payment (they're the next payment — payroll already pays every…"
+    "description": "Reported real problem: a tailor paid on 30 Sep disputes a later payslip because he finished pieces on 3 Oct and can't tell from a single \"Piece-rate pay: ₽X\" line whether those were skipped or just belong to the next payment (they're the next payment — payroll already pays every…"
   },
   {
     "date": "2026-10-21",
@@ -496,7 +496,7 @@ export const SHIPPED_UPDATES: ChangelogEntry[] = [
   {
     "date": "2026-10-19",
     "title": "Surface a silently-discarded failure that can lose a tailor's payable for good",
-    "description": "Investigating why Tailor Sonu's Day Book card showed finished work (Stitching → Finishing today) with the order now sitting at \"Ready\" live, but zero payable and a \"Finishing → Ready\" count of 0. Root cause: logAction() discarded the activity_log insert's own error outright — no…"
+    "description": "Investigating why Tailor Sonu's Day Book card showed finished work (Stage progress today) with the order now sitting at \"Ready\" live, but zero payable and a \"Finishing → Ready\" count of 0. Root cause: logAction() discarded the activity_log insert's own error outright — no…"
   },
   {
     "date": "2026-10-18",
@@ -556,7 +556,7 @@ export const SHIPPED_UPDATES: ChangelogEntry[] = [
   {
     "date": "2026-10-17",
     "title": "Leads: details (needed-by, budget, outfit, measurements) + WhatsApp Cloud API lead capture",
-    "description": "Leads: needed-by date, budget, outfit, pieces and measurements; carry to order Lead form 'Occasion and outfit': needed-by date, outfit type and pieces, budget range, measurements Lead page shows them; cards show 'Needed in N days' (red within a week); a near date raises the Hot/…"
+    "description": "Leads: needed-by date, budget, outfit, pieces and measurements; carry to order Lead form 'Details': needed-by date, outfit type and pieces, budget range, measurements Lead page shows them; cards show 'Needed in N days' (red within a week); a near date raises the Hot/…"
   },
   {
     "date": "2026-10-17",
@@ -601,7 +601,7 @@ export const SHIPPED_UPDATES: ChangelogEntry[] = [
   {
     "date": "2026-10-16",
     "title": "Green '+ New' on every list page; Zoho-style invoice item table and header",
-    "description": "NewButton: one green '+ New' top-right on each list page, opening only that module's form Item table: Item details with description, Quantity with stock on hand, Rate, Discount (% / ₹), Amount; Scan Item, Bulk Actions, Add Items in Bulk; stacked cards below 2xl Per-line descript…"
+    "description": "NewButton: one green '+ New' top-right on each list page, opening only that module's form Item table: Item details with description, Quantity with stock on hand, Rate, Discount (% / ₽), Amount; Scan Item, Bulk Actions, Add Items in Bulk; stacked cards below 2xl Per-line descript…"
   },
   {
     "date": "2026-10-16",

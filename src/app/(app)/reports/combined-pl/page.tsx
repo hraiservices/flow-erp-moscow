@@ -63,10 +63,10 @@ const SORT_DESC_KEYS = new Set([
 
 const COMBINED_PL_COLUMNS = [
   { key: "month", label: "Month", required: true },
-  { key: "stitchingRevenue", label: "Stitching Rev" },
+  { key: "stitchingRevenue", label: "Order Rev" },
   { key: "salesRevenue", label: "Product Sales Rev" },
   { key: "purchaseCost", label: "Purchases" },
-  { key: "stitchingCost", label: "Stitching Cost" },
+  { key: "stitchingCost", label: "Order Cost" },
   { key: "laborCost", label: "Mfg Labor" },
   { key: "expenseCost", label: "Expenses" },
   { key: "payrollCost", label: "Salaries" },
@@ -123,15 +123,15 @@ export default function CombinedPlPage() {
   return (
     <ReportShell
       title="Combined P&L"
-      description="All revenue (stitching + product sales) against all costs — purchases, stitching material costs, manufacturing labour, company expenses (including tailor payments logged under Salaries) and payroll salaries — last 6 months"
+      description="All revenue (order + product sales) against all costs — purchases, stitching material costs, manufacturing labour, company expenses (including tailor payments logged under Salaries) and payroll salaries — last 6 months"
       actions={
         <ReportActionsMenu
           rows={sortedMonthly.map((m) => ({
             Month: m.label,
-            "Stitching Rev": m.stitchingRevenue,
+            "Order Rev": m.stitchingRevenue,
             "Product Sales Rev": m.salesRevenue,
             Purchases: m.purchaseCost,
-            "Stitching Cost": m.stitchingCost,
+            "Order Cost": m.stitchingCost,
             "Mfg Labor": m.laborCost,
             Expenses: m.expenseCost,
             Salaries: m.payrollCost,
@@ -188,10 +188,10 @@ export default function CombinedPlPage() {
           <thead className="border-b bg-muted/40">
             <tr>
               <Th sortKey="month" currentSort={{ key: sortKey, asc: sortAsc }} onSort={toggleSort}>Month</Th>
-              <Th align="right" sortKey="stitchingRevenue" currentSort={{ key: sortKey, asc: sortAsc }} onSort={toggleSort}>Stitching Rev</Th>
+              <Th align="right" sortKey="stitchingRevenue" currentSort={{ key: sortKey, asc: sortAsc }} onSort={toggleSort}>Order Rev</Th>
               <Th align="right" sortKey="salesRevenue" currentSort={{ key: sortKey, asc: sortAsc }} onSort={toggleSort}>Product Sales Rev</Th>
               <Th align="right" sortKey="purchaseCost" currentSort={{ key: sortKey, asc: sortAsc }} onSort={toggleSort}>Purchases</Th>
-              <Th align="right" sortKey="stitchingCost" currentSort={{ key: sortKey, asc: sortAsc }} onSort={toggleSort}>Stitching Cost</Th>
+              <Th align="right" sortKey="stitchingCost" currentSort={{ key: sortKey, asc: sortAsc }} onSort={toggleSort}>Order Cost</Th>
               {isVisible("laborCost") && <Th align="right" sortKey="laborCost" currentSort={{ key: sortKey, asc: sortAsc }} onSort={toggleSort}>Mfg Labor</Th>}
               <Th align="right" sortKey="expenseCost" currentSort={{ key: sortKey, asc: sortAsc }} onSort={toggleSort}>Expenses</Th>
               {isVisible("payrollCost") && <Th align="right" sortKey="payrollCost" currentSort={{ key: sortKey, asc: sortAsc }} onSort={toggleSort}>Salaries</Th>}
@@ -253,7 +253,7 @@ export default function CombinedPlPage() {
           />
           <MobileRecordGrid
             items={[
-              { label: "Stitching Rev", value: inr(columnTotals.stitchingRevenue) },
+              { label: "Order Rev", value: inr(columnTotals.stitchingRevenue) },
               { label: "Product Sales Rev", value: inr(columnTotals.salesRevenue) },
             ]}
           />
@@ -275,7 +275,7 @@ export default function CombinedPlPage() {
              *  out a 7-cell 3-col grid. */}
             <MobileRecordGrid
               items={[
-                { label: "Stitching Rev", value: inr(m.stitchingRevenue) },
+                { label: "Order Rev", value: inr(m.stitchingRevenue) },
                 { label: "Product Sales Rev", value: inr(m.salesRevenue) },
               ]}
             />
@@ -286,7 +286,7 @@ export default function CombinedPlPage() {
         ))}
       </MobileRecordList>
       <p className="text-xs text-muted-foreground">
-        Stitching Cost here is materials only (fabric, other, per-order expenses) — it deliberately excludes tailor payable. Tailor payments are logged as an Expense under the
+        Order Cost here is materials only (fabric, other, per-order expenses) — it deliberately excludes tailor payable. Tailor payments are logged as an Expense under the
         Salaries category instead of run through payroll, so counting the same payable again here would double it. Per-order profit (on the order form, order detail page, Orders
         list, and Order Profitability report) still deducts tailor cost from that specific order&apos;s margin — only this company-wide P&amp;L excludes it.
       </p>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { REPORTS_GROUP, resolveReportSection, SETTINGS_GROUP, EMPLOYEES_GROUP, ORDERS_GROUP } from "@/components/app-shell/nav-config";
+import { REPORTS_GROUP, resolveReportSection, SETTINGS_GROUP, EMPLOYEES_GROUP } from "@/components/app-shell/nav-config";
 import { BUILTIN_WIDGETS } from "@/lib/dashboard-widgets";
 import {
   MODULE_CATALOG,
@@ -194,14 +194,13 @@ export function ModuleLicensingSection() {
           {[
             ...SETTINGS_GROUP.children,
             ...EMPLOYEES_GROUP.children.filter((leaf) => leaf.href.startsWith("/settings/")),
-            ...ORDERS_GROUP.children.filter((leaf) => leaf.href.startsWith("/settings/")),
           ]
             .filter((leaf) => !SETTINGS_ALWAYS_ENABLED.includes(leaf.href))
             .map((leaf) => (
               <CheckRow key={leaf.href} label={leaf.label} checked={ent.settings[leaf.href] !== false} onChange={(v) => toggleSetting(leaf.href, v)} />
             ))}
           <p className="text-xs text-muted-foreground sm:col-span-2">
-            Account and Module Licensing always stay reachable and aren&apos;t shown here. Includes settings pages that live under the Employees menu (Attendance &amp; Payroll, Leave Policy, Tailor Payable Rates, Users &amp; Roles) and the Stitching Orders menu (Rate Card, Measurements).
+            Account and Module Licensing always stay reachable and aren&apos;t shown here. Includes settings pages that live under the Employees menu (Attendance &amp; Payroll, Leave Policy, Tailor Payable Rates, Users &amp; Roles) and the Orders menu (Rate Card, Measurements).
           </p>
         </CardContent>
       </Card>

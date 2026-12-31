@@ -15,7 +15,7 @@ const TECHNICAL_ERROR_ANSWER = "Something went wrong answering that — please t
 
 type RefTable = "orders" | "invoices";
 
-const ORDER_TOOLS = new Set(["get_pending_orders", "get_aging_report", "get_ready_uncollected", "get_delivered_unpaid", "search_customer_orders"]);
+const ORDER_TOOLS = new Set(["get_pending_orders", "get_aging_report", "get_delivered_unpaid", "search_customer_orders"]);
 const INVOICE_TOOLS = new Set(["get_invoice_status_summary"]);
 
 /**

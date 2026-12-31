@@ -1,15 +1,15 @@
 import { addDaysIso } from "@/lib/work-tasks";
 
-/** Delivery-date risk for open orders — plain rules, no AI. A stage needs a minimum number of working days still ahead of it. */
-
-/** Days a garment still needs once it reaches each stage (a rough shop rule of thumb). */
-export const DAYS_NEEDED: Record<string, number> = { received: 6, cutting: 5, stitching: 3, finishing: 1, ready: 0 };
+/** Due-date risk for open Business Flow items — plain rules, no AI. "late" = past the due date, "tight" = due today or tomorrow. */
 
 export interface RiskOrder {
   id: string;
   name: string;
+  /** The item's current stage name. */
   status: string;
   delivery_date: string;
+  /** False once the item has reached a final stage — finished items are never at risk. */
+  open: boolean;
 }
 
 export interface OrderRisk {
@@ -24,16 +24,15 @@ export interface OrderRisk {
 
 const dayDiff = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 
-/** Orders likely to miss their delivery date: already past it ("late"), or fewer days left than their stage still needs ("tight"). */
-export function orderRisks(orders: RiskOrder[], today: string, horizonDays = 10): OrderRisk[] {
+/** Open items already past their due date ("late"), or due within a day ("tight"). */
+export function orderRisks(orders: RiskOrder[], today: string, horizonDays = 1): OrderRisk[] {
   const out: OrderRisk[] = [];
   for (const o of orders) {
-    const needed = DAYS_NEEDED[o.status];
-    if (needed === undefined || !o.delivery_date) continue; // delivered / paid orders are not at risk
+    if (!o.open || !o.delivery_date) continue;
     const daysLeft = dayDiff(today, o.delivery_date);
     if (daysLeft > horizonDays) continue;
-    if (daysLeft < 0) out.push({ id: o.id, name: o.name, status: o.status, deliveryDate: o.delivery_date, daysLeft, needed, level: "late" });
-    else if (daysLeft < needed) out.push({ id: o.id, name: o.name, status: o.status, deliveryDate: o.delivery_date, daysLeft, needed, level: "tight" });
+    const base = { id: o.id, name: o.name, status: o.status, deliveryDate: o.delivery_date, daysLeft, needed: 1 };
+    out.push({ ...base, level: daysLeft < 0 ? "late" : "tight" });
   }
   return out.sort((a, b) => a.daysLeft - b.daysLeft);
 }

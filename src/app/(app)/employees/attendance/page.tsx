@@ -76,7 +76,7 @@ export default function AttendancePage() {
     }
   }
 
-  const monthLabel = new Date(`${month}-01T00:00:00`).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+  const monthLabel = new Date(`${month}-01T00:00:00`).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
 
   return (
     <div className="space-y-4 p-4 sm:p-6">

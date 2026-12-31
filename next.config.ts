@@ -13,6 +13,18 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [{ source: "/favicon.ico", destination: "/api/branding/icon" }];
   },
+  // The old Orders module has been replaced by Business Flow. Old links, bookmarks and the
+  // remaining "/orders/..." links in other screens land on the new board instead of a 404.
+  async redirects() {
+    return [
+      { source: "/orders", destination: "/flow", permanent: false },
+      { source: "/orders/:path*", destination: "/flow", permanent: false },
+      { source: "/settings/rates", destination: "/settings", permanent: false },
+      { source: "/settings/measurements", destination: "/settings", permanent: false },
+      { source: "/settings/tailor-rates", destination: "/settings", permanent: false },
+      { source: "/settings/stitching-order-template", destination: "/settings", permanent: false },
+    ];
+  },
   // Forensic audit finding (2026-11, Phase 4 Finding SEC-3): no security headers were set at
   // all, leaving every page — including the authenticated dashboard, the checkin PIN pad, and
   // the public order-tracking/invoice-share pages — iframeable by an arbitrary external site

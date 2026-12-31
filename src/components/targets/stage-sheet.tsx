@@ -157,8 +157,8 @@ export function StageSheet({
             <p className="text-sm font-medium">
               What did they buy for? <span className="font-normal text-muted-foreground">(expected {inr(lead.expectedValue)})</span>
             </p>
-            <Input type="number" inputMode="decimal" min={0} placeholder="Amount ₹" value={wonValue} onChange={(e) => setWonValue(e.target.value)} className="h-12 text-lg" />
-            <p className="text-xs text-muted-foreground">This is kept as the lead&apos;s &quot;Won value&quot;. Your ₹ targets count the real order or invoice, so create it from the lead afterwards.</p>
+            <Input type="number" inputMode="decimal" min={0} placeholder="Amount ₽" value={wonValue} onChange={(e) => setWonValue(e.target.value)} className="h-12 text-lg" />
+            <p className="text-xs text-muted-foreground">This is kept as the lead&apos;s &quot;Won value&quot;. Your ₽ targets count the real order or invoice, so create it from the lead afterwards.</p>
             <div className="flex gap-2 pt-1">
               <Button variant="outline" className="h-12 flex-1" onClick={() => setPending(null)}>
                 Back

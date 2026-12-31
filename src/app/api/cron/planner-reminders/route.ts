@@ -36,8 +36,8 @@ export async function GET(req: Request) {
         .from("planner_entries")
         .select("id, owner_id, text, entry_date, reminder_at, reminder_sent_for")
         .not("reminder_at", "is", null)
-        .gte("reminder_at", `${today}T00:00:00+05:30`)
-        .lt("reminder_at", `${today}T23:59:59.999+05:30`)
+        .gte("reminder_at", `${today}T00:00:00+03:00`)
+        .lt("reminder_at", `${today}T23:59:59.999+03:00`)
         .order("id")
         .range(a, b)
     );

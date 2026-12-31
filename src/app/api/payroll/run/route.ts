@@ -4,9 +4,8 @@ import { getServerUser } from "@/lib/auth-server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { logAction } from "@/lib/logging";
 import { computeGrossPay, countAttendance } from "@/lib/payroll";
-import { mapEmployeeRow, mapAttendanceRow, type Order, type WorkOrder } from "@/lib/types";
+import { mapEmployeeRow, mapAttendanceRow } from "@/lib/types";
 import { DEFAULT_ATTENDANCE_SETTINGS, type AttendanceSettings } from "@/lib/attendance-settings";
-import { computePieceRatePay } from "@/lib/piece-rate";
 
 const bodySchema = z.object({
   periodStart: z.string().min(1),
@@ -141,50 +140,16 @@ export async function POST(request: Request) {
     // Batch attendance/advances for every employee in this run into 2 queries total instead
     // of 2 per employee — a payroll run over a large roster was previously O(N) round trips.
     const employeeIds = employees.map((e) => e.id);
-    const hasPieceRateEmployees = employees.some((e) => e.pieceRateEligible);
-    // IST has no DST and a fixed +5:30 offset — an explicit offset here (not a naive literal)
-    // is what makes this compare correctly against ready_at/completed_at, which are UTC
-    // timestamps. periodEnd's upper bound is inclusive through the end of that IST calendar
-    // Piece-rate pay does not depend on order stage — a tailor's payable is owed the moment
-    // it exists (see remove_tailor_payable_confirm_step.sql / tailor_payable_manual_entry.sql),
-    // so any not-yet-paid order/work-order counts here regardless of whether it has reached
-    // Ready/Completed yet. piece_rate_paid_at IS NULL is what scopes this to "not yet paid" —
-    // nothing already marked paid can ever be summed again, however the chosen period overlaps
-    // a prior run.
-    //
-    // A cancelled order owes its tailor nothing: cancellation is the void path for an order
-    // that never gets made (add_order_cancellation.sql), and every revenue/receivables query
-    // filters it out. Without this filter a customer cancelling the day after booking still
-    // produced a full piece-rate payout on the next run — real money paid for a garment nobody
-    // stitched, against ₹0 of revenue, because the garment's payableAmount goes live at
-    // Received.
-    //
-    // Each of these four queries has its error checked: a swallowed failure here does not
-    // degrade gracefully, it silently pays the wrong amount. A failed attendance read makes
-    // every day in the period "missing", so computeGrossPay returns ₹0 and the run reports
-    // success having paid nobody; a failed advances read makes actualDeductions 0, so every
-    // outstanding advance is paid out again as cash salary while staying unlinked — and is
-    // therefore deducted a second time next month.
-    const [{ data: allAttRows, error: attError }, { data: allAdvanceRows, error: advError }, { data: unpaidOrderRows, error: orderError }, { data: unpaidWoRows, error: woError }] =
-      await Promise.all([
-        db.from("employee_attendance").select("*").in("employee_id", employeeIds).gte("date", periodStart).lte("date", periodEnd),
-        db.from("employee_advances").select("*").in("employee_id", employeeIds).is("payslip_id", null).lte("date", periodEnd).order("date", { ascending: true }),
-        hasPieceRateEmployees
-          ? db.from("orders").select("id, garments").is("piece_rate_paid_at", null).is("cancelled_at", null)
-          : Promise.resolve({ data: [] as { id: string; garments: unknown }[], error: null }),
-        hasPieceRateEmployees
-          ? db.from("work_orders").select("id, tailor, labor_cost").is("piece_rate_paid_at", null)
-          : Promise.resolve({ data: [] as { id: string; tailor: string; labor_cost: number | null }[], error: null }),
-      ]);
+    // Both reads are error-checked: a swallowed failure here silently pays the wrong amount. A
+    // failed attendance read makes every day "missing" so gross pay is ₽0 and the run reports
+    // success having paid nobody; a failed advances read makes deductions 0, so outstanding
+    // advances are paid out again as cash and deducted a second time next month.
+    const [{ data: allAttRows, error: attError }, { data: allAdvanceRows, error: advError }] = await Promise.all([
+      db.from("employee_attendance").select("*").in("employee_id", employeeIds).gte("date", periodStart).lte("date", periodEnd),
+      db.from("employee_advances").select("*").in("employee_id", employeeIds).is("payslip_id", null).lte("date", periodEnd).order("date", { ascending: true }),
+    ]);
     if (attError) throw attError;
     if (advError) throw advError;
-    if (orderError) throw orderError;
-    if (woError) throw woError;
-    const unpaidOrders = (unpaidOrderRows || []) as (Pick<Order, "garments"> & { id: string })[];
-    const unpaidWorkOrders = (unpaidWoRows || []).map((w) => ({ id: w.id, tailor: w.tailor, laborCost: w.labor_cost })) as (Pick<
-      WorkOrder,
-      "tailor" | "laborCost"
-    > & { id: string })[];
     type AttRow = NonNullable<typeof allAttRows>[number];
     type AdvanceRow = NonNullable<typeof allAdvanceRows>[number];
     const attByEmployee = new Map<string, AttRow[]>();
@@ -215,21 +180,15 @@ export async function POST(request: Request) {
       // attendance rows have hours_worked=null and overtime_hours=0, so they simply contribute
       // nothing here rather than needing separate handling.
       const totalHoursWorked = Math.round(attendance.reduce((s, a) => s + (a.hoursWorked || 0), 0) * 100) / 100;
-      // Overtime doesn't apply to piece-rate tailors — they're paid per garment/work-order, not
-      // per hour, so there's no hourly rate for an "extra hour" to be worth anything against.
-      const totalOvertimeHours = employee.pieceRateEligible ? 0 : Math.round(attendance.reduce((s, a) => s + (a.overtimeHours || 0), 0) * 100) / 100;
+      const totalOvertimeHours = Math.round(attendance.reduce((s, a) => s + (a.overtimeHours || 0), 0) * 100) / 100;
       const overtimePay = Math.round(totalOvertimeHours * attendanceSettings.otRatePerHour * 100) / 100;
 
       const advanceRows = advancesByEmployee.get(employee.id) || [];
 
-      // Piece-rate pay is additive to salary, not a replacement — a hybrid tailor's own
-      // salaryRate can be ₹0 (pure piece-rate) or nonzero (base + piece-rate on top).
-      const piecePay = employee.pieceRateEligible ? computePieceRatePay(employee.id, unpaidOrders, unpaidWorkOrders) : 0;
-
-      // C-3: Only link advances that fit within the gross pay + overtime + piece-rate budget.
+      // C-3: Only link advances that fit within the gross pay + overtime budget.
       // Excess advances roll forward to the next payroll run instead of
       // being silently written off.
-      let budgetLeft = grossPay + overtimePay + piecePay;
+      let budgetLeft = grossPay + overtimePay;
       const advancesToLink: string[] = [];
       let actualDeductions = 0;
 
@@ -244,7 +203,7 @@ export async function POST(request: Request) {
         // be picked up in the next run when the employee has earned enough.
       }
 
-      const netPay = Math.max(0, Math.round((grossPay + overtimePay + piecePay - actualDeductions) * 100) / 100);
+      const netPay = Math.max(0, Math.round((grossPay + overtimePay - actualDeductions) * 100) / 100);
 
       const rowKey = employee.id;
       payslipRows.push({
@@ -255,7 +214,7 @@ export async function POST(request: Request) {
         half_days: counts.halfDays,
         leave_days: counts.leaveDays,
         gross_pay: grossPay,
-        piece_rate_pay: piecePay,
+        piece_rate_pay: 0,
         deductions: actualDeductions,
         net_pay: netPay,
         hours_worked: totalHoursWorked,
@@ -284,28 +243,6 @@ export async function POST(request: Request) {
         const { error: linkError } = await db.from("employee_advances").update({ payslip_id: ps.id }).in("id", ids);
         if (linkError) throw linkError;
       }
-    }
-
-    // Mark as paid ONLY the orders/work-orders whose payables actually landed on a payslip in
-    // this run — i.e. whose tailor is a piece-rate employee included here. Previously this
-    // stamped every confirmed row shop-wide, so running payroll for a subset of staff silently
-    // marked absent tailors' earnings as paid; because every future run filters on
-    // piece_rate_paid_at IS NULL, that money became unrecoverable and unpayable.
-    const paidEmployeeIds = new Set(employees.filter((e) => e.pieceRateEligible).map((e) => e.id));
-    const paidOrderIds = unpaidOrders
-      .filter((o) => (o.garments || []).some((g) => g.tailor && paidEmployeeIds.has(g.tailor) && (g.payableAmount || 0) > 0))
-      .map((o) => o.id);
-    const paidWoIds = unpaidWorkOrders.filter((w) => w.tailor && paidEmployeeIds.has(w.tailor)).map((w) => w.id);
-    // paid_by_payroll_run_id records exactly which run paid each row, so deleting a still-draft
-    // run (see DELETE /api/payroll/run/[id]) can find and revert exactly these rows — otherwise
-    // a deleted draft would leave every included tailor's earnings permanently marked "paid"
-    // with no payslip left to show for it, silently writing off real money owed to them.
-    const nowIso = new Date().toISOString();
-    if (paidOrderIds.length > 0) {
-      await db.from("orders").update({ piece_rate_paid_at: nowIso, paid_by_payroll_run_id: runId }).in("id", paidOrderIds);
-    }
-    if (paidWoIds.length > 0) {
-      await db.from("work_orders").update({ piece_rate_paid_at: nowIso, paid_by_payroll_run_id: runId }).in("id", paidWoIds);
     }
   } catch (err) {
     // Clean up the run header so the admin gets a clean slate.

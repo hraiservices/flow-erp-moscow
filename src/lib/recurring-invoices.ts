@@ -21,7 +21,7 @@ export const RECURRING_END_TYPE_LABELS: Record<RecurringEndType, string> = {
 /** Formats a Date as YYYY-MM-DD from its LOCAL parts.
  *
  *  Not `toISOString().slice(0, 10)`, which is the bug this replaces: `new Date(dateStr +
- *  "T00:00:00")` parses in local time, so on any host east of UTC (TZ=Asia/Kolkata, which this
+ *  "T00:00:00")` parses in local time, so on any host east of UTC (TZ=Europe/Moscow, which this
  *  codebase assumes everywhere else) local midnight is 18:30 UTC the day BEFORE, and every
  *  advance returned the previous day. Cumulatively: a subscription billed on the 15th walked
  *  to the 14th, then the 13th. It survived only because Vercel runs on UTC. */

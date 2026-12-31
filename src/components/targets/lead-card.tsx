@@ -14,7 +14,7 @@ import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { resolveWhatsAppHref } from "@/lib/whatsapp-launch";
 
 /**
- * One lead as a card: name, what they want, ₹, stage (tap to move it), next follow-up, and big
+ * One lead as a card: name, what they want, ₽, stage (tap to move it), next follow-up, and big
  * Call / WhatsApp buttons. The card body opens the lead; the stage chip and buttons don't.
  */
 export function LeadCard({

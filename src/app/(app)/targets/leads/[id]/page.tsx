@@ -248,12 +248,6 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
                 <p className="font-semibold">{lead.budgetMin > 0 && lead.budgetMax > 0 ? `${inr(lead.budgetMin)} – ${inr(lead.budgetMax)}` : lead.budgetMax > 0 ? `Up to ${inr(lead.budgetMax)}` : `From ${inr(lead.budgetMin)}`}</p>
               </div>
             )}
-            {lead.measurements && (
-              <div className="col-span-2">
-                <p className="text-xs text-muted-foreground">Measurements / sizes</p>
-                <p className="whitespace-pre-wrap">{lead.measurements}</p>
-              </div>
-            )}
           </div>
         )}
         {lead.notes && <p className="whitespace-pre-wrap text-sm text-red-600 dark:text-red-400">{lead.notes}</p>}
@@ -375,7 +369,7 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
             <li key={a.id} className="rounded-xl border bg-card px-4 py-3 text-sm">
               <p className="flex justify-between gap-2 text-xs text-muted-foreground">
                 <span className="font-semibold">{KIND_LABEL[a.kind] ?? a.kind}</span>
-                <span>{new Date(a.createdAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</span>
+                <span>{new Date(a.createdAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</span>
               </p>
               <ActivityBody body={a.body} long={a.kind === "whatsapp" && a.body.length > 400} />
             </li>

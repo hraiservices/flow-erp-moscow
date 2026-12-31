@@ -134,7 +134,7 @@ export function RawMaterialFormDialog({
             <section className="space-y-3">
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Stock & cost</p>
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Cost per unit (₹)" error={errors.costPerUnit?.message}>
+                <Field label="Cost per unit (₽)" error={errors.costPerUnit?.message}>
                   <Controller control={control} name="costPerUnit" render={({ field }) => <NumberInput min={0} step="0.01" value={field.value} onChange={field.onChange} onBlur={field.onBlur} />} />
                 </Field>
                 <Field label="Low stock alert" error={errors.lowStockAlert?.message}>

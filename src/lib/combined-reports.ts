@@ -1,4 +1,4 @@
-// Combined P&L — every revenue stream (stitching + retail sales) against every cost stream
+// Combined P&L — every revenue stream (orders + retail sales) against every cost stream
 // (purchases, manufacturing labor, shop expenses). Kept as its own module rather than folded
 // into lib/analytics.ts since it spans modules that evolved independently.
 import type { OrderLight, Expense, OrderExpense, Payslip, Employee } from "@/lib/types";
@@ -67,7 +67,7 @@ export interface CombinedMonthStat {
   unknownCostLines: number;
   laborCost: number;
   expenseCost: number;
-  /** Stitching MATERIAL costs only — fabric + other + per-order stitching expense line items.
+  /** Stitching MATERIAL costs only — fabric + other + per-order order expense line items.
    *  Deliberately excludes tailor payable: the shop pays tailors manually and logs it as an
    *  Expense (Salaries category) instead of through payroll, so counting payableAmount here
    *  too would double it up alongside that Expense entry. Per-order profit (order-profit.ts,
@@ -120,7 +120,7 @@ function computeBucket(
   // Cost of what was SOLD, not of what was bought. Expensing every bill in the month it was
   // raised charged unsold finished goods — a balance-sheet asset — straight to profit, and left
   // this report contradicting Profit by Item on the same revenue (a forensic audit measured the
-  // gap at ₹77,403 on one month's data). Finished-goods purchases now sit in inventory until an
+  // gap at ₽77,403 on one month's data). Finished-goods purchases now sit in inventory until an
   // invoice sells them, at which point the cost frozen on that invoice line becomes the expense.
   const cogsResults = bucketInvoices.map((i) => computeCogs(i.items));
   const cogs = Math.round(cogsResults.reduce((s, r) => s + r.cogs, 0) * 100) / 100;
@@ -143,7 +143,7 @@ function computeBucket(
     .reduce((s, w) => s + (w.laborCost || 0), 0);
   const expenseCost = expenses.filter((e) => matches(e.date)).reduce((s, e) => s + e.amount, 0);
 
-  // Material/incidental costs of fulfilling this bucket's stitching orders — fabric, other,
+  // Material/incidental costs of fulfilling this bucket's orders — fabric, other,
   // and per-order expense line items. Tailor payable is intentionally NOT included: the shop
   // pays tailors manually and logs it as an Expense (Salaries category, counted in expenseCost
   // above) instead of running payroll, so adding payableAmount here too would double-count it.
@@ -192,7 +192,7 @@ export function getCombinedMonthly(
   orderExpenses: OrderExpense[] = [],
   payslips: Payslip[] = []
 ): CombinedMonthStat[] {
-  // Per-order stitching expense line items, rolled up by order so they can be attributed to
+  // Per-order order expense line items, rolled up by order so they can be attributed to
   // the same month as that order's revenue rather than to whenever they were keyed in.
   const orderExpenseByOrderId = new Map<string, number>();
   for (const e of orderExpenses) {
@@ -290,7 +290,7 @@ function getLastNDayKeysInRange(fromKey: string, count: number): string[] {
 
 function fmtDayLabelLocal(yyyyMmDd: string): string {
   const [y, m, d] = yyyyMmDd.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  return new Date(y, m - 1, d).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 }
 
 export interface SalesPnlStat {

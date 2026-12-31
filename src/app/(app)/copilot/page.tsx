@@ -14,7 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 
-const SUGGESTIONS = ["Aaj ka pending kaam kya hai?", "Kis tailor ke paas sabse zyada orders hain?", "Kaun se orders overdue hain?", "This month's revenue kitna hai?"];
+const SUGGESTIONS = ["What is pending today?", "Which orders have the biggest balance?", "Which orders are overdue?", "What is this month's revenue?"];
 
 function SqlDisclosure({ sql }: { sql: string }) {
   const [open, setOpen] = useState(false);
@@ -226,7 +226,7 @@ export default function CopilotPage() {
               handleSend();
             }
           }}
-          placeholder="Aaj kitna revenue hua? Overdue orders dikhao..."
+          placeholder="How much revenue today? Show overdue orders..."
           rows={1}
           className="max-h-32 min-h-11 flex-1 resize-none"
         />

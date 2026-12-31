@@ -35,7 +35,7 @@ const NO_LOCATION = "__no_location__";
 // Sensible starting options for a shop with no employees yet — the Tailor dropdown check
 // below only ever cares about the exact string "Tailor", so this list is purely for the
 // picker's convenience, not enforced anywhere.
-const COMMON_JOB_ROLES = ["Tailor", "Manager", "Sales Person", "Cutter", "Helper", "Accountant"];
+const COMMON_JOB_ROLES = ["Manager", "Sales Person", "Staff", "Helper", "Accountant"];
 
 const COMMISSION_LABELS: Record<CommissionType, string> = {
   none: "No commission",
@@ -55,7 +55,6 @@ const schema = z.object({
   notes: z.string().optional(),
   salaryType: z.enum(["monthly", "daily", "hourly"]),
   salaryRate: z.number().min(0),
-  pieceRateEligible: z.boolean(),
   locationId: z.string(),
 });
 type FormValues = z.infer<typeof schema>;
@@ -124,7 +123,6 @@ export function EmployeeForm({ existing }: { existing?: Employee }) {
           notes: existing.notes,
           salaryType: existing.salaryType,
           salaryRate: existing.salaryRate,
-          pieceRateEligible: existing.pieceRateEligible,
           locationId: existing.locationId || NO_LOCATION,
         }
       : {
@@ -139,7 +137,6 @@ export function EmployeeForm({ existing }: { existing?: Employee }) {
           notes: "",
           salaryType: "monthly",
           salaryRate: 0,
-          pieceRateEligible: false,
           locationId: NO_LOCATION,
         },
   });
@@ -196,7 +193,7 @@ export function EmployeeForm({ existing }: { existing?: Employee }) {
         // an unrelated field (e.g. phone number) would silently zero out the real salary,
         // since the hidden section's form state still holds whatever value it loaded with.
         ...(user?.perms.managePayroll
-          ? { salaryType: values.salaryType, salaryRate: values.salaryRate || 0, pieceRateEligible: values.pieceRateEligible }
+          ? { salaryType: values.salaryType, salaryRate: values.salaryRate || 0 }
           : {}),
         locationId: values.locationId === NO_LOCATION ? null : values.locationId,
         photoUrl,
@@ -272,8 +269,8 @@ export function EmployeeForm({ existing }: { existing?: Employee }) {
                 label="Role"
                 hint={
                   willShowAsTailor
-                    ? "✓ Appears in the Tailor dropdown on Orders (role is exactly \"Tailor\")."
-                    : "Only employees whose role is exactly \"Tailor\" appear in the Tailor dropdown on Orders. Other roles (Sales Person, Cutter, Manager, Accountant, …) do not."
+                    ? "✓ Staff role."
+                    : "Staff are available for assignments in Business Flow. Other roles (Sales Person, Cutter, Manager, Accountant, …) do not."
                 }
               >
                 <Controller
@@ -318,7 +315,7 @@ export function EmployeeForm({ existing }: { existing?: Employee }) {
             <div className="flex items-center gap-2 pt-1">
               <input type="checkbox" id="active" className="size-4 rounded" {...register("active")} />
               <Label htmlFor="active" className="text-xs font-medium text-foreground/80 cursor-pointer">
-                Active — included in the daily attendance register{willShowAsTailor ? " and the Tailor dropdown" : ""}
+                Active — included in the daily attendance register{willShowAsTailor ? "" : ""}
               </Label>
             </div>
           </div>
@@ -356,7 +353,7 @@ export function EmployeeForm({ existing }: { existing?: Employee }) {
                       )}
                     />
                   </FieldGroup>
-                  <FieldGroup label="Commission rate" hint="% of sales or flat ₹ per order.">
+                  <FieldGroup label="Commission rate" hint="% of sales or flat ₽ per order.">
                     <Controller
                       control={control}
                       name="commissionRate"
@@ -442,7 +439,7 @@ export function EmployeeForm({ existing }: { existing?: Employee }) {
                         )}
                       />
                     </FieldGroup>
-                    <FieldGroup label="Rate (₹)" hint="Per month / per day / per hour based on pay basis.">
+                    <FieldGroup label="Rate (₽)" hint="Per month / per day / per hour based on pay basis.">
                       <Controller
                         control={control}
                         name="salaryRate"
@@ -450,14 +447,8 @@ export function EmployeeForm({ existing }: { existing?: Employee }) {
                       />
                     </FieldGroup>
                   </div>
-                  <div className="flex items-center gap-2 pt-1">
-                    <input type="checkbox" id="pieceRateEligible" className="size-4 rounded" {...register("pieceRateEligible")} />
-                    <Label htmlFor="pieceRateEligible" className="text-xs font-medium text-foreground/80 cursor-pointer">
-                      Piece-rate eligible — also earns per-garment/per-unit pay on top of the salary above, from garments and work orders assigned to them
-                    </Label>
-                  </div>
                   <p className="text-[11px] text-muted-foreground">
-                    Overtime is a shop-wide flat ₹/hour rate, not set per employee — configure it under{" "}
+                    Overtime is a shop-wide flat ₽/hour rate, not set per employee — configure it under{" "}
                     <Link href="/settings/attendance-payroll" className="underline hover:text-foreground">Settings → Attendance &amp; Payroll</Link>. It applies automatically to hours worked
                     beyond the standard shift, based on this employee&apos;s self check-in/out times.
                   </p>

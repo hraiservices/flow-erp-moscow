@@ -1,3 +1,4 @@
+import { asFlowDb, fetchFlowOrderRows } from "@/lib/flow-db";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -19,7 +20,7 @@ export async function POST(request: Request) {
   if (!db) return NextResponse.json({ error: "Server is not configured" }, { status: 501 });
 
   const [{ data: order }, { data: shopRow }] = await Promise.all([
-    db.from("orders").select("id, name, garments, status").eq("id", parsed.data.orderId).maybeSingle(),
+    fetchFlowOrderRows(asFlowDb(db), { numbers: [parsed.data.orderId], limit: 1 }).then((rows) => ({ data: rows[0] ? { id: rows[0].id, name: rows[0].name, garments: [{ type: rows[0].title }] as unknown, status: rows[0].stage } : null })),
     db.from("app_settings").select("value").eq("key", "shop").maybeSingle(),
   ]);
   if (!order) return NextResponse.json({ error: "Order not found" }, { status: 404 });
@@ -32,8 +33,8 @@ export async function POST(request: Request) {
     const drafted = await aiText(
       db,
       "thanks",
-      `${SHOP_VOICE}\nWrite ONE WhatsApp thank-you from ${shop.name || "the boutique"} to a customer who just collected their order. Start with "Hi ${first}!". Mention the outfit naturally (${garments.join(", ") || "their outfit"}), say you hope they love it, and invite them to come back for their next occasion.${link ? ` Gently ask for a quick Google review and include the exact text {link} where the link goes.` : " Do not mention reviews or links."} Under 55 words, one or two emojis at most. Never invent offers, prices or dates. Output only the message.`,
-      [{ text: `Customer: ${order.name}\nOutfit: ${garments.join(", ") || "not listed"}` }],
+      `${SHOP_VOICE}\nWrite ONE WhatsApp thank-you from ${shop.name || "the business"} to a customer who just collected their order. Start with "Hi ${first}!". Mention the outfit naturally (${garments.join(", ") || "their outfit"}), say you hope they love it, and invite them to come back for their next occasion.${link ? ` Gently ask for a quick Google review and include the exact text {link} where the link goes.` : " Do not mention reviews or links."} Under 55 words, one or two emojis at most. Never invent offers, prices or dates. Output only the message.`,
+      [{ text: `Customer: ${order.name}\nItem: ${garments.join(", ") || "not listed"}` }],
       user.email
     );
     const text = (link ? drafted.replaceAll("{link}", link) : drafted.replaceAll("{link}", "")).trim();

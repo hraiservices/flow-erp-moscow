@@ -13,10 +13,10 @@ export interface SalesWhatsAppTemplates {
 }
 
 export const DEFAULT_SALES_WHATSAPP_TEMPLATES: SalesWhatsAppTemplates = {
-  invoiceSent: "Dear {name}🙏\n\nYour invoice *{invoice_no}* for *₹{total}* is ready.\nDue date: {due_date}\n📞 {shop_phone}\n_{shop_name}_",
-  paymentReminder: "Dear {name} 🙏\n\n₹{balance} is due against invoice *{invoice_no}*.\nPlease clear at your earliest convenience.\n📞 {shop_phone}\n_{shop_name}_",
-  paymentReceived: "Dear {name}💚\n\nPayment of *₹{amount}* received for invoice *{invoice_no}*. Thank you!\n_{shop_name}_ ✂️",
-  sendPdfLink: "Dear {name} 🙏\n\nHere is your invoice *{invoice_no}* for *₹{total}*.\n📄 View & download PDF: {invoice_link}\n📞 {shop_phone}\n_{shop_name}_",
+  invoiceSent: "Dear {name}🙏\n\nYour invoice *{invoice_no}* for *₽{total}* is ready.\nDue date: {due_date}\n📞 {shop_phone}\n_{shop_name}_",
+  paymentReminder: "Dear {name} 🙏\n\n₽{balance} is due against invoice *{invoice_no}*.\nPlease clear at your earliest convenience.\n📞 {shop_phone}\n_{shop_name}_",
+  paymentReceived: "Dear {name}💚\n\nPayment of *₽{amount}* received for invoice *{invoice_no}*. Thank you!\n_{shop_name}_ ✂️",
+  sendPdfLink: "Dear {name} 🙏\n\nHere is your invoice *{invoice_no}* for *₽{total}*.\n📄 View & download PDF: {invoice_link}\n📞 {shop_phone}\n_{shop_name}_",
 };
 
 export const SALES_WHATSAPP_LABELS: Record<SalesWhatsAppType, string> = {
@@ -44,7 +44,7 @@ function fmtDateIN(iso?: string | null): string {
   if (!iso) return "";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+  return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 }
 
 export function renderSalesWhatsAppMessage(template: string, ctx: SalesWhatsAppContext): string {
@@ -63,5 +63,5 @@ export function renderSalesWhatsAppMessage(template: string, ctx: SalesWhatsAppC
 export function buildSalesWhatsAppUrl(mobile: string, template: string, ctx: SalesWhatsAppContext): string {
   const cleanMobile = normalizeIndianMobile(mobile);
   const message = renderSalesWhatsAppMessage(template, ctx);
-  return `https://wa.me/91${cleanMobile}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/7${cleanMobile}?text=${encodeURIComponent(message)}`;
 }

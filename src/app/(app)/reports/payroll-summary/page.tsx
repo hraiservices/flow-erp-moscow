@@ -35,7 +35,7 @@ const PAYROLL_SUMMARY_COLUMNS = [
 ];
 
 // Below 1920px (a 14" laptop) the full 8-column table feels cramped — Overtime is the widest
-// cell ("Xh · ₹Y") and the least essential to have visible at a glance, so it defaults to hidden
+// cell ("Xh · ₽Y") and the least essential to have visible at a glance, so it defaults to hidden
 // there and reappears automatically on a wider monitor (still one click away via Columns).
 const PAYROLL_SUMMARY_AUTO_HIDE = { belowWidth: 1920, keys: ["overtime"] };
 

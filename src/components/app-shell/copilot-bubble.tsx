@@ -26,7 +26,7 @@ export function buildSupportWhatsAppHref(shopName?: string): string {
 const QUICK_QUESTIONS = [
   "Aaj pending orders kya hain?",
   "Overdue orders dikhao",
-  "Is mahine ka revenue kitna hai?",
+  "What is this month's revenue?",
   "Aaj delivery waale orders?",
 ];
 
@@ -119,7 +119,7 @@ export function CopilotBubble() {
       (window as unknown as { webkitSpeechRecognition?: new () => SpeechRecognitionLike }).webkitSpeechRecognition;
     if (!SR) return;
     const recognition = new SR();
-    recognition.lang = "en-IN";
+    recognition.lang = "en-GB";
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
     recognition.onresult = (e) => {
