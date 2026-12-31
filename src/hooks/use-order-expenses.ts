@@ -2,16 +2,12 @@
 
 import { useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createClient } from "@/lib/supabase/client";
-import { fetchAll } from "@/lib/fetch-all";
-import { mapOrderExpenseRow, type OrderExpense } from "@/lib/types";
+import type { OrderExpense } from "@/lib/types";
 
+// Business Flow items carry no per-item expense lines (costs go through Expenses and Purchases), so
+// there is nothing to load here; the report screens that read this simply see no order-level costs.
 async function fetchOrderExpenses(): Promise<OrderExpense[]> {
-  const supabase = createClient();
-  // Paged past PostgREST's 1000-row cap — these rows are the cost side of Order
-  // Profitability, so a truncated fetch understates costs and overstates profit, silently.
-  const rows = await fetchAll((from, to) => supabase.from("order_expenses").select("*").range(from, to));
-  return rows.map(mapOrderExpenseRow);
+  return [];
 }
 
 /** All stitching-order expense rows, shop-wide — same "fetch the whole (small) table, group in

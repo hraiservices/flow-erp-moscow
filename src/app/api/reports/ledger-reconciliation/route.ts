@@ -1,7 +1,7 @@
+import { asFlowDb, fetchFlowOrderRows, fetchFlowPayments } from "@/lib/flow-db";
 import { NextResponse } from "next/server";
 import { getServerUser } from "@/lib/auth-server";
 import { createServiceClient } from "@/lib/supabase/service";
-import { fetchAll } from "@/lib/fetch-all";
 
 /**
  * Subsidiary-ledger-to-control-account reconciliation for stitching orders.
@@ -54,8 +54,8 @@ export async function GET() {
   if (!db) return NextResponse.json({ error: "Server is not configured — SUPABASE_SERVICE_ROLE_KEY is missing" }, { status: 501 });
 
   const [orders, payments] = await Promise.all([
-    fetchAll<OrderRow>((from, to) => db.from("orders").select("id, name, mobile, total, advance, balance, status, in_date").range(from, to)),
-    fetchAll<PaymentRow>((from, to) => db.from("order_payments").select("order_id, amount, pt_discount, discount").range(from, to)),
+    fetchFlowOrderRows(asFlowDb(db), { limit: 50000 }) as Promise<OrderRow[]>,
+    fetchFlowPayments(asFlowDb(db), { limit: 50000 }).then((rows) => rows.map((p) => ({ order_id: p.order_id, amount: p.amount, pt_discount: 0, discount: 0 })) as PaymentRow[]),
   ]);
 
   // pt_discount (loyalty points redeemed) and discount (a manual write-off, see

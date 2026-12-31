@@ -1,3 +1,4 @@
+import { asFlowDb, fetchFlowOrderRows } from "@/lib/flow-db";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -19,7 +20,7 @@ export async function POST(request: Request) {
   if (!db) return NextResponse.json({ error: "Server is not configured" }, { status: 501 });
 
   const [{ data: order }, { data: shopRow }] = await Promise.all([
-    db.from("orders").select("id, name, garments, status").eq("id", parsed.data.orderId).maybeSingle(),
+    fetchFlowOrderRows(asFlowDb(db), { numbers: [parsed.data.orderId], limit: 1 }).then((rows) => ({ data: rows[0] ? { id: rows[0].id, name: rows[0].name, garments: [{ type: rows[0].title }] as unknown, status: rows[0].stage } : null })),
     db.from("app_settings").select("value").eq("key", "shop").maybeSingle(),
   ]);
   if (!order) return NextResponse.json({ error: "Order not found" }, { status: 404 });

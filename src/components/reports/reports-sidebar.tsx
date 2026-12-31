@@ -1,4 +1,4 @@
-import { BarChart3, Workflow, Scissors, ShoppingCart, Users, Package, Truck, Factory, Wallet, type LucideIcon } from "lucide-react";
+import { BarChart3, Workflow, ShoppingCart, Users, Package, Truck, Factory, Wallet, type LucideIcon } from "lucide-react";
 
 export const FAVORITES_CATEGORY = "__favorites__";
 

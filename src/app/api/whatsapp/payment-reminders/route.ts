@@ -5,6 +5,7 @@ import { deriveInvoiceBalance } from "@/lib/sales";
 import { inr } from "@/lib/format";
 import { sendWhatsAppTemplateText, type WhatsAppCloudApiConfig } from "@/lib/whatsapp-cloud-api";
 import { logWhatsAppSend } from "@/lib/whatsapp-log";
+import { asFlowDb, fetchFlowOrderRows } from "@/lib/flow-db";
 
 const DEFAULT_MIN_DAYS_OVERDUE = 3;
 const DEFAULT_COOLDOWN_DAYS = 7;
@@ -41,12 +42,8 @@ export async function GET(req: Request) {
     return NextResponse.json({ skipped: true, reason: "Payment reminder template not configured" });
   }
 
-  // Stitching orders — balance is already a stored, authoritative column.
-  const { data: orderRows } = await supabase
-    .from("orders")
-    .select("mobile, name, status, delivery_date, balance")
-    .gt("balance", 0)
-    .not("status", "in", "(delivered,payment)");
+  // Business Flow items with a balance that are not yet in a final stage.
+  const orderRows = (await fetchFlowOrderRows(asFlowDb(supabase))).filter((o) => o.balance > 0 && !o.isFinal && o.delivery_date);
 
   // Sales invoices — balance is derived the same way useSalesInvoices() does client-side.
   const [{ data: invoiceRows }, { data: paymentRows }, { data: creditRows }] = await Promise.all([
@@ -81,8 +78,8 @@ export async function GET(req: Request) {
     else dueByMobile.set(mobile, { name, due: amount });
   };
 
-  (orderRows || []).forEach((o) => {
-    if (daysLeft(o.delivery_date) <= -minDaysOverdue) bump(o.mobile, o.name, o.balance);
+  orderRows.forEach((o) => {
+    if (daysLeft(o.delivery_date as string) <= -minDaysOverdue) bump(o.mobile, o.name, o.balance);
   });
   (invoiceRows || []).forEach((inv) => {
     if (!inv.due_date || daysLeft(inv.due_date) > -minDaysOverdue) return;

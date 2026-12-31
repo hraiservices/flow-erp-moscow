@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerUser } from "@/lib/auth-server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { istDayBoundsUtc } from "@/lib/ist-date";
+import { asFlowDb, fetchFlowOrderRows, fetchFlowPayments } from "@/lib/flow-db";
 import type { Stage } from "@/lib/business-rules";
 import {
   buildSalesInvoiceEntries,
@@ -60,6 +61,7 @@ export async function GET(request: Request) {
   if (!db) return NextResponse.json({ error: "Server is not configured — SUPABASE_SERVICE_ROLE_KEY is missing" }, { status: 501 });
 
   const { startUtc, endUtc } = istDayBoundsUtc(date);
+  const flowDb = asFlowDb(db);
   const canSeePayroll = !!user.perms.managePayroll;
 
   const [
@@ -90,9 +92,15 @@ export async function GET(request: Request) {
     db.from("purchase_bills").select("id, bill_number, vendor_id, total, created_by, created_at").gte("created_at", startUtc).lt("created_at", endUtc),
     db.from("vendor_payments").select("id, bill_id, vendor_id, amount, method, created_by, created_at").gte("created_at", startUtc).lt("created_at", endUtc),
     db.from("vendor_credits").select("id, credit_number, vendor_id, bill_id, total, reason, created_by, created_at").gte("created_at", startUtc).lt("created_at", endUtc),
-    db.from("orders").select("id, name, mobile, total, advance, status, created_at, garments, fabric_cost, other_cost").gte("created_at", startUtc).lt("created_at", endUtc),
+    fetchFlowOrderRows(flowDb, { createdFrom: startUtc, createdTo: endUtc, limit: 20000 }).then((rows) => ({
+      error: null,
+      data: rows.map((r) => ({ id: r.id, name: r.name, mobile: r.mobile, total: r.total, advance: r.advance, status: r.status, created_at: r.created_at, garments: [] as never[], fabric_cost: 0, other_cost: 0 })),
+    })),
     db.from("activity_log").select("id, user_email, user_name, action, order_id, details, created_at").not("order_id", "is", null).gte("created_at", startUtc).lt("created_at", endUtc),
-    db.from("order_payments").select("id, order_id, amount, pt_discount, method, note, created_by, created_at").gte("created_at", startUtc).lt("created_at", endUtc),
+    fetchFlowPayments(flowDb, { limit: 20000 }).then((rows) => ({
+      error: null,
+      data: rows.filter((p) => p.created_at >= startUtc && p.created_at < endUtc).map((p) => ({ id: p.id, order_id: p.order_id, amount: p.amount, pt_discount: 0, method: p.method, note: p.note, created_by: p.created_by, created_at: p.created_at })),
+    })),
     db.from("customers").select("id, name, mobile, created_at").gte("created_at", startUtc).lt("created_at", endUtc),
     // Every activity_log row not tied to an order (already covered by orderActivityRes above) —
     // split into customer-update vs. everything-else in JS below, rather than duplicating the
@@ -181,10 +189,8 @@ export async function GET(request: Request) {
   // Orders referenced by a payment made today but created a different day — same cross-day
   // reference-lookup reasoning as invoiceByIdMap/billNumberById above.
   const paidOrderIds = new Set<string>((orderPaymentsRes.data || []).map((p) => p.order_id));
-  const { data: paidOrderLookupRows } = paidOrderIds.size
-    ? await db.from("orders").select("id, name, mobile").in("id", Array.from(paidOrderIds))
-    : { data: [] };
-  const orderByIdMap = new Map((paidOrderLookupRows || []).map((o) => [o.id, { name: o.name, mobile: o.mobile }]));
+  const paidOrderLookupRows = paidOrderIds.size ? await fetchFlowOrderRows(flowDb, { numbers: Array.from(paidOrderIds) }) : [];
+  const orderByIdMap = new Map(paidOrderLookupRows.map((o) => [o.id, { name: o.name, mobile: o.mobile }]));
 
   // Order creators are resolved from the same-day activity_log rows already fetched above
   // (the "📋 New order created" line lands within seconds of orders.created_at) — orders has no
@@ -194,38 +200,12 @@ export async function GET(request: Request) {
     if (r.order_id && r.action.startsWith("📋 New order")) creatorByOrderId.set(r.order_id, r.user_email);
   }
 
-  // Per-order stitching expense line items for today's orders, for the stitchingCost total below.
-  const todayOrderIds = (ordersRes.data || []).map((o) => o.id);
-  const { data: orderExpenseRows } = todayOrderIds.length
-    ? await db.from("order_expenses").select("order_id, amount").in("order_id", todayOrderIds)
-    : { data: [] };
   const orderExpenseByOrderId = new Map<string, number>();
-  for (const e of orderExpenseRows || []) {
-    orderExpenseByOrderId.set(e.order_id, (orderExpenseByOrderId.get(e.order_id) || 0) + (e.amount || 0));
-  }
 
   // Per-tailor "what did I do today" — Stitching→Finishing / Finishing→Ready counts. Stage
   // transitions can land on orders created any earlier day, not just today's ordersRes, so the
   // orders those stage-change log lines reference need their own (garments-only) lookup.
-  const stageChangeOrderIds = new Set(
-    (orderActivityRes.data || []).filter((r) => r.order_id && r.action.includes("Stage changed")).map((r) => r.order_id as string)
-  );
-  const { data: stageChangeOrderRows } = stageChangeOrderIds.size
-    ? await db.from("orders").select("id, name, mobile, status, garments").in("id", Array.from(stageChangeOrderIds))
-    : { data: [] };
-  const stageChangeOrdersById = new Map(
-    (stageChangeOrderRows || []).map((o) => [
-      o.id,
-      {
-        name: o.name,
-        mobile: o.mobile || "",
-        // Same legacy "trial" -> "ready" fold mapOrderRow does (src/lib/types.ts) — a raw
-        // 'trial' row would otherwise render an unrecognized stage badge here.
-        status: (o.status === "trial" ? "ready" : o.status) as Stage,
-        garments: (o.garments as unknown as { tailor?: string; payableAmount?: number; no?: number }[]) || [],
-      },
-    ])
-  );
+  const stageChangeOrdersById = new Map<string, { name: string; mobile: string; status: Stage; garments: { tailor?: string; payableAmount?: number; no?: number }[] }>();
   const tailorActivity = buildTailorStageProgress(orderActivityRes.data || [], stageChangeOrdersById, employeeNameById, activeTailors);
   if (canSeePayroll) {
     // Tailors paid piece-rate today but who moved nothing forward today still deserve a row.
@@ -294,7 +274,7 @@ export async function GET(request: Request) {
     computeCashAndMethods(db, date),
     quickTotals(db, shiftDays(date, -1)),
     quickTotals(db, shiftDays(date, -7)),
-    buildDeliveryBoard(db, date, orderActivityRes.data || []),
+    buildDeliveryBoard(db, date),
     buildCollections(db, date),
     db.from("leave_requests").select("employee_id").eq("status", "approved").lte("from_date", date).gte("to_date", date),
     orderMobiles.length ? db.from("customers").select("mobile, created_at").in("mobile", orderMobiles) : Promise.resolve({ data: [] as { mobile: string; created_at: string }[] }),

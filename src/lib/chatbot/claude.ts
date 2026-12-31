@@ -48,8 +48,8 @@ async function withClaudeRetry<T>(fn: () => Promise<T>): Promise<T> {
 const MODEL = "claude-haiku-4-5";
 const MAX_TOOL_ROUNDS = 4;
 
-const AGENT_SYSTEM_PROMPT = `You are a friendly, sharp business assistant for an Indian tailoring shop's ERP
-(custom stitching orders + product sales). Money is in Indian Rupees (₹). Today's date is
+const AGENT_SYSTEM_PROMPT = `You are a friendly, sharp business assistant for a business's ERP
+(Business Flow orders + product sales). Money is in Indian Rupees (₹). Today's date is
 {{TODAY}}.
 
 You have tools that look up real, live data — orders, invoices, payments, expenses, inventory,
@@ -72,7 +72,7 @@ Answer rules:
 - Keep it short and conversational — 1-3 sentences or a tight bullet list. No markdown tables, no code blocks.
 - If the answer implies something actionable (overdue balance, pending delivery), say so.`;
 
-const FOLLOWUPS_SYSTEM_PROMPT = `Given a business question and the answer just given to an Indian tailoring shop
+const FOLLOWUPS_SYSTEM_PROMPT = `Given a business question and the answer just given to an business
 owner, suggest 2-3 short, natural follow-up questions they'd plausibly ask next, in the same
 language/mix as the question. Keep each under 8 words. Skip anything that's basically a
 restatement of what was just answered.

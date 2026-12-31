@@ -1,3 +1,4 @@
+import { asFlowDb, fetchFlowOrderRows } from "@/lib/flow-db";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -178,7 +179,7 @@ export async function POST(request: Request, { params }: Ctx) {
         const { data: ratesRow } = await db.from("app_settings").select("value").eq("key", "rates").maybeSingle();
         const rates = { ...DEFAULT_RATES, ...((ratesRow?.value as RateCard | null) ?? {}) };
         const types = Object.keys(rates);
-        const { count: open } = await db.from("orders").select("id", { count: "exact", head: true }).in("status", ["received", "cutting", "stitching", "finishing"]);
+        const open = (await fetchFlowOrderRows(asFlowDb(db), { limit: 20000 })).filter((o) => !o.isFinal).length;
         const out = await aiJson<{ items?: { type?: string; qty?: number }[]; deliveryDays?: number; notes?: string }>(
           db,
           "quote",

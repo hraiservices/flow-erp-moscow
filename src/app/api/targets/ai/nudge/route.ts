@@ -1,3 +1,4 @@
+import { asFlowDb, fetchFlowOrderRows } from "@/lib/flow-db";
 import { NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
@@ -22,7 +23,7 @@ export async function GET() {
 
   const since = addDaysIso(today, -730);
   const recentCut = addDaysIso(today, -90);
-  const orders = await fetchAll((a, b) => db.from("orders").select("name, mobile, total, in_date").gte("in_date", since).order("id").range(a, b));
+  const orders = (await fetchFlowOrderRows(asFlowDb(db), { limit: 50000 })).filter((o) => o.in_date >= since).map((o) => ({ name: o.name, mobile: o.mobile, total: o.total, in_date: o.in_date }));
   const { data: leadRows } = await db.from("leads").select("mobile, stage");
   const openLeadMobiles = new Set((leadRows || []).filter((l) => isOpenStage(l.stage)).map((l) => l.mobile));
 

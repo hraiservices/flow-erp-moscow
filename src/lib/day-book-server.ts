@@ -1,6 +1,6 @@
 import { fetchAll } from "@/lib/fetch-all";
 import { istDateString, istDayBoundsUtc } from "@/lib/ist-date";
-import { STAGE_META } from "@/lib/business-rules";
+import { asFlowDb, fetchFlowOrderRows, fetchFlowPayments } from "@/lib/flow-db";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import {
@@ -29,18 +29,30 @@ import type { CashAdjustment, ClosingHistory, Collections } from "@/lib/day-book
 const sum = (rows: { [k: string]: unknown }[] | null | undefined, key: string) =>
   (rows || []).reduce((s, r) => s + (Number(r[key]) || 0), 0);
 
+/** Payments received on Business Flow items inside a UTC window (empty until add_flow_payments.sql is run). */
+async function flowPaymentsIn(db: SupabaseClient<Database>, startUtc: string, endUtc: string) {
+  const rows = await fetchFlowPayments(asFlowDb(db), { limit: 20000 });
+  return { data: rows.filter((p) => p.created_at >= startUtc && p.created_at < endUtc).map((p) => ({ amount: p.amount, method: p.method, created_at: p.created_at })) };
+}
+
+/** Business Flow items created inside a UTC window. */
+async function flowItemsCreatedIn(db: SupabaseClient<Database>, startUtc: string, endUtc: string) {
+  const rows = await fetchFlowOrderRows(asFlowDb(db), { createdFrom: startUtc, createdTo: endUtc, limit: 20000 });
+  return { data: rows.map((r) => ({ total: r.total, created_at: r.created_at })) };
+}
+
 /** Same date basis and formulas as the main Day Book route's totals, minus the entry building. */
 export async function quickTotals(db: SupabaseClient<Database>, date: string): Promise<ComparisonTotals> {
   const { startUtc, endUtc } = istDayBoundsUtc(date);
   const [inv, pay, opay, exp, bills, cn, vc, orders] = await Promise.all([
     db.from("sales_invoices").select("total, doc_status").gte("created_at", startUtc).lt("created_at", endUtc),
     db.from("sales_payments").select("amount").gte("created_at", startUtc).lt("created_at", endUtc),
-    db.from("order_payments").select("amount").gte("created_at", startUtc).lt("created_at", endUtc),
+    flowPaymentsIn(db, startUtc, endUtc),
     db.from("expenses").select("amount").gte("created_at", startUtc).lt("created_at", endUtc),
     db.from("purchase_bills").select("total").gte("created_at", startUtc).lt("created_at", endUtc),
     db.from("sales_credit_notes").select("total").gte("created_at", startUtc).lt("created_at", endUtc),
     db.from("vendor_credits").select("total").gte("created_at", startUtc).lt("created_at", endUtc),
-    db.from("orders").select("total").gte("created_at", startUtc).lt("created_at", endUtc),
+    flowItemsCreatedIn(db, startUtc, endUtc),
   ]);
   const sales = sum((inv.data || []).filter((i) => i.doc_status !== "draft"), "total");
   return {
@@ -109,7 +121,7 @@ export async function computeCashAndMethods(
   const { startUtc, endUtc } = istDayBoundsUtc(date);
   const [pay, opay, exp, vpay, adv, adj, prevClose, thisClose] = await Promise.all([
     db.from("sales_payments").select("amount, method").gte("created_at", startUtc).lt("created_at", endUtc),
-    db.from("order_payments").select("amount, method").gte("created_at", startUtc).lt("created_at", endUtc),
+    flowPaymentsIn(db, startUtc, endUtc),
     db.from("expenses").select("amount, pay_method").gte("created_at", startUtc).lt("created_at", endUtc),
     db.from("vendor_payments").select("amount, method").gte("created_at", startUtc).lt("created_at", endUtc),
     db.from("employee_advances").select("amount, pay_method").gte("created_at", startUtc).lt("created_at", endUtc),
@@ -157,53 +169,38 @@ export async function isDayClosed(db: SupabaseClient<Database>, date: string): P
   return !!data;
 }
 
-const NOT_DONE = "(delivered,payment)";
-
-function toItem(o: { id: string; name: string; mobile: string; total: number; balance: number; status: string; delivery_date: string }): DeliveryItem {
+function toItem(o: { id: string; name: string; mobile: string; total: number; balance: number; stage: string; delivery_date: string | null }): DeliveryItem {
   return {
     orderId: o.id,
     customerName: o.name,
     mobile: o.mobile,
-    deliveryDate: o.delivery_date,
+    deliveryDate: o.delivery_date ?? "",
     total: o.total,
     balance: o.balance,
-    status: o.status === "trial" ? "ready" : o.status,
+    status: o.stage,
   };
 }
 
-const DELIVERED_MARKER = `→ ${STAGE_META.delivered.label} for`;
-
-/** Orders due, overdue and delivered on a date. `stageChangeRows` are the day's order
- *  activity_log rows the route already fetched (delivery has no timestamp column of its own). */
-export async function buildDeliveryBoard(
-  db: SupabaseClient<Database>,
-  date: string,
-  stageChangeRows: { order_id: string | null; action: string }[]
-): Promise<DeliveryBoard> {
+/** Items due, overdue and finished on a date — from each item's due date and its move into a final stage. */
+export async function buildDeliveryBoard(db: SupabaseClient<Database>, date: string): Promise<DeliveryBoard> {
   const isToday = date === istDateString();
-  const deliveredIds = Array.from(
-    new Set(stageChangeRows.filter((r) => r.order_id && r.action.includes("Stage changed") && r.action.includes(DELIVERED_MARKER)).map((r) => r.order_id as string))
-  );
-  const cols = "id, name, mobile, total, balance, status, delivery_date";
-  const [due, overdue, overdueCount, delivered] = await Promise.all([
-    db.from("orders").select(cols).eq("delivery_date", date).not("status", "in", NOT_DONE).order("created_at"),
-    isToday
-      ? db.from("orders").select(cols).lt("delivery_date", date).not("status", "in", NOT_DONE).order("delivery_date").limit(50)
-      : Promise.resolve({ data: [] as never[], error: null }),
-    // The rows query above is capped at 50 for the list — this is a cheap head-only count (no
-    // rows returned) of the true total, so the "(N)" badge never understates how many are
-    // actually overdue once there are more than 50.
-    isToday
-      ? db.from("orders").select("id", { count: "exact", head: true }).lt("delivery_date", date).not("status", "in", NOT_DONE)
-      : Promise.resolve({ count: 0, error: null }),
-    deliveredIds.length ? db.from("orders").select(cols).in("id", deliveredIds) : Promise.resolve({ data: [] as never[], error: null }),
+  const { startUtc, endUtc } = istDayBoundsUtc(date);
+  const flow = asFlowDb(db);
+  const [items, stages, history] = await Promise.all([
+    fetchFlowOrderRows(flow, { limit: 20000 }),
+    flow.from("flow_stages").select("id, is_final"),
+    flow.from("flow_item_history").select("item_id, to_stage_id").gte("changed_at", startUtc).lt("changed_at", endUtc),
   ]);
-  const deliveredToday = (delivered.data || []).map(toItem);
-  const overdueRows = (overdue.data || []).map(toItem);
+  const finalStages = new Set<string>(((stages.data ?? []) as { id: string; is_final: boolean }[]).filter((x) => x.is_final).map((x) => x.id));
+  const finishedIds = new Set<string>(((history.data ?? []) as { item_id: string; to_stage_id: string }[]).filter((h) => finalStages.has(h.to_stage_id)).map((h) => h.item_id));
+  const open = items.filter((i) => !i.isFinal);
+  const due = open.filter((i) => i.delivery_date === date);
+  const overdueAll = isToday ? open.filter((i) => i.delivery_date && i.delivery_date < date).sort((a, b) => (a.delivery_date as string).localeCompare(b.delivery_date as string)) : [];
+  const deliveredToday = items.filter((i) => finishedIds.has(i.itemId)).map(toItem);
   return {
-    dueToday: (due.data || []).map(toItem),
-    overdue: overdueRows,
-    overdueTotalCount: overdueCount.count ?? overdueRows.length,
+    dueToday: due.map(toItem),
+    overdue: overdueAll.slice(0, 50).map(toItem),
+    overdueTotalCount: overdueAll.length,
     deliveredToday,
     unpaidOnDeliveredToday: deliveredToday.reduce((s, o) => s + Math.max(0, o.balance || 0), 0),
   };
@@ -280,12 +277,12 @@ export async function rangeTotals(db: SupabaseClient<Database>, from: string, to
   const [inv, pay, opay, exp, bills, cn, vc, orders] = await Promise.all([
     fetchAll((a, b) => win(db.from("sales_invoices").select("total, doc_status, created_at")).range(a, b)),
     fetchAll((a, b) => win(db.from("sales_payments").select("amount, method, created_at")).range(a, b)),
-    fetchAll((a, b) => win(db.from("order_payments").select("amount, method, created_at")).range(a, b)),
+    flowPaymentsIn(db, startUtc, endUtc).then((r) => r.data),
     fetchAll((a, b) => win(db.from("expenses").select("amount, created_at")).range(a, b)),
     fetchAll((a, b) => win(db.from("purchase_bills").select("total, created_at")).range(a, b)),
     fetchAll((a, b) => win(db.from("sales_credit_notes").select("total, created_at")).range(a, b)),
     fetchAll((a, b) => win(db.from("vendor_credits").select("total, created_at")).range(a, b)),
-    fetchAll((a, b) => win(db.from("orders").select("total, created_at")).range(a, b)),
+    flowItemsCreatedIn(db, startUtc, endUtc).then((r) => r.data),
   ]);
 
   const days = new Map<string, RangeDay>();
@@ -320,23 +317,12 @@ export async function rangeTotals(db: SupabaseClient<Database>, from: string, to
 /** Orders with money still owed whose delivery date has arrived (due on or before `date`) —
  *  the "chase these today" list. Oldest first; the total covers up to 200 such orders. */
 export async function buildCollections(db: SupabaseClient<Database>, date: string): Promise<Collections> {
-  const { data } = await db
-    .from("orders")
-    .select("id, name, mobile, balance, status, delivery_date")
-    .gt("balance", 0)
-    .lte("delivery_date", date)
-    .order("delivery_date")
-    .limit(200);
-  const rows = data || [];
+  const rows = (await fetchFlowOrderRows(asFlowDb(db), { limit: 20000 }))
+    .filter((i) => i.balance > 0 && i.delivery_date && i.delivery_date <= date)
+    .sort((a, b) => (a.delivery_date as string).localeCompare(b.delivery_date as string))
+    .slice(0, 200);
   return {
-    items: rows.slice(0, 15).map((o) => ({
-      orderId: o.id,
-      customerName: o.name,
-      mobile: o.mobile,
-      deliveryDate: o.delivery_date,
-      balance: o.balance,
-      status: o.status === "trial" ? "ready" : o.status,
-    })),
+    items: rows.slice(0, 15).map((o) => ({ orderId: o.id, customerName: o.name, mobile: o.mobile, deliveryDate: o.delivery_date as string, balance: o.balance, status: o.stage })),
     totalDue: rows.reduce((s, o) => s + (o.balance || 0), 0),
     count: rows.length,
   };
@@ -368,13 +354,12 @@ export async function getClosingHistory(db: SupabaseClient<Database>, today: str
  *  used by the evening cron so it doesn't repeat the whole Day Book route. */
 export async function buildSummaryInput(db: SupabaseClient<Database>, date: string) {
   const { startUtc, endUtc } = istDayBoundsUtc(date);
-  const [totals, cashAndMethods, ordersCount, stageRows] = await Promise.all([
+  const [totals, cashAndMethods, ordersCount] = await Promise.all([
     quickTotals(db, date),
     computeCashAndMethods(db, date),
-    db.from("orders").select("id", { count: "exact", head: true }).gte("created_at", startUtc).lt("created_at", endUtc),
-    db.from("activity_log").select("order_id, action").not("order_id", "is", null).gte("created_at", startUtc).lt("created_at", endUtc),
+    flowItemsCreatedIn(db, startUtc, endUtc),
   ]);
-  const deliveries = await buildDeliveryBoard(db, date, stageRows.data || []);
+  const deliveries = await buildDeliveryBoard(db, date);
   return {
     date,
     sales: totals.sales,
@@ -385,7 +370,7 @@ export async function buildSummaryInput(db: SupabaseClient<Database>, date: stri
     split: cashAndMethods.split,
     cash: cashAndMethods.cash,
     closing: cashAndMethods.closing,
-    ordersCreated: ordersCount.count || 0,
+    ordersCreated: ordersCount.data.length,
     deliveredToday: deliveries.deliveredToday.length,
     dueToday: deliveries.dueToday.length,
     overdue: deliveries.overdue.length,

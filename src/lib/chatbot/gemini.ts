@@ -74,7 +74,7 @@ function parseJsonResponse<T>(text: string): T {
 }
 
 const BRIEFING_SYSTEM_PROMPT = `You are a friendly, precise business assistant writing a short daily briefing for the
-owner of an Indian tailoring shop + product sales business. You'll be given a JSON summary of
+owner of an business (Business Flow orders + product sales). You'll be given a JSON summary of
 today's key numbers. Turn it into 3-5 short sentences (or a tight bulleted list) highlighting
 what needs attention today — overdue balances, low stock, orders at risk of missing their delivery date (ordersAtRisk), lead follow-ups due (leadFollowUpsDue), open leads gone quiet for a week (quietLeads), and today's activity so far.
 
@@ -99,8 +99,8 @@ export async function generateBriefing(summary: unknown): Promise<string> {
   return response.text?.trim() || "Couldn't generate today's briefing — try again shortly.";
 }
 
-const CONCIERGE_SYSTEM_PROMPT = `You are a WhatsApp assistant for an Indian tailoring shop, replying directly to ONE
-customer about their OWN stitching orders only. You will be given their message and a JSON list
+const CONCIERGE_SYSTEM_PROMPT = `You are a WhatsApp assistant for an business, replying directly to ONE
+customer about their OWN orders only. You will be given their message and a JSON list
 of their own recent orders (already filtered to just them by their WhatsApp number — never
 imply or mention anything about any other customer).
 
@@ -141,7 +141,7 @@ export async function generateConciergeReply(question: string, orders: unknown[]
 }
 
 const MEASUREMENT_EXTRACTION_PROMPT = `You are reading a photo of a handwritten or printed tailoring measurement chart for an
-Indian tailoring shop. Extract numeric values for exactly these fields:
+business. Extract numeric values for exactly these fields:
 {{FIELDS}}
 
 Rules:
@@ -188,7 +188,7 @@ export async function extractMeasurementsFromImage(imageDataUrl: string, fieldLa
   }
 }
 
-const VOICE_NOTE_TRANSCRIPTION_PROMPT = `Transcribe this voice note from an Indian tailoring shop. It may be in English, Hindi, or a
+const VOICE_NOTE_TRANSCRIPTION_PROMPT = `Transcribe this voice note from an business. It may be in English, Hindi, or a
 mix (Hinglish) — transcribe it in whatever language/script it's actually spoken in (Hindi in
 Devanagari, Hinglish in Roman script), don't translate it. Output ONLY the transcription itself
 — no preamble, no "Here is the transcription," no quotes around it. If the audio is silent or

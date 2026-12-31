@@ -1,3 +1,4 @@
+import { asFlowDb, fetchFlowOrderRows } from "@/lib/flow-db";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { istDateString } from "@/lib/ist-date";
@@ -29,8 +30,8 @@ export async function buildShopSnapshot(serviceClient: SupabaseClient<Database>,
   const lyFrom = addDaysIso(today, -365 - Math.round(windowDays / 3));
   const lyTo = addDaysIso(today, -365 + Math.round((windowDays * 2) / 3));
   const [recent, lastYear, invoices] = await Promise.all([
-    serviceClient.from("orders").select("garments").gte("in_date", from).limit(3000),
-    serviceClient.from("orders").select("garments").gte("in_date", lyFrom).lte("in_date", lyTo).limit(3000),
+    fetchFlowOrderRows(asFlowDb(serviceClient), { limit: 6000 }).then((rows) => ({ data: rows.filter((r) => r.in_date >= from).map((r) => ({ garments: [{ type: r.title }] as unknown })) })),
+    fetchFlowOrderRows(asFlowDb(serviceClient), { limit: 6000 }).then((rows) => ({ data: rows.filter((r) => r.in_date >= lyFrom && r.in_date <= lyTo).map((r) => ({ garments: [{ type: r.title }] as unknown })) })),
     serviceClient.from("sales_invoices").select("items").gte("invoice_date", from).neq("doc_status", "draft").limit(2000),
   ]);
   const productQty = new Map<string, number>();

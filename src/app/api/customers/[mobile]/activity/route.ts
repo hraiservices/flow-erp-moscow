@@ -45,8 +45,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ mobi
   const page = Math.max(0, parseInt(url.searchParams.get("page") || "0", 10) || 0);
   const fetchLimit = (page + 1) * PAGE_SIZE;
 
-  const { data: orderRows } = await db.from("orders").select("id").eq("mobile", mobile);
-  const orderIds = (orderRows || []).map((o) => o.id);
+  const orderIds: string[] = [];
 
   type ActivityRow = { id: number; action: string; user_name: string | null; created_at: string };
   let activityRows: ActivityRow[] = [];

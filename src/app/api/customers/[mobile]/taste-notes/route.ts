@@ -1,3 +1,4 @@
+import { asFlowDb, fetchFlowOrderRows } from "@/lib/flow-db";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -59,7 +60,7 @@ export async function POST(_request: Request, { params }: Ctx) {
   const existing = (await readNotes(serviceClient, mobile)).notes;
 
   const [{ data: orders }, { data: leads }] = await Promise.all([
-    serviceClient.from("orders").select("id, in_date, garments, special").eq("mobile", mobile).order("created_at", { ascending: false }).limit(40),
+    fetchFlowOrderRows(asFlowDb(serviceClient), { mobile, limit: 40 }).then((rows) => ({ data: rows.map((r) => ({ id: r.id, in_date: r.in_date, garments: [{ type: r.title }] as unknown, special: "" })) })),
     serviceClient.from("leads").select("id").eq("mobile", mobile).limit(10),
   ]);
   const leadIds = (leads || []).map((l) => l.id);
