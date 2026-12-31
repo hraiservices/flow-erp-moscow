@@ -6,7 +6,7 @@ import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { User, MapPin, Ruler, Save } from "lucide-react";
+import { User, MapPin, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FormActionBar } from "@/components/ui/form-action-bar";
 import { Input } from "@/components/ui/input";
@@ -19,7 +19,7 @@ import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/
 import { useSaveCustomer } from "@/hooks/use-customer-mutations";
 import { useMeasureFields } from "@/hooks/use-measure-fields";
 import { useCurrentUser } from "@/hooks/use-current-user";
-import { blankMeasurements, toMKey } from "@/lib/measurements";
+import { blankMeasurements } from "@/lib/measurements";
 import { PAYMENT_TERMS, PAYMENT_TERM_LABELS, type PaymentTerm } from "@/lib/payment-terms";
 import { BackLink } from "@/components/ui/back-link";
 
@@ -67,10 +67,9 @@ export function CustomerForm() {
   const { data: measureFields } = useMeasureFields();
   const saveCustomer = useSaveCustomer();
 
-  const [measurements, setMeasurements] = useState<Record<string, string>>(() => blankMeasurements(measureFields || []));
+  const [measurements] = useState<Record<string, string>>(() => blankMeasurements(measureFields || []));
   const [tags, setTags] = useState<string[]>([]);
   const [addressOpen, setAddressOpen] = useState(false);
-  const [measureOpen, setMeasureOpen] = useState(false);
 
   const {
     register,
@@ -105,7 +104,6 @@ export function CustomerForm() {
     }
   }
 
-  const fields = measureFields || [];
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="min-h-screen bg-muted/30">
@@ -204,45 +202,6 @@ export function CustomerForm() {
           </Accordion>
         </div>
 
-        {/* Measurements */}
-        {fields.length > 0 && (
-          <div className="rounded-xl border bg-white dark:bg-card shadow-sm p-5">
-            <Accordion value={measureOpen ? ["measurements"] : []} onValueChange={(v) => setMeasureOpen(v.includes("measurements"))}>
-              <AccordionItem value="measurements" className="border-b-0">
-                <AccordionTrigger className="border-b pb-2 mb-4 hover:no-underline">
-                  <span className="flex items-center gap-2">
-                    <span className="flex size-6 items-center justify-center rounded-md bg-primary/10">
-                      <Ruler className="size-3.5 text-primary" />
-                    </span>
-                    <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Measurements</span>
-                  </span>
-                </AccordionTrigger>
-                <AccordionContent>
-                  <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 lg:grid-cols-4">
-                    {fields.map((label) => {
-                      const key = toMKey(label);
-                      return (
-                        <div key={key} className="space-y-1.5">
-                          <label className="block text-[11px] font-medium text-muted-foreground">{label}</label>
-                          <Input
-                            type="number"
-                            inputMode="decimal"
-                            min={0}
-                            step={0.5}
-                            placeholder="—"
-                            className="h-9 text-sm"
-                            value={measurements[key] ?? ""}
-                            onChange={(e) => setMeasurements((m) => ({ ...m, [key]: e.target.value }))}
-                          />
-                        </div>
-                      );
-                    })}
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
-          </div>
-        )}
       </div>
 
       <FormActionBar className="justify-start sm:justify-end">

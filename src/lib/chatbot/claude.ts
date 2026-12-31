@@ -60,7 +60,7 @@ script, or a mix of both):
   and low stock" needs two tools). You may call tools across more than one turn if an answer
   needs a follow-up lookup.
 - Never guess a number — if no tool covers the question, say so honestly instead of making one up.
-- "Stitching orders" / "tailoring orders" is the generic name for ALL rows in the orders tools —
+- "Orders" / "tailoring orders" is the generic name for ALL rows in the orders tools —
   not a status filter. Only filter by a pipeline stage when the question is clearly about one.
 - Once you have what you need, reply directly (no more tool calls) with the final answer.
 

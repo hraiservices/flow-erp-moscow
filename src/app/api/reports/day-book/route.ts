@@ -242,7 +242,7 @@ export async function GET(request: Request) {
   // off by e.g. the regex-extracted order-payment amounts in buildOrderActivityLogEntries.
   const salesTotal = (invoicesRes.data || []).filter((i) => i.doc_status !== "draft").reduce((s, i) => s + i.total, 0);
   // "Payments Received" covers cash collected across BOTH revenue streams — sales_payments
-  // (retail invoices) and order_payments (stitching orders), summed straight from real columns
+  // (retail invoices) and order_payments (orders), summed straight from real columns
   // on both sides now, so this can never diverge from what the timeline above shows for the day.
   const orderPaymentsTotal = (orderPaymentsRes.data || []).reduce((s, p) => s + p.amount, 0);
   const paymentsTotal = (paymentsRes.data || []).reduce((s, p) => s + p.amount, 0) + orderPaymentsTotal;
@@ -304,7 +304,7 @@ export async function GET(request: Request) {
   });
 
   const totals = {
-    // Total billed = stitching orders created + non-draft retail invoices. Unlike profit, it
+    // Total billed = orders created + non-draft retail invoices. Unlike profit, it
     // carries no cost data, so it's safe for every viewReports holder (not just admins).
     totalBilled: stitchingRevenue + salesTotal,
     sales: salesTotal,
@@ -315,9 +315,9 @@ export async function GET(request: Request) {
     profit,
     // Profit folds in stitching-order economics (see the formula above) that the Sales/Expenses
     // tiles never show on their own — Sales is retail invoices only, and none of Purchases/
-    // Expenses cover a stitching order's fabric/other/tailor-payable cost or completed-work-order
+    // Expenses cover an order order's fabric/other/tailor-payable cost or completed-work-order
     // labor. Without these three exposed, Profit looks disconnected from every other number on
-    // the page (e.g. Sales ₽0 with a positive Profit, from stitching orders created today).
+    // the page (e.g. Sales ₽0 with a positive Profit, from orders created today).
     // Same fields Combined P&L already shows (stitchingRevenue/stitchingCost/laborCost) so the
     // two screens reconcile the same way.
     stitchingRevenue,

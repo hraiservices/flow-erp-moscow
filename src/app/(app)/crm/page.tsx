@@ -140,7 +140,7 @@ function CrmContent() {
 
   // Sales invoices grouped by customer mobile (same join key as segments below) — feeds both
   // the segment computation and each customer's Product Sales Due, so cards/list/table always
-  // show the same combined (stitching + sales) balance the customer profile page shows.
+  // show the same combined (orders + sales) balance the customer profile page shows.
   const invoicesByMobile = useMemo(() => {
     const map = new Map<string, SalesInvoiceWithBalance[]>();
     if (!allInvoices) return map;
@@ -537,7 +537,7 @@ function CrmContent() {
                 />
                 {outstanding > 0 && (
                   <>
-                    <MobileRecordRow label="Stitch Due" value={inr(stitchDue)} />
+                    <MobileRecordRow label="Order Due" value={inr(stitchDue)} />
                     <MobileRecordRow label="Sales Due" value={inr(salesDue)} />
                   </>
                 )}

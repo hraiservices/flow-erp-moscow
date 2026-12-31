@@ -26,7 +26,7 @@ export function buildSupportWhatsAppHref(shopName?: string): string {
 const QUICK_QUESTIONS = [
   "Aaj pending orders kya hain?",
   "Overdue orders dikhao",
-  "Is mahine ka revenue kitna hai?",
+  "What is this month's revenue?",
   "Aaj delivery waale orders?",
 ];
 

@@ -10,7 +10,7 @@ import type { Product } from "@/lib/types";
 
 /**
  * "Purchase History & Preferences" — Phase 2 of Customer Purchase Intelligence.
- * Computed live from sales_invoices (ready-made retail sales only — stitching orders are a
+ * Computed live from sales_invoices (ready-made retail sales only — orders are a
  * separate concept, see the agreed feature scope). Renders nothing for customers with no
  * retail purchases, so it doesn't clutter profiles for stitching-only customers.
  */

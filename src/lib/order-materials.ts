@@ -1,5 +1,5 @@
 /**
- * Raw-material tracking for a stitching order — the lining, buttons, thread reels etc. the shop buys for it.
+ * Raw-material tracking for an order order — the lining, buttons, thread reels etc. the shop buys for it.
  * `materials` lists only the items this order NEEDS; each is either still awaited or received. An order with no
  * items is "untracked" (every order from before this existed, and orders that need no bought material).
  */

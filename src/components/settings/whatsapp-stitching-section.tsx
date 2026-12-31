@@ -42,7 +42,7 @@ export function WhatsAppStitchingSection() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-sm">Stitching order WhatsApp templates</CardTitle>
+        <CardTitle className="text-sm">Order WhatsApp templates</CardTitle>
       </CardHeader>
       <CardContent className="space-y-5">
         <div className="flex flex-wrap gap-1.5">

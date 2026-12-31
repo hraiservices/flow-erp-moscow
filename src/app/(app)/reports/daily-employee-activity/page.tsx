@@ -81,7 +81,7 @@ export default function DailyEmployeeActivityPage() {
     Employee: r.employee.name,
     "Days Checked Out": r.daysCheckedOut,
     "Hours Worked": r.hoursWorked,
-    "Notes Submitted": r.isTailor ? "N/A (tailor)" : `${r.daysWithNote}/${r.daysCheckedOut}`,
+    "Notes Submitted": r.isTailor ? "N/A" : `${r.daysWithNote}/${r.daysCheckedOut}`,
     "Latest Note": r.latestNote,
   }));
 
@@ -147,7 +147,7 @@ export default function DailyEmployeeActivityPage() {
                     <Td align="right">{r.hoursWorked > 0 ? `${r.hoursWorked}h` : "—"}</Td>
                     <Td>
                       {r.isTailor ? (
-                        <span className="text-muted-foreground">N/A (tailor)</span>
+                        <span className="text-muted-foreground">N/A</span>
                       ) : (
                         <span className={r.daysWithNote < r.daysCheckedOut ? "font-medium text-red-600 dark:text-red-400" : ""}>
                           {r.daysWithNote}/{r.daysCheckedOut}

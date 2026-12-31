@@ -248,12 +248,6 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
                 <p className="font-semibold">{lead.budgetMin > 0 && lead.budgetMax > 0 ? `${inr(lead.budgetMin)} – ${inr(lead.budgetMax)}` : lead.budgetMax > 0 ? `Up to ${inr(lead.budgetMax)}` : `From ${inr(lead.budgetMin)}`}</p>
               </div>
             )}
-            {lead.measurements && (
-              <div className="col-span-2">
-                <p className="text-xs text-muted-foreground">Measurements / sizes</p>
-                <p className="whitespace-pre-wrap">{lead.measurements}</p>
-              </div>
-            )}
           </div>
         )}
         {lead.notes && <p className="whitespace-pre-wrap text-sm text-red-600 dark:text-red-400">{lead.notes}</p>}

@@ -74,7 +74,7 @@ export function LeadAiCard({ lead, canEdit }: { lead: LeadDto; canEdit: boolean 
       {quote.data && (
         <div className="space-y-1.5 rounded-lg bg-card p-3 text-sm">
           {quote.data.items.length === 0 ? (
-            <p className="text-muted-foreground">Not enough detail to suggest a quote yet — add the outfit and number of pieces to the lead.</p>
+            <p className="text-muted-foreground">Not enough detail to suggest a quote yet — add what they want and the quantity to the lead.</p>
           ) : (
             <>
               {quote.data.items.map((i, k) => (

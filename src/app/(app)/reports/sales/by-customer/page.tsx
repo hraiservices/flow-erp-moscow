@@ -61,7 +61,7 @@ export default function SalesByCustomerPage() {
   return (
     <ReportShell
       title="Sales by Customer"
-      description="Revenue ranked by customer, combining Stitching Orders and Product Sales."
+      description="Revenue ranked by customer, combining Orders and Product Sales."
       actions={
         <ReportActionsMenu
           rows={sortedRows.map((r) => ({ Customer: r.customerName, Mobile: r.customerMobile, Transactions: r.count, Billed: r.billed, Paid: r.paid, Balance: r.balance }))}

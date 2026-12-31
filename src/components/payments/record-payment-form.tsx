@@ -397,7 +397,7 @@ export function RecordPaymentForm({ initialMobile }: { initialMobile?: string })
             <p className="flex items-center gap-1.5 text-sm font-medium">
               <Percent className="size-3.5 text-amber-600 dark:text-amber-400" /> Discount
             </p>
-            <p className="text-xs text-muted-foreground">A write-off applied against stitching orders — not cash received, settles balance the same way. Invoices aren&apos;t eligible.</p>
+            <p className="text-xs text-muted-foreground">A write-off applied against orders — not cash received, settles balance the same way. Invoices aren&apos;t eligible.</p>
           </div>
           <div className="ml-auto flex items-center gap-2">
             <NumberInput min={0} value={discountAmount} onChange={setDiscountPool} className="h-9 w-28" />

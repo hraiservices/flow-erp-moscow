@@ -176,7 +176,7 @@ function TailorOrderList({ label, icon: Icon, orders }: { label: string; icon: t
 const STAGE_STEPS: { key: "receivedToCutting" | "cuttingToStitching" | "stitchingToFinishing" | "finishingToReady"; label: string; icon: typeof Scissors }[] = [
   { key: "receivedToCutting", label: "Received → Cutting", icon: Scissors },
   { key: "cuttingToStitching", label: "Cutting → Stitching", icon: Scissors },
-  { key: "stitchingToFinishing", label: "Stitching → Finishing", icon: CheckCircle2 },
+  { key: "stitchingToFinishing", label: "Stage progress", icon: CheckCircle2 },
   { key: "finishingToReady", label: "Finishing → Ready", icon: PackageCheck },
 ];
 
@@ -442,8 +442,8 @@ export default function DayBookPage() {
         { name: "Refunds", value: data.totals.refunds, color: "#a855f7" },
         ...(canViewProfit
           ? [
-              { name: "Stitching Rev", value: data.totals.stitchingRevenue, color: "#0ea5e9" },
-              { name: "Stitching Cost", value: data.totals.stitchingCost, color: "#ef4444" },
+              { name: "Order Rev", value: data.totals.stitchingRevenue, color: "#0ea5e9" },
+              { name: "Order Cost", value: data.totals.stitchingCost, color: "#ef4444" },
               { name: "Profit", value: data.totals.profit, color: data.totals.profit >= 0 ? "#059669" : "#ef4444" },
             ]
           : []),
@@ -667,11 +667,11 @@ export default function DayBookPage() {
 
           {/* Profit above folds in stitching-order revenue/cost that Sales/Expenses never
               show (Sales is retail invoices only) — these two make it traceable back to the
-              stitching orders created/costed today, same fields Combined P&L already shows. */}
+              orders created/costed today, same fields Combined P&L already shows. */}
           {canViewProfit && (data.totals.stitchingRevenue > 0 || data.totals.stitchingCost > 0) && (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-              <StatCard label="Stitching Revenue" value={inr(data.totals.stitchingRevenue)} icon={Scissors} tone="default" />
-              <StatCard label="Stitching Cost" value={inr(data.totals.stitchingCost)} icon={WalletDuotoneIcon} tone="danger" />
+              <StatCard label="Order Revenue" value={inr(data.totals.stitchingRevenue)} icon={Scissors} tone="default" />
+              <StatCard label="Order Cost" value={inr(data.totals.stitchingCost)} icon={WalletDuotoneIcon} tone="danger" />
               {data.totals.laborCost > 0 && <StatCard label="Mfg Labor" value={inr(data.totals.laborCost)} icon={WalletDuotoneIcon} tone="danger" />}
               {data.totals.salariesCost > 0 && <StatCard label="Salaries" value={inr(data.totals.salariesCost)} icon={WalletDuotoneIcon} tone="danger" />}
             </div>

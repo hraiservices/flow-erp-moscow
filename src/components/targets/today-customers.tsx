@@ -54,10 +54,10 @@ export function OccasionsCard({ today, canEdit }: { today: string; canEdit: bool
   const { data = [] } = useUpcomingOccasions(today, canEdit);
   const { data: shop } = useShopSettings();
   if (!canEdit || data.length === 0) return null;
-  const sn = shop?.name || "our boutique";
+  const sn = shop?.name || "our business";
   const greeting = (o: (typeof data)[number]) =>
     o.kind === "birthday"
-      ? `Happy Birthday ${first(o.name)}! 🎂 Wishing you a wonderful year ahead, from all of us at ${sn}. Treat yourself to a new outfit — we'd love to stitch it for you!`
+      ? `Happy Birthday ${first(o.name)}! 🎂 Wishing you a wonderful year ahead, from all of us at ${sn}. Treat yourself — we'd love to stitch it for you!`
       : `Happy Anniversary ${first(o.name)}! 💐 Wishing you both many happy years together, from all of us at ${sn}. We'd love to dress you for the celebration!`;
   return (
     <Collapsible icon={Cake} title={`${data.length} birthday${data.length === 1 ? "" : "s"} / anniversar${data.length === 1 ? "y" : "ies"} this week`} tone="border-pink-200 bg-pink-50/60 text-pink-800 dark:border-pink-500/30 dark:bg-pink-500/5 dark:text-pink-300">
@@ -133,7 +133,7 @@ export function ReviewRequestCard({ today, canEdit }: { today: string; canEdit: 
       /* private mode — it just reappears next time */
     }
   };
-  const msg = (name: string) => `Hi ${first(name)}! Thank you for choosing ${shop?.name || "us"} 🙏 If you loved your outfit, a quick Google review means a lot to a small business like ours: ${link}`;
+  const msg = (name: string) => `Hi ${first(name)}! Thank you for choosing ${shop?.name || "us"} 🙏 If you were happy with your order, a quick Google review means a lot to a small business like ours: ${link}`;
   return (
     <Collapsible icon={Star} title={`${rows.length} recent ${rows.length === 1 ? "customer" : "customers"} to ask for a review`} tone="border-yellow-200 bg-yellow-50/60 text-yellow-800 dark:border-yellow-500/30 dark:bg-yellow-500/5 dark:text-yellow-300">
       {rows.slice(0, 12).map((r) => (

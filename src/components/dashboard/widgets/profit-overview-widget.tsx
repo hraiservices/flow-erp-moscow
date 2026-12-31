@@ -109,14 +109,14 @@ export function ProfitOverviewWidget() {
       </div>
 
       <div className="flex flex-wrap gap-x-6 gap-y-3">
-        <MoneyStat label="Stitching Revenue" value={stitchingRevenueTotal} color="var(--color-foreground)" />
+        <MoneyStat label="Order Revenue" value={stitchingRevenueTotal} color="var(--color-foreground)" />
         <MoneyStat label="Sales Revenue" value={salesRevenueTotal} color="var(--color-foreground)" />
         <MoneyStat label="Expenses" value={totals.cost} color="#f97316" />
         <MoneyStat label="Profit" value={totals.profit} color={totals.profit >= 0 ? "#10b981" : "#ef4444"} />
       </div>
 
       <div className="mb-1 flex flex-wrap items-center gap-4">
-        <LegendDot color="#0ea5e9" label="Stitching Revenue" />
+        <LegendDot color="#0ea5e9" label="Order Revenue" />
         <LegendDot color="#8b5cf6" label="Sales Revenue" />
         <LegendDot color="#f97316" label="Expenses" />
         <LegendDot color="#10b981" label="Profit" />

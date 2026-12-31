@@ -39,7 +39,7 @@ const STEPS: Step[] = [
     id: "product",
     icon: Package,
     title: "Add your first product",
-    description: "Products you sell off the shelf (not stitched to order) — used for sales invoices and inventory.",
+    description: "Products you sell off the shelf (not made to order) — used for sales invoices and inventory.",
     actionLabel: "Add product",
   },
   {

@@ -137,7 +137,7 @@ export function CustomerStatementDocument({
           </View>
           <View style={styles.summaryCell}>
             <Text style={[styles.summaryValue, { fontFamily: bold }]}>{money(stitchBalance)}</Text>
-            <Text style={styles.summaryLabel}>Stitch Due</Text>
+            <Text style={styles.summaryLabel}>Order Due</Text>
           </View>
           <View style={styles.summaryCell}>
             <Text style={[styles.summaryValue, { fontFamily: bold }]}>{money(retailBalance)}</Text>

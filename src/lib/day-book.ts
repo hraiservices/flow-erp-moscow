@@ -303,7 +303,7 @@ export function buildVendorCreditEntries(rows: VendorCreditRow[], vendorByIdMap:
   }));
 }
 
-// ── Stitching orders ─────────────────────────────────────────────────────
+// ── Orders ─────────────────────────────────────────────────────
 
 interface OrderRow {
   id: string;
@@ -684,7 +684,7 @@ interface StageChangeOrder {
   garments: { tailor?: string; payableAmount?: number; no?: number }[];
 }
 
-/** "Stage changed: Cutting → Stitching for X" / "Stitching → Finishing for X" / "Finishing →
+/** "Stage changed: Cutting → Stitching for X" / "Stage progress for X" / "Finishing →
  *  Ready for X" — same STAGE_META labels advance-stage/route.ts and set-stage/route.ts both
  *  build the logged line from, so these match regardless of which route triggered the change. */
 const RECEIVED_TO_CUTTING = `Stage changed: ${STAGE_META.received.label} → ${STAGE_META.cutting.label} for`;

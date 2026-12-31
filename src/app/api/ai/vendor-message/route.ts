@@ -24,7 +24,7 @@ export async function POST(request: Request) {
     const text = await aiText(
       serviceClient,
       "forecast",
-      `${SHOP_VOICE}\nWrite a short, polite WhatsApp message from a boutique to a fabric/material supplier asking for their best rate and earliest delivery date for the listed items${d.festival ? `, because the ${d.festival} season is coming` : ""}. List each item with its quantity and unit on its own line. Do not invent prices or dates. Under 90 words. Output only the message.`,
+      `${SHOP_VOICE}\nWrite a short, polite WhatsApp message from a business to a fabric/material supplier asking for their best rate and earliest delivery date for the listed items${d.festival ? `, because the ${d.festival} season is coming` : ""}. List each item with its quantity and unit on its own line. Do not invent prices or dates. Under 90 words. Output only the message.`,
       [{ text: d.items.map((i) => `${i.name}: ${i.qty} ${i.unit}`).join("\n") }],
       user.email
     );

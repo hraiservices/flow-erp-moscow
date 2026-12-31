@@ -228,7 +228,7 @@ export function ProactiveWhatsAppSection() {
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-xs text-muted-foreground">
-          Auto-sends the same balance-due reminder the Customer Balances report&apos;s manual WhatsApp button already builds, once a stitching order or
+          Auto-sends the same balance-due reminder the Customer Balances report&apos;s manual WhatsApp button already builds, once an order order or
           sales invoice is overdue by at least this many days. Checks &quot;Don&apos;t WhatsApp this customer&quot; and won&apos;t remind the same
           customer twice within the cooldown window. Needs a separate Meta-approved template with exactly 2 body parameters, in order: customer name,
           amount due.

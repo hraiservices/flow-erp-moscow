@@ -60,7 +60,7 @@ export function AiCopilotConnectionSection() {
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-xs text-muted-foreground">
-          The daily briefing, WhatsApp order-status replies, voice-note transcription, and measurement-photo reading run on a free Google Gemini API key.
+          The daily briefing, WhatsApp order-status replies, voice-note transcription run on a free Google Gemini API key.
           Get one at <span className="font-medium">aistudio.google.com/apikey</span> and paste it below.
         </p>
 

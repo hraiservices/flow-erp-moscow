@@ -6,7 +6,7 @@ import { ExpenseCategoriesSection } from "@/components/settings/expense-categori
 
 export default function Page() {
   return (
-    <SettingsPage title="Stitching Expense Categories" description="Lining, thread, buttons, and other per-order production costs">
+    <SettingsPage title="Order Expense Categories" description="Materials and other per-order costs">
       <SettingsGuard allow={({ canManageShop }) => canManageShop}>
         <ExpenseCategoriesSection />
       </SettingsGuard>

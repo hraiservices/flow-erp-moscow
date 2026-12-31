@@ -352,7 +352,7 @@ export const ROLE_OPTIONS: [Role, string][] = [
   ["admin", "Admin"],
   ["manager", "Manager"],
   ["sales", "Sales Staff"],
-  ["tailor", "Tailor"],
+  ["tailor", "Staff"],
 ];
 
 /** "admin" -> "Admin", falling back to the raw value for a role string that isn't one of the

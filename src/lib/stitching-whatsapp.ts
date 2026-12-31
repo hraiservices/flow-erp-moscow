@@ -1,4 +1,4 @@
-// Editable WhatsApp templates for stitching orders — mirrors sales-whatsapp.ts. Previously
+// Editable WhatsApp templates for orders — mirrors sales-whatsapp.ts. Previously
 // hardcoded in business-rules.ts; now stored in app_settings and editable from Settings so a
 // shop can customize wording, same as Sales WhatsApp templates.
 import type { WhatsAppMessageType } from "@/lib/business-rules";

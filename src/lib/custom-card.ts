@@ -21,7 +21,7 @@ export interface DataSourceMeta {
 export const DATA_SOURCES: Record<CustomDataSourceKey, DataSourceMeta> = {
   orders: {
     key: "orders",
-    label: "Stitching Orders",
+    label: "Orders",
     linkTo: "/orders",
     fields: [
       { key: "total", label: "Total", type: "number" },

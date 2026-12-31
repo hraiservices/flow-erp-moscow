@@ -95,7 +95,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ mobile: 
   const allTransactions = buildCustomerTransactions(orders, invoices);
   const transactions: LedgerTransaction[] = allTransactions.filter((t) => {
     if (typeFilter !== "all" && t.type !== typeFilter) return false;
-    // Delivery date only exists for stitching orders — a retail row (no equivalent field) falls
+    // Delivery date only exists for orders — a retail row (no equivalent field) falls
     // back to its own document date rather than being silently excluded from the range.
     const filterDate = dateField === "delivery" ? t.deliveryDate || t.date : t.date;
     if (from && filterDate < from) return false;
@@ -104,7 +104,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ mobile: 
   });
 
   const filterParts = [
-    typeFilter === "all" ? null : typeFilter === "stitching" ? "Stitching Orders only" : "Product Sales only",
+    typeFilter === "all" ? null : typeFilter === "stitching" ? "Orders only" : "Product Sales only",
     from || to ? `By ${dateField} date: ${from ? fmtDate(from) : "Start"} to ${to ? fmtDate(to) : "Today"}` : "All time",
   ];
   const filterLabel = filterParts.filter(Boolean).join(" · ");

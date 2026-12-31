@@ -35,7 +35,7 @@ const TYPE_LABEL: Record<"stitching" | "retail", string> = {
 };
 
 /**
- * Combined Stitching Orders + Product Sales statement for one customer — the answer to
+ * Combined Orders + Product Sales statement for one customer — the answer to
  * "these are two separate modules, but I need one document that shows both together."
  * Document-level rows (one per order/invoice), not per individual payment — see the doc
  * comment on buildCustomerTransactions() for why.
@@ -65,7 +65,7 @@ export default function CustomerStatementPage({ params }: { params: Promise<{ mo
   const filtered = useMemo(() => {
     return allTransactions.filter((t) => {
       if (typeFilter !== "all" && t.type !== typeFilter) return false;
-      // Delivery date only exists for stitching orders — a retail row (no equivalent field)
+      // Delivery date only exists for orders — a retail row (no equivalent field)
       // falls back to its own document date rather than being silently excluded from the range.
       const filterDate = dateField === "delivery" ? t.deliveryDate || t.date : t.date;
       if (from && filterDate < from) return false;
@@ -156,7 +156,7 @@ export default function CustomerStatementPage({ params }: { params: Promise<{ mo
                 typeFilter === v ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
             >
-              {v === "all" ? "All" : v === "stitching" ? "Stitching Orders" : "Product Sales"}
+              {v === "all" ? "All" : v === "stitching" ? "Orders" : "Product Sales"}
             </button>
           ))}
         </div>
@@ -233,7 +233,7 @@ export default function CustomerStatementPage({ params }: { params: Promise<{ mo
           </div>
           <div className="bg-card p-3 text-center">
             <p className="text-sm font-semibold tabular-nums sm:text-base">{inr(summary.stitchBalance)}</p>
-            <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Stitch Due</p>
+            <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Order Due</p>
           </div>
           <div className="bg-card p-3 text-center">
             <p className="text-sm font-semibold tabular-nums sm:text-base">{inr(summary.retailBalance)}</p>

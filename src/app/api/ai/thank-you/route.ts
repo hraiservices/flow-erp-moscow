@@ -33,8 +33,8 @@ export async function POST(request: Request) {
     const drafted = await aiText(
       db,
       "thanks",
-      `${SHOP_VOICE}\nWrite ONE WhatsApp thank-you from ${shop.name || "the boutique"} to a customer who just collected their order. Start with "Hi ${first}!". Mention the outfit naturally (${garments.join(", ") || "their outfit"}), say you hope they love it, and invite them to come back for their next occasion.${link ? ` Gently ask for a quick Google review and include the exact text {link} where the link goes.` : " Do not mention reviews or links."} Under 55 words, one or two emojis at most. Never invent offers, prices or dates. Output only the message.`,
-      [{ text: `Customer: ${order.name}\nOutfit: ${garments.join(", ") || "not listed"}` }],
+      `${SHOP_VOICE}\nWrite ONE WhatsApp thank-you from ${shop.name || "the business"} to a customer who just collected their order. Start with "Hi ${first}!". Mention the outfit naturally (${garments.join(", ") || "their outfit"}), say you hope they love it, and invite them to come back for their next occasion.${link ? ` Gently ask for a quick Google review and include the exact text {link} where the link goes.` : " Do not mention reviews or links."} Under 55 words, one or two emojis at most. Never invent offers, prices or dates. Output only the message.`,
+      [{ text: `Customer: ${order.name}\nItem: ${garments.join(", ") || "not listed"}` }],
       user.email
     );
     const text = (link ? drafted.replaceAll("{link}", link) : drafted.replaceAll("{link}", "")).trim();

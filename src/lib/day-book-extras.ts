@@ -81,7 +81,7 @@ export interface ComparisonTotals {
   expenses: number;
   purchases: number;
   refunds: number;
-  /** Stitching orders created + retail invoices (non-draft) — the day's total billed value. */
+  /** Orders created + retail invoices (non-draft) — the day's total billed value. */
   totalBilled: number;
 }
 
@@ -175,7 +175,7 @@ export function buildEndOfDaySummary(input: {
   const lines = [
     `*${input.shopName ? `${input.shopName} — ` : ""}Day Book, ${fmtDate(input.date)}*`,
     "",
-    `Billed: ${inr(input.sales + input.stitchingBilled)} (stitching ${inr(input.stitchingBilled)}, sales ${inr(input.sales)})`,
+    `Billed: ${inr(input.sales + input.stitchingBilled)} (orders ${inr(input.stitchingBilled)}, sales ${inr(input.sales)})`,
     `Collected: ${inr(input.payments)}`,
     ...(input.payments > 0
       ? [`  ${(Object.keys(input.split) as PayMethodKey[]).filter((k) => input.split[k] > 0).map((k) => `${PAY_METHOD_LABELS[k]} ${inr(input.split[k])}`).join(" · ")}`]

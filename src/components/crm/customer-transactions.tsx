@@ -28,7 +28,7 @@ const PAGE_SIZE = 10;
 
 const PAYMENT_SOURCE_BADGE: Record<PaymentSource, { label: string; className: string }> = {
   invoice: { label: "Invoice", className: "bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-400" },
-  stitching: { label: "Stitching", className: "bg-violet-50 text-violet-700 dark:bg-violet-950/40 dark:text-violet-400" },
+  stitching: { label: "Order", className: "bg-violet-50 text-violet-700 dark:bg-violet-950/40 dark:text-violet-400" },
 };
 
 /** Plain coloured text for an invoice's state, like the Status column in Zoho: green when paid, amber part-way, red when nothing is paid. */

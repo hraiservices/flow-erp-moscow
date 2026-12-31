@@ -76,7 +76,7 @@ export default function PaymentCollectionPage() {
   return (
     <ReportShell
       title="Stitching Payment Collection"
-      description="Stitching orders only — how much of what you billed actually came in, month by month. For both revenue streams combined, see Combined P&L."
+      description="Orders only — how much of what you billed actually came in, month by month. For both revenue streams combined, see Combined P&L."
       actions={
         <ReportActionsMenu
           rows={sortedStats.map((m) => ({ Month: m.label, Orders: m.count, Billed: m.billed, Collected: m.collected, "Collection %": `${m.collectionPct}%`, Paid: m.fullyPaid, Partial: m.partPaid, Unpaid: m.unpaid }))}

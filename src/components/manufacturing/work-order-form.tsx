@@ -102,7 +102,7 @@ export function WorkOrderForm({ existing }: { existing?: WorkOrder }) {
     if (!productId) return toast.error("Select a product");
     const qty = parseFloat(qtyToProduce) || 0;
     if (qty <= 0) return toast.error("Enter a quantity to produce");
-    if (!tailor) return toast.error("Assign a tailor");
+    if (!tailor) return toast.error("Assign a staff member");
 
     try {
       if (isEdit) {
@@ -201,11 +201,11 @@ export function WorkOrderForm({ existing }: { existing?: WorkOrder }) {
           <div className="rounded-xl border bg-white dark:bg-card shadow-sm p-5">
             <SectionHeading icon={CalendarDays} label="Schedule & team" />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <FieldGroup label="Assigned tailor" required>
+              <FieldGroup label="Assigned to" required>
                 {(tailors || []).length > 0 ? (
                   <Select value={tailor} onValueChange={(v) => v && setTailor(v)}>
                     <SelectTrigger className="h-10 w-full">
-                      <SelectValue placeholder="Assign a tailor" />
+                      <SelectValue placeholder="Assign a staff member" />
                     </SelectTrigger>
                     <SelectContent>
                       {(tailors || []).map((t) => (
@@ -217,7 +217,7 @@ export function WorkOrderForm({ existing }: { existing?: WorkOrder }) {
                   // No free-text fallback — whatever's typed here would be saved as an id and
                   // could never match any employee, permanently orphaning this WO's tailor
                   // attribution. Add the employee first instead.
-                  <Input disabled placeholder="Add a tailor under Employees first" className="h-10" />
+                  <Input disabled placeholder="Add staff under Employees first" className="h-10" />
                 )}
               </FieldGroup>
               <div /> {/* spacer for grid alignment */}

@@ -11,7 +11,7 @@ const bodySchema = z.object({
 
 /**
  * Customer credit ledger (supabase/migrations/add_customer_credit_ledger.sql) — a shared prepaid
- * balance usable against either a stitching order or a sales invoice. Only ever called from the
+ * balance usable against either an order order or a sales invoice. Only ever called from the
  * Record Payment page: "issue" when a payment's amount received exceeds what was applied to the
  * customer's outstanding rows, "redeem" when staff apply existing credit toward a new payment.
  * Gated on managePayments, same as recording a payment itself.

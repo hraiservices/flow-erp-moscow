@@ -53,8 +53,8 @@ export function ExpenseCategoriesSection() {
     <Card>
       <CardHeader className="flex-row items-start justify-between gap-3">
         <div>
-          <CardTitle className="text-sm">Stitching expense categories ({list.length})</CardTitle>
-          <p className="mt-0.5 text-xs text-muted-foreground">Available choices when adding a stitching expense to an order.</p>
+          <CardTitle className="text-sm">Order expense categories ({list.length})</CardTitle>
+          <p className="mt-0.5 text-xs text-muted-foreground">Available choices when adding a order expense to an order.</p>
         </div>
         <Button variant="outline" size="sm" onClick={() => commit([...DEFAULT_EXPENSE_CATEGORIES], "Reset to default categories")} disabled={save.isPending}>
           <RotateCcw className="size-3.5" /> Reset

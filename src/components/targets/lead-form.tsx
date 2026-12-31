@@ -36,7 +36,7 @@ export function LeadForm({ meta, lead }: { meta: TargetsMeta | undefined; lead?:
   const [neededBy, setNeededBy] = useState(lead?.neededBy ?? "");
   const [budgetMin, setBudgetMin] = useState(lead?.budgetMin ?? 0);
   const [budgetMax, setBudgetMax] = useState(lead?.budgetMax ?? 0);
-  const [measurements, setMeasurements] = useState(lead?.measurements ?? "");
+  const measurements = lead?.measurements ?? "";
   const [outfitType, setOutfitType] = useState(lead?.outfitType ?? "");
   const [pieces, setPieces] = useState(lead?.pieces ?? 0);
   const [referredBy, setReferredBy] = useState(lead?.referredBy ?? "");
@@ -110,7 +110,7 @@ export function LeadForm({ meta, lead }: { meta: TargetsMeta | undefined; lead?:
             <Input type="tel" inputMode="tel" value={mobile} onChange={(e) => setMobile(e.target.value)} placeholder="10-digit number" className="h-10" maxLength={20} />
           </FieldGroup>
           <FieldGroup label="What do they want?">
-            <Input value={wants} onChange={(e) => setWants(e.target.value)} placeholder="e.g. Bridal lehenga, 3 sherwanis" className="h-10" maxLength={200} />
+            <Input value={wants} onChange={(e) => setWants(e.target.value)} placeholder="e.g. Website redesign, 3 logos" className="h-10" maxLength={200} />
           </FieldGroup>
           <FieldGroup label="Expected amount (₽)">
             <NumberInput className="h-10" value={value} onChange={setValue} />
@@ -133,7 +133,7 @@ export function LeadForm({ meta, lead }: { meta: TargetsMeta | undefined; lead?:
       </FormCard>
 
       <FormCard>
-        <SectionHeading icon={Scissors} label="Occasion and outfit" />
+        <SectionHeading icon={Scissors} label="Details" />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <FieldGroup label="Needed by" hint="e.g. the wedding date. Leads with a close date rise to the top.">
             <div className="flex gap-2">
@@ -152,7 +152,7 @@ export function LeadForm({ meta, lead }: { meta: TargetsMeta | undefined; lead?:
           </FieldGroup>
           <FieldGroup label="Outfit and pieces">
             <div className="flex gap-2">
-              <Input list="lead-outfit-types" value={outfitType} onChange={(e) => setOutfitType(e.target.value)} placeholder="e.g. Lehenga" className="h-10 min-w-0 flex-1" maxLength={80} />
+              <Input list="lead-outfit-types" value={outfitType} onChange={(e) => setOutfitType(e.target.value)} placeholder="e.g. Package A" className="h-10 min-w-0 flex-1" maxLength={80} />
               <datalist id="lead-outfit-types">
                 {(meta?.garmentTypes ?? []).map((g) => (
                   <option key={g} value={g} />
@@ -167,11 +167,6 @@ export function LeadForm({ meta, lead }: { meta: TargetsMeta | undefined; lead?:
           <FieldGroup label="Budget up to (₽)">
             <NumberInput className="h-10" value={budgetMax} onChange={setBudgetMax} />
           </FieldGroup>
-          <div className="sm:col-span-2">
-            <FieldGroup label="Measurements / size notes" hint="Anything they told you — it carries over to the order.">
-              <Textarea rows={3} value={measurements} onChange={(e) => setMeasurements(e.target.value)} placeholder="e.g. Blouse 36, length 15; lehenga waist 30" className="resize-none" maxLength={1000} />
-            </FieldGroup>
-          </div>
         </div>
       </FormCard>
 

@@ -13,7 +13,7 @@ export function OutstandingBalanceWidget() {
   if (l1 || l2 || !stats) return <Skeleton className="h-40 w-full" />;
 
   // Sales invoices don't have an "overdue" concept of their own here, so their unpaid
-  // balance is folded into "current" — only stitching orders' own aging feeds "overdue".
+  // balance is folded into "current" — only orders' own aging feeds "overdue".
   const salesDues = (invoices || []).reduce((s, i) => s + i.balance, 0);
   const overdueBalance = stats.overdueBalance;
   const currentBalance = stats.currentBalance + salesDues;
@@ -29,7 +29,7 @@ export function OutstandingBalanceWidget() {
           View <ArrowRight className="size-3" />
         </Link>
       </div>
-      <p className="mb-1 text-xs text-muted-foreground">Total unpaid across stitching orders &amp; sales invoices</p>
+      <p className="mb-1 text-xs text-muted-foreground">Total unpaid across orders &amp; sales invoices</p>
       <p className="mb-4 text-2xl font-bold tabular-nums">{inr(totalPending)}</p>
 
       <div className="mb-2 h-2 overflow-hidden rounded-full bg-muted">

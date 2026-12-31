@@ -190,7 +190,7 @@ function RoleReferenceCard() {
         </table>
         <p className="mt-3 text-xs text-muted-foreground">
           Click any checkmark to change that role&apos;s starting permission shop-wide. Open any user below to override just that one person instead —
-          e.g. a tailor who should only change order stage, or a manager who shouldn&apos;t delete orders.
+          e.g. a staff member who should only change item stages, or a manager who shouldn&apos;t delete orders.
         </p>
       </CardContent>
     </Card>

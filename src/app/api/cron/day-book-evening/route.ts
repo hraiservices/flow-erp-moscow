@@ -89,7 +89,7 @@ async function withAiNote(db: SupabaseClient<Database>, message: string): Promis
   try {
     const config = await loadAiConfig(db);
     if (!aiFeatureOn(config, "eod")) return message;
-    const note = await aiText(db, "eod", `${SHOP_VOICE}\nYou read a boutique owner's end-of-day numbers. Write ONE short sentence (under 25 words) pointing out the single most useful thing to notice or do tomorrow. Use only the numbers given. No greeting, no markdown. Output only the sentence.`, [{ text: message }]);
+    const note = await aiText(db, "eod", `${SHOP_VOICE}\nYou read a business owner's end-of-day numbers. Write ONE short sentence (under 25 words) pointing out the single most useful thing to notice or do tomorrow. Use only the numbers given. No greeting, no markdown. Output only the sentence.`, [{ text: message }]);
     return `${message}\n\n💡 ${note.replace(/\s+/g, " ").slice(0, 200)}`;
   } catch {
     return message;

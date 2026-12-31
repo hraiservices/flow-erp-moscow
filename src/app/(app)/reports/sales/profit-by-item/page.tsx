@@ -30,7 +30,7 @@ const SORT_COMPARATORS: Record<string, (a: ProfitByItemRow, b: ProfitByItemRow) 
 };
 const SORT_DESC_KEYS = new Set(["qty", "revenue", "cost", "margin", "marginPct"]);
 
-/** Product-only — margin/cost only exists for Product Sales; stitching orders have no product cost price to compare against. */
+/** Product-only — margin/cost only exists for Product Sales; orders have no product cost price to compare against. */
 export default function ProfitByItemPage() {
   const { data: user } = useCurrentUser();
   const { data: invoices, isLoading: l1 } = useSalesInvoices();

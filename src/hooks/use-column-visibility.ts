@@ -12,8 +12,8 @@ export interface ColumnDef {
 
 export interface AutoHideConfig {
   /** Below this viewport width (px), `keys` default to hidden unless the user has explicitly
-   *  shown/hidden them via the Columns menu — e.g. the Stitching Orders table's Garment/Tailor/
-   *  Profit/Tailor Payable/Stitching Cost columns, which just don't fit a 14" laptop (~1536px)
+   *  shown/hidden them via the Columns menu — e.g. the Orders table's Garment/Tailor/
+   *  Profit/Tailor Payable/Order Cost columns, which just don't fit a 14" laptop (~1536px)
    *  alongside every other column, but have room to spare on a wider monitor. */
   belowWidth: number;
   keys: string[];

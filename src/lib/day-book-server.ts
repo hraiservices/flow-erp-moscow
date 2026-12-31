@@ -108,7 +108,7 @@ function mapAdjustment(r: { id: string; adj_date: string; kind: string; amount: 
 
 /**
  * Payment-method split of money collected that day, plus the cash drawer position.
- * Cash in = cash taken against retail invoices and stitching orders + manual "cash in"
+ * Cash in = cash taken against retail invoices and orders + manual "cash in"
  * adjustments. Cash out = cash expenses, cash vendor payments, salary advances (handed over by
  * hand) + manual "cash out" adjustments (bank deposits, owner withdrawals, salary paid in cash).
  * Payslips themselves carry no payment method, so cash salary is recorded as an adjustment.

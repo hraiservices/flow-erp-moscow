@@ -5,7 +5,7 @@ import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { User, MapPin, Ruler, ChevronDown, ChevronUp } from "lucide-react";
+import { User, MapPin } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,7 +18,7 @@ import { useSaveCustomer } from "@/hooks/use-customer-mutations";
 import { useMeasureFields } from "@/hooks/use-measure-fields";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { usePriceLists } from "@/hooks/use-price-lists";
-import { hydrateMeasurements, toMKey } from "@/lib/measurements";
+import { hydrateMeasurements,  } from "@/lib/measurements";
 import { PAYMENT_TERMS, PAYMENT_TERM_LABELS, type PaymentTerm } from "@/lib/payment-terms";
 import type { CustomerProfile } from "@/lib/crm";
 
@@ -58,10 +58,9 @@ export function EditCustomerModal({ cust, open, onOpenChange }: { cust: Customer
   const saveCustomer = useSaveCustomer();
   const fields = measureFields || [];
 
-  const [measurements, setMeasurements] = useState<Record<string, string>>(() =>
+  const [measurements] = useState<Record<string, string>>(() =>
     hydrateMeasurements(fields, cust.measurements)
   );
-  const [measureOpen, setMeasureOpen] = useState(false);
   const [tags, setTags] = useState<string[]>(cust.tags || []);
   const [whatsappOptOut, setWhatsappOptOut] = useState(cust.whatsappOptOut || false);
 
@@ -219,49 +218,6 @@ export function EditCustomerModal({ cust, open, onOpenChange }: { cust: Customer
               </div>
             </section>
 
-            {/* ── Measurements (collapsible) ── */}
-            {fields.length > 0 && (
-              <section>
-                <button
-                  type="button"
-                  className="flex w-full items-center justify-between rounded-lg border bg-muted/40 px-3 py-2 text-left"
-                  onClick={() => setMeasureOpen((v) => !v)}
-                >
-                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    <Ruler className="size-3.5" /> Measurements
-                    {Object.values(measurements).some((v) => v.trim()) && (
-                      <span className="rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-bold text-primary">
-                        {Object.values(measurements).filter((v) => v.trim()).length} filled
-                      </span>
-                    )}
-                  </div>
-                  {measureOpen ? <ChevronUp className="size-4 text-muted-foreground" /> : <ChevronDown className="size-4 text-muted-foreground" />}
-                </button>
-
-                {measureOpen && (
-                  <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
-                    {fields.map((label) => {
-                      const key = toMKey(label);
-                      return (
-                        <div key={key} className="space-y-1">
-                          <label className="block text-[11px] font-medium text-muted-foreground">{label}</label>
-                          <Input
-                            type="number"
-                            inputMode="decimal"
-                            min={0}
-                            step={0.5}
-                            placeholder="—"
-                            className="h-8 text-sm"
-                            value={measurements[key] ?? ""}
-                            onChange={(e) => setMeasurements((m) => ({ ...m, [key]: e.target.value }))}
-                          />
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </section>
-            )}
           </div>
 
           <DialogFooter className="mx-0 mb-0 border-t px-5 py-3 shrink-0">

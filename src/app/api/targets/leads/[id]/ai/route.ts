@@ -40,7 +40,7 @@ function describeLead(lead: ReturnType<typeof mapLeadRow>): string {
     `Stage: ${lead.stage}`,
     lead.source && `Source: ${lead.source}`,
     lead.productInterest && `Interested in: ${lead.productInterest}`,
-    lead.outfitType && `Outfit: ${lead.outfitType}${lead.pieces ? ` × ${lead.pieces}` : ""}`,
+    lead.outfitType && `Item: ${lead.outfitType}${lead.pieces ? ` × ${lead.pieces}` : ""}`,
     lead.neededBy && `Needed by: ${lead.neededBy}`,
     (lead.budgetMin || lead.budgetMax) && `Budget: ₽${lead.budgetMin || 0}–₽${lead.budgetMax || "?"}`,
     lead.expectedValue && `Expected value: ₽${lead.expectedValue}`,
@@ -138,8 +138,8 @@ export async function POST(request: Request, { params }: Ctx) {
         const out = await aiJson<{ garment?: string; neckline?: string; sleeves?: string; fabric?: string; work?: string; colours?: string[]; notes?: string; rateCardType?: string | null }>(
           db,
           "spec",
-          `You are a tailoring-shop assistant reading a customer's reference photo (a design they want stitched). Answer as JSON: {"garment": what it is, "neckline": ..., "sleeves": ..., "fabric": best guess, "work": embroidery/zari/print/lace details, "colours": [main colours], "notes": anything a tailor must know (fit, back design, dupatta, etc.), "rateCardType": the closest match from this exact list or null: ${JSON.stringify(types)}}. Use "Not clear" for anything you cannot see. Never invent details.`,
-          [file.part, { text: "Describe the garment in this photo for the order." }],
+          `You are a business assistant reading a customer's reference photo (something they want made). Answer as JSON: {"garment": what it is, "neckline": ..., "sleeves": ..., "fabric": best guess, "work": embroidery/zari/print/lace details, "colours": [main colours], "notes": anything a tailor must know (fit, back design, dupatta, etc.), "rateCardType": the closest match from this exact list or null: ${JSON.stringify(types)}}. Use "Not clear" for anything you cannot see. Never invent details.`,
+          [file.part, { text: "Describe the item in this photo for the order." }],
           ctx.email
         );
         const rateCardType = types.find((t) => t === out.rateCardType) ?? null;
@@ -152,7 +152,7 @@ export async function POST(request: Request, { params }: Ctx) {
         const out = await aiJson<{ transcript?: string; summary?: string; actions?: string[] }>(
           db,
           "voice",
-          `You listen to a voice note a customer sent a tailoring shop (English, Hindi or Hinglish). Answer as JSON: {"transcript": the words spoken, in the language/script spoken, not translated, "summary": one or two English sentences, "actions": short English to-dos for the shop (empty list if none)}. If it is silent or unclear, transcript "(could not transcribe)".`,
+          `You listen to a voice note a customer sent a business (any language). Answer as JSON: {"transcript": the words spoken, in the language/script spoken, not translated, "summary": one or two English sentences, "actions": short English to-dos for the shop (empty list if none)}. If it is silent or unclear, transcript "(could not transcribe)".`,
           [file.part, { text: "Transcribe and summarise this voice note." }],
           ctx.email
         );
@@ -183,7 +183,7 @@ export async function POST(request: Request, { params }: Ctx) {
         const out = await aiJson<{ items?: { type?: string; qty?: number }[]; deliveryDays?: number; notes?: string }>(
           db,
           "quote",
-          `${SHOP_VOICE}\nPropose a stitching quote for this lead. Answer as JSON: {"items": [{"type": exactly one of ${JSON.stringify(types)}, "qty": whole number}], "deliveryDays": realistic days from today to finish (the shop currently has ${open ?? 0} orders in progress; a single garment normally takes about 7 days, more orders in progress means longer), "notes": one short sentence for staff on what you assumed}. Pick only garments the customer asked for or clearly needs; if unsure return fewer items. Prices are added by the system — do not give prices.`,
+          `${SHOP_VOICE}\nPropose a quote for this lead. Answer as JSON: {"items": [{"type": exactly one of ${JSON.stringify(types)}, "qty": whole number}], "deliveryDays": realistic days from today to finish (the shop currently has ${open ?? 0} orders in progress; a single garment normally takes about 7 days, more orders in progress means longer), "notes": one short sentence for staff on what you assumed}. Pick only garments the customer asked for or clearly needs; if unsure return fewer items. Prices are added by the system — do not give prices.`,
           [{ text: facts }],
           ctx.email
         );

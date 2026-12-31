@@ -77,7 +77,7 @@ export async function POST(_request: Request, { params }: Ctx) {
     const out = await aiJson<{ notes?: string[] }>(
       serviceClient,
       "memory",
-      `${SHOP_VOICE}\nYou keep short style notes on a boutique customer so staff remember her taste. From the history below, write up to 6 NEW notes, each under 15 words, about clear, repeated or explicitly stated preferences: colours, fabrics, fits, necklines, work (zari etc.), budget habits, delivery habits, occasions. Only things the history actually shows — never guess or infer personal details (age, religion, health, family). Skip anything already in the existing notes. Answer as JSON: {"notes": ["..."]}.`,
+      `${SHOP_VOICE}\nYou keep short style notes on a business customer so staff remember her taste. From the history below, write up to 6 NEW notes, each under 15 words, about clear, repeated or explicitly stated preferences: colours, fabrics, fits, necklines, work (zari etc.), budget habits, delivery habits, occasions. Only things the history actually shows — never guess or infer personal details (age, religion, health, family). Skip anything already in the existing notes. Answer as JSON: {"notes": ["..."]}.`,
       [{ text: `EXISTING NOTES:\n${existing.join("\n") || "(none)"}\n\nHISTORY:\n${history.join("\n")}` }],
       user.email
     );

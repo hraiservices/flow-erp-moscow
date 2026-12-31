@@ -39,7 +39,7 @@ export async function GET() {
           const drafted = await aiText(
             db,
             "reorder",
-            `${SHOP_VOICE}\nWrite one WhatsApp message a boutique sends to a loyal regular customer who usually orders every couple of months and is due again. Under 40 words, warm and relaxed, no pressure, no discounts or offers. Start with "Hi {name}!" and mention their last outfit using {garment}. Keep {name} and {garment} literally — they are filled in per customer. Output only the message.`,
+            `${SHOP_VOICE}\nWrite one WhatsApp message a business sends to a loyal regular customer who usually orders every couple of months and is due again. Under 40 words, warm and relaxed, no pressure, no discounts or offers. Start with "Hi {name}!" and mention their last outfit using {garment}. Keep {name} and {garment} literally — they are filled in per customer. Output only the message.`,
             [{ text: "Write the message." }],
             gate.ctx.email
           );

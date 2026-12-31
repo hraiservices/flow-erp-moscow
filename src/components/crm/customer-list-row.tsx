@@ -127,7 +127,7 @@ export function CustomerListRow({
         {outstanding > 0 ? (
           <div className="space-y-0.5 text-xs leading-tight">
             <p className="text-muted-foreground">
-              Stitch <span className="tabular-nums text-foreground">{inr(stitchDue)}</span>
+              Orders <span className="tabular-nums text-foreground">{inr(stitchDue)}</span>
             </p>
             <p className="text-muted-foreground">
               Sales <span className="tabular-nums text-foreground">{inr(salesDue)}</span>

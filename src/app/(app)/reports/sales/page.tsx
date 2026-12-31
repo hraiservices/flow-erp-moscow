@@ -18,8 +18,8 @@ import { ReportFilterBar } from "@/components/reports/report-filter-bar";
 import { useReportDateRange, isWithinDateRange, DATE_RANGE_PRESET_LABELS } from "@/lib/report-date-range";
 
 const DESCRIPTIONS: Record<SaleTypeFilter, string> = {
-  all: "Total revenue across Stitching Orders and Product Sales, combined.",
-  stitching: "Revenue from custom stitching orders only.",
+  all: "Total revenue across Orders and Product Sales, combined.",
+  stitching: "Revenue from custom orders only.",
   retail: "Revenue from product/retail invoices only.",
 };
 
@@ -89,7 +89,7 @@ export default function SalesSummaryPage() {
         <StatCard label="Total Billed" value={inr(totalBilled)} icon={ReceiptDuotoneIcon} />
         <StatCard label="Collected" value={inr(totalCollected)} icon={TrendUpDuotoneIcon} hint={`${collectionPct}% of billed`} />
         <StatCard label="Receivable" value={inr(totalReceivable)} icon={WalletDuotoneIcon} tone={totalReceivable > 0 ? "warning" : "default"} />
-        <StatCard label="GST Collected" value={inr(totalGst)} icon={ShoppingBagDuotoneIcon} hint={filter === "stitching" ? "N/A for stitching orders" : undefined} />
+        <StatCard label="GST Collected" value={inr(totalGst)} icon={ShoppingBagDuotoneIcon} hint={filter === "stitching" ? "N/A for orders" : undefined} />
       </div>
 
       <div>

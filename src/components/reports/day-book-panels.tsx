@@ -678,7 +678,7 @@ export function DiscountsCard({ discounts }: { discounts: DiscountSummary }) {
           ))}
         </div>
       )}
-      {discounts.loyaltyRedeemed > 0 && <p className="text-xs text-muted-foreground">Plus {inr(discounts.loyaltyRedeemed)} of loyalty points redeemed on stitching orders.</p>}
+      {discounts.loyaltyRedeemed > 0 && <p className="text-xs text-muted-foreground">Plus {inr(discounts.loyaltyRedeemed)} of loyalty points redeemed on orders.</p>}
     </ReportCard>
   );
 }

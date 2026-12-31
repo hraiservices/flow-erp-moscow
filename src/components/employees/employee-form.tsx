@@ -35,7 +35,7 @@ const NO_LOCATION = "__no_location__";
 // Sensible starting options for a shop with no employees yet — the Tailor dropdown check
 // below only ever cares about the exact string "Tailor", so this list is purely for the
 // picker's convenience, not enforced anywhere.
-const COMMON_JOB_ROLES = ["Tailor", "Manager", "Sales Person", "Cutter", "Helper", "Accountant"];
+const COMMON_JOB_ROLES = ["Manager", "Sales Person", "Staff", "Helper", "Accountant"];
 
 const COMMISSION_LABELS: Record<CommissionType, string> = {
   none: "No commission",
@@ -269,8 +269,8 @@ export function EmployeeForm({ existing }: { existing?: Employee }) {
                 label="Role"
                 hint={
                   willShowAsTailor
-                    ? "✓ Appears in the Tailor dropdown on Orders (role is exactly \"Tailor\")."
-                    : "Only employees whose role is exactly \"Tailor\" appear in the Tailor dropdown on Orders. Other roles (Sales Person, Cutter, Manager, Accountant, …) do not."
+                    ? "✓ Staff role."
+                    : "Staff are available for assignments in Business Flow. Other roles (Sales Person, Cutter, Manager, Accountant, …) do not."
                 }
               >
                 <Controller
@@ -315,7 +315,7 @@ export function EmployeeForm({ existing }: { existing?: Employee }) {
             <div className="flex items-center gap-2 pt-1">
               <input type="checkbox" id="active" className="size-4 rounded" {...register("active")} />
               <Label htmlFor="active" className="text-xs font-medium text-foreground/80 cursor-pointer">
-                Active — included in the daily attendance register{willShowAsTailor ? " and the Tailor dropdown" : ""}
+                Active — included in the daily attendance register{willShowAsTailor ? "" : ""}
               </Label>
             </div>
           </div>

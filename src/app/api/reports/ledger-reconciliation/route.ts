@@ -4,7 +4,7 @@ import { getServerUser } from "@/lib/auth-server";
 import { createServiceClient } from "@/lib/supabase/service";
 
 /**
- * Subsidiary-ledger-to-control-account reconciliation for stitching orders.
+ * Subsidiary-ledger-to-control-account reconciliation for orders.
  *
  * Unlike invoices and bills — whose balances are derived live from their payment tables —
  * `orders.advance` and `orders.balance` are STORED columns, and every receivables report trusts

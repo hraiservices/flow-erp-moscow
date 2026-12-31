@@ -230,7 +230,7 @@ export interface InvoiceDueBadge {
 }
 
 /**
- * Due-date status label for the invoice list — mirrors dueBadge() for stitching orders.
+ * Due-date status label for the invoice list — mirrors dueBadge() for orders.
  * "Paid" always wins regardless of due date; otherwise driven by days-until-due.
  */
 export function invoiceDueBadge(dueDate: string | null, paymentStatus: InvoicePaymentStatus): InvoiceDueBadge {

@@ -80,7 +80,7 @@ export interface StitchingPnlStat extends MonthlyStat {
  *
  *  Now derives every bucket's cost from `computeOrderProfit()` — the one canonical,
  *  non-duplicated calculation this codebase already uses for the New Order form, Edit Order
- *  form, Order Details, the Stitching Orders list, and the Order Profitability report — summed
+ *  form, Order Details, the Orders list, and the Order Profitability report — summed
  *  per order into the month it was billed in. tailorCost is sourced from each order's own
  *  `garments[].payableAmount`, never from expense-category string matching or payroll, so this
  *  report can no longer double-count a tailor's pay against a Payroll run or an Expense entry
@@ -949,8 +949,8 @@ export interface OrderProfitabilityRow extends Order {
 
 /** Profit = customer price − tailor cost (the sum of each garment's payableAmount, whatever
  *  was entered on the order — real once a payroll run pays it out, an editable working figure
- *  before that) − stitching expenses − manually-entered fabric/other cost. Same
- *  computeOrderProfit() used by the New Order form, Order Details, and the Stitching Orders
+ *  before that) − order expenses − manually-entered fabric/other cost. Same
+ *  computeOrderProfit() used by the New Order form, Order Details, and the Orders
  *  list — see src/lib/order-profit.ts. Only as accurate as whoever fills in fabric/other cost
  *  and each garment's tailor payable. */
 export interface ReorderCandidateRow {

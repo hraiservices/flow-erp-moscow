@@ -170,7 +170,7 @@ function SnapshotContent() {
     const revenue = todayBucket?.stitchingRevenue || 0;
     const cost = (todayBucket?.stitchingCost || 0) + (todayBucket?.materialPurchases || 0) + (todayBucket?.laborCost || 0) + (todayBucket?.payrollCost || 0);
     const profit = Math.round((revenue - cost) * 100) / 100;
-    // Stitching orders are made in-house, not bought from a vendor on credit — nothing payable.
+    // Orders are made in-house, not bought from a vendor on credit — nothing payable.
     return { revenue, profit, vendorPayable: 0, netProfit: profit };
   }, [todayBucket]);
 

@@ -3,7 +3,7 @@
  *
  * This app's Capacitor shell currently ships with capacitor.config.ts's server.url pointing
  * at ONE hardcoded deployment (swaroop.example.com) — fine for an app built for a single
- * boutique, but wrong the moment the same APK is handed out to OTHER boutiques on their own
+ * business, but wrong the moment the same APK is handed out to OTHER businesss on their own
  * separate deployments (each customer gets their own Supabase project + hosting, per
  * scripts/onboard-customer.mjs). One native binary can't bake in many different backend URLs.
  *
@@ -34,7 +34,7 @@ const SHOP_DOMAIN_SUFFIX = process.env.NEXT_PUBLIC_SHOP_DOMAIN_SUFFIX || "";
 /**
  * Turns whatever someone typed into the "shop code / web address" field into a real https URL.
  * Accepts a bare code ("swaroop" -> https://swaroop.example.com), a bare custom domain
- * ("myboutique.com" -> https://myboutique.com), or an already-complete URL (used as-is, trailing
+ * ("mybusiness.com" -> https://mybusiness.com), or an already-complete URL (used as-is, trailing
  * slash trimmed). Returns null for empty/whitespace-only input — the caller shows a validation
  * error rather than attempting a bogus navigation.
  */

@@ -67,7 +67,7 @@ export default async function PublicCustomerStatementPage({ params }: { params: 
         </div>
         <div className="bg-card p-3 text-center">
           <p className="text-base font-semibold tabular-nums">{inr(stitchBalance)}</p>
-          <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Stitch Due</p>
+          <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Order Due</p>
         </div>
         <div className="bg-card p-3 text-center">
           <p className="text-base font-semibold tabular-nums">{inr(retailBalance)}</p>

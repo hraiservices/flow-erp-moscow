@@ -82,12 +82,9 @@ export const REPORTS_GROUP: NavGroup = {
 
     { href: "/reports/monthly", label: "Monthly P&L", section: "Business Flow" },
     { href: "/reports/payment-collection", label: "Payment Collection" },
-    { href: "/reports/seasonal-trends", label: "Seasonal Trends" },
-    { href: "/reports/staff-efficiency", label: "Staff Efficiency" },
     { href: "/reports/collections", label: "Collections" },
     { href: "/reports/aging", label: "Balance Aging" },
     { href: "/reports/booking-sources", label: "Booking Sources" },
-    { href: "/reports/reorder-candidates", label: "Reorder Candidates" },
     { href: "/reports/top-referrers", label: "Top Referrers" },
 
     { href: "/reports/employees", label: "Employee Directory", section: "Employees" },

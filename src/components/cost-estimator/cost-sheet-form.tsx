@@ -213,7 +213,7 @@ export function CostSheetForm({ existing }: { existing?: CostSheetWithItems }) {
 
       <Card>
         <CardHeader className="flex-row items-center justify-between">
-          <CardTitle className="text-sm">Tailor charges</CardTitle>
+          <CardTitle className="text-sm">Labour charges</CardTitle>
           <Button type="button" variant="outline" size="sm" onClick={() => setTailors([...tailors, newTailorLineItem()])}>
             + Add
           </Button>
@@ -223,7 +223,7 @@ export function CostSheetForm({ existing }: { existing?: CostSheetWithItems }) {
             <div key={t.id} className="grid grid-cols-12 items-center gap-2">
               <Input
                 className="col-span-8"
-                placeholder="Tailor name"
+                placeholder="Staff name"
                 value={t.tailor_name}
                 onChange={(e) => {
                   const next = tailors.slice();

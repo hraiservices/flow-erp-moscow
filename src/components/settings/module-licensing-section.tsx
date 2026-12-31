@@ -200,7 +200,7 @@ export function ModuleLicensingSection() {
               <CheckRow key={leaf.href} label={leaf.label} checked={ent.settings[leaf.href] !== false} onChange={(v) => toggleSetting(leaf.href, v)} />
             ))}
           <p className="text-xs text-muted-foreground sm:col-span-2">
-            Account and Module Licensing always stay reachable and aren&apos;t shown here. Includes settings pages that live under the Employees menu (Attendance &amp; Payroll, Leave Policy, Tailor Payable Rates, Users &amp; Roles) and the Stitching Orders menu (Rate Card, Measurements).
+            Account and Module Licensing always stay reachable and aren&apos;t shown here. Includes settings pages that live under the Employees menu (Attendance &amp; Payroll, Leave Policy, Tailor Payable Rates, Users &amp; Roles) and the Orders menu (Rate Card, Measurements).
           </p>
         </CardContent>
       </Card>

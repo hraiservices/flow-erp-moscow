@@ -32,7 +32,7 @@ export interface CollectionRow {
 
 const dayDiff = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 
-/** Stitching orders only count once the garment is ready or handed over; invoices once past due. */
+/** Orders only count once the garment is ready or handed over; invoices once past due. */
 const BILLABLE_ORDER_STATUSES = new Set(["ready", "delivered", "payment"]);
 
 export function toneFor(daysLate: number, orderCount: number, overdueCount = 1): CollectionRow["tone"] {

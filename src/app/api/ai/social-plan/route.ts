@@ -26,7 +26,7 @@ export async function POST() {
     const out = await aiJson<{ posts?: PlanPost[]; reels?: PlanReel[] }>(
       serviceClient,
       "social",
-      `${SHOP_VOICE}\nYou plan Instagram content for ${shopName || "a tailoring and fashion boutique"}. Use ONLY the facts given (what has been selling, the coming festival); do not invent offers, prices, discounts or customer names. Write captions in warm Hinglish-friendly English, short, with 1–2 emojis. Answer as JSON: {"posts": [7 items {"day": "Mon".."Sun", "kind": "post"|"story"|"reel", "idea": what to photograph or show (staff will take their own photos), "caption": ready to paste, "hashtags": [5-8 relevant hashtags]}], "reels": [3 items {"title", "hook": first 2 seconds, "scenes": [3-5 short shot descriptions], "caption"}]}.`,
+      `${SHOP_VOICE}\nYou plan Instagram content for ${shopName || "a business"}. Use ONLY the facts given (what has been selling, the coming festival); do not invent offers, prices, discounts or customer names. Write captions in warm Hinglish-friendly English, short, with 1–2 emojis. Answer as JSON: {"posts": [7 items {"day": "Mon".."Sun", "kind": "post"|"story"|"reel", "idea": what to photograph or show (staff will take their own photos), "caption": ready to paste, "hashtags": [5-8 relevant hashtags]}], "reels": [3 items {"title", "hook": first 2 seconds, "scenes": [3-5 short shot descriptions], "caption"}]}.`,
       [{ text: JSON.stringify({ snapshot, upcomingFestival: festival }) }],
       user.email
     );
