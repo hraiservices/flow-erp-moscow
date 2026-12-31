@@ -189,12 +189,11 @@ interface PaymentInput {
 export function useRecordPayment() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ orderId, ...body }: PaymentInput) => postJson<{ order: Order }>(`/api/orders/${orderId}/payment`, body),
+    mutationFn: ({ orderId, amount, payMethod, note, date }: PaymentInput) => patchJson<{ ok: true }>(`/api/flow-items/${encodeURIComponent(orderId)}`, { addPayment: amount, payMethod, note, date }),
     onError: () => hapticError(),
     onSuccess: (_data, vars) => {
       hapticSuccess();
-      qc.invalidateQueries({ queryKey: ["orders"] });
-      qc.invalidateQueries({ queryKey: ["orders-light"] });
+      qc.invalidateQueries({ queryKey: ["flow-items"] });
       qc.invalidateQueries({ queryKey: ["order", vars.orderId] });
       // Was missing — the order detail page's Payments section reads this exact key, so a
       // newly-collected payment never appeared there until a full page reload re-fetched

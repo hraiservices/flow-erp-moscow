@@ -23,16 +23,19 @@ export interface BriefingSummary {
 }
 
 /**
- * Read-only aggregation for the daily AI briefing — reuses the existing v_chatbot_orders/
- * v_chatbot_invoices views (built for the AI Copilot) rather than re-deriving the same
+ * Read-only aggregation for the daily AI briefing — reads Business Flow items and the existing
+ * v_chatbot_invoices view (built for the AI Copilot) rather than re-deriving the same
  * overdue/balance logic a second time. Runs with the service-role client since the cron
  * route that calls this has no logged-in session.
  */
 export async function buildBriefingSummary(supabase: SupabaseClient<Database>): Promise<BriefingSummary> {
   const today = istDateString();
 
-  const [ordersRes, invoicesRes, paymentsTodayRes, rawMaterialsRes, productsRes, ledgerRes] = await Promise.all([
-    supabase.from("v_chatbot_orders").select("balance, is_overdue, created_at"),
+  // Business Flow tables are not in the generated types, so they go through an untyped handle.
+  const flow = supabase as unknown as SupabaseClient;
+  const [ordersRes, stagesRes, invoicesRes, paymentsTodayRes, rawMaterialsRes, productsRes, ledgerRes] = await Promise.all([
+    flow.from("flow_items").select("amount, advance, due_date, stage_id, created_at"),
+    flow.from("flow_stages").select("id, is_final, counts_as_late"),
     supabase.from("v_chatbot_invoices").select("balance, is_overdue, created_at"),
     supabase.from("sales_payments").select("amount").eq("date", today),
     supabase.from("raw_materials").select("id, low_stock_alert"),
@@ -40,9 +43,17 @@ export async function buildBriefingSummary(supabase: SupabaseClient<Database>): 
     supabase.from("inventory_ledger").select("item_type, item_id, movement"),
   ]);
 
-  const orders = ordersRes.data || [];
+  const stages = new Map<string, { is_final: boolean; counts_as_late: boolean }>((stagesRes.data || []).map((x: { id: string; is_final: boolean; counts_as_late: boolean }) => [x.id, x]));
+  const orders = (ordersRes.data || []).map((i: { amount: number; advance: number; due_date: string | null; stage_id: string; created_at: string }) => {
+    const st = stages.get(i.stage_id);
+    return {
+      balance: Math.max(0, Number(i.amount || 0) - Number(i.advance || 0)),
+      is_overdue: !!i.due_date && i.due_date < today && !!st && st.counts_as_late && !st.is_final,
+      created_at: i.created_at,
+    };
+  });
   const invoices = invoicesRes.data || [];
-  const overdueOrders = orders.filter((o) => o.is_overdue);
+  const overdueOrders = orders.filter((o) => o.is_overdue && o.balance > 0);
   const overdueInvoices = invoices.filter((i) => i.is_overdue);
   const newOrdersToday = orders.filter((o) => (o.created_at || "").slice(0, 10) === today).length;
   const newInvoicesToday = invoices.filter((i) => (i.created_at || "").slice(0, 10) === today).length;
@@ -62,12 +73,21 @@ export async function buildBriefingSummary(supabase: SupabaseClient<Database>): 
   let quietLeads = 0;
   let newLeadsToday = 0;
   try {
-    const [openOrdersRes, leadsRes, followUpsRes] = await Promise.all([
-      supabase.from("orders").select("id, name, status, delivery_date").in("status", ["received", "cutting", "stitching", "finishing", "ready"]).lte("delivery_date", addDaysIso(today, 10)).limit(500),
+    const [openItemsRes, leadsRes, followUpsRes] = await Promise.all([
+      flow.from("flow_items").select("id, number, title, stage_id, due_date").not("due_date", "is", null).lte("due_date", addDaysIso(today, 1)).limit(500),
       supabase.from("leads").select("stage, updated_at, created_at").limit(5000),
       supabase.from("work_tasks").select("id").eq("link_type", "lead").not("status", "in", "(done,cancelled)").lte("due_date", today).limit(1000),
     ]);
-    ordersAtRisk = orderRisks(openOrdersRes.data || [], today).length;
+    ordersAtRisk = orderRisks(
+      (openItemsRes.data || []).map((i: { id: string; number: string; title: string; stage_id: string; due_date: string }) => ({
+        id: i.id,
+        name: i.title || i.number,
+        status: "",
+        delivery_date: i.due_date,
+        open: !stages.get(i.stage_id)?.is_final,
+      })),
+      today
+    ).length;
     const staleCutoff = `${addDaysIso(today, -7)}T00:00:00Z`;
     const leads = leadsRes.data || [];
     quietLeads = leads.filter((l) => isOpenStage(l.stage) && l.updated_at < staleCutoff).length;

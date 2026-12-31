@@ -23,17 +23,17 @@ export function OrderRiskCard({ today }: { today: string }) {
   return (
     <section className="space-y-2 rounded-xl border border-red-200 bg-red-50/60 p-3 dark:border-red-500/30 dark:bg-red-500/5">
       <h2 className="flex items-center gap-1.5 text-sm font-semibold text-red-700 dark:text-red-300">
-        <AlertTriangle className="size-4" /> {risks.length} {risks.length === 1 ? "order" : "orders"} may miss the delivery date
+        <AlertTriangle className="size-4" /> {risks.length} {risks.length === 1 ? "item" : "items"} past or close to the due date
       </h2>
       <ul className="space-y-1">
         {shown.map((r) => (
           <li key={r.id}>
-            <Link href={`/orders/${r.id}`} className="flex min-h-11 items-center justify-between gap-2 rounded-lg bg-card px-3 text-sm">
+            <Link href="/flow" className="flex min-h-11 items-center justify-between gap-2 rounded-lg bg-card px-3 text-sm">
               <span className="min-w-0 truncate">
                 <span className="font-medium">{r.name}</span> <span className="text-muted-foreground">· {r.status}</span>
               </span>
               <span className={cn("shrink-0 text-xs font-medium", r.level === "late" ? "text-red-600" : "text-amber-700 dark:text-amber-300")}>
-                {r.level === "late" ? `${-r.daysLeft}d late` : `${r.daysLeft}d left, needs ~${r.needed}`}
+                {r.level === "late" ? `${-r.daysLeft}d late` : (r.daysLeft === 0 ? "due today" : "due tomorrow")}
               </span>
             </Link>
           </li>

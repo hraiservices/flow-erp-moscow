@@ -4,27 +4,34 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AlarmClock, Wallet } from "lucide-react";
 import { WalletDuotoneIcon } from "@/components/icons/duotone-icons";
-import { useOrdersLight } from "@/hooks/use-orders-light";
-import { isOrderOutstanding } from "@/lib/balances";
+import { useBusinessFlows, useFlowItems } from "@/hooks/use-business-flows";
+import type { FlowItem } from "@/lib/flow-types";
 import { inr } from "@/lib/format";
-import { deliveryTarget } from "@/lib/delivery-countdown";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { OrderLight } from "@/lib/types";
 
-/** One row per distinct customer (by mobile) — keeps the "next 10" list from being crowded
- * out by a single repeat customer with several orders. Each customer's most urgent (soonest
- * or most overdue) qualifying order represents them. */
-function topCustomersByDeadline(orders: OrderLight[], predicate: (o: OrderLight) => boolean, limit: number): { order: OrderLight; target: number }[] {
-  const byCustomer = new Map<string, { order: OrderLight; target: number }>();
-  for (const o of orders) {
-    if (!o.deliveryDate || !predicate(o)) continue;
-    const key = o.mobile || o.id;
-    const target = deliveryTarget(o.deliveryDate, o.deliveryTime);
+type Row = { order: FlowItem; target: number };
+
+/** One row per distinct customer (by mobile) — keeps the "next 10" list from being crowded out by
+ *  a single repeat customer. Each customer's most urgent (soonest or most overdue) item represents them.
+ *  A due date counts as the end of that day. */
+function topCustomersByDeadline(items: FlowItem[], predicate: (o: FlowItem) => boolean, limit: number): Row[] {
+  const byCustomer = new Map<string, Row>();
+  for (const o of items) {
+    if (!o.dueDate || !predicate(o)) continue;
+    const key = o.customerMobile || o.id;
+    const target = new Date(`${o.dueDate}T23:59:59`).getTime();
     const existing = byCustomer.get(key);
     if (!existing || target < existing.target) byCustomer.set(key, { order: o, target });
   }
   return [...byCustomer.values()].sort((a, b) => a.target - b.target).slice(0, limit);
+}
+
+function useOpenItems() {
+  const flows = useBusinessFlows();
+  const items = useFlowItems();
+  const finalStages = useMemo(() => new Set((flows.data ?? []).flatMap((f) => f.stages.filter((s) => s.isFinal).map((s) => s.id))), [flows.data]);
+  return { items: items.data ?? [], finalStages, isLoading: flows.isLoading || items.isLoading };
 }
 
 function formatCountdown(ms: number): { prefix: string; seconds: string; overdue: boolean } {
@@ -52,15 +59,15 @@ function useTicker() {
   return now;
 }
 
-function CountdownRow({ order, target, now, amount }: { order: OrderLight; target: number; now: number; amount?: number }) {
+function CountdownRow({ order, target, now, amount }: { order: FlowItem; target: number; now: number; amount?: number }) {
   const { prefix, seconds, overdue } = formatCountdown(target - now);
   return (
     <li>
-      <Link href={`/orders/${order.id}`} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40">
+      <Link href="/flow" className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium">{order.name}</p>
+          <p className="truncate text-sm font-medium">{order.title || order.customerName || order.number}</p>
           <p className="truncate text-xs text-muted-foreground">
-            {order.id}
+            {order.number}
             {amount !== undefined && <> · {inr(amount)}</>}
           </p>
         </div>
@@ -79,16 +86,12 @@ function CountdownRow({ order, target, now, amount }: { order: OrderLight; targe
   );
 }
 
-/** Next 10 customers by soonest (or most overdue) delivery deadline, among orders still in the
- * active pipeline — i.e. customers currently waiting on a stitching order. */
+/** Next 10 customers by soonest (or most overdue) due date, among items not yet in a final stage. */
 export function UpcomingDeliveriesWidget() {
-  const { data: orders, isLoading } = useOrdersLight();
+  const { items, finalStages, isLoading } = useOpenItems();
   const now = useTicker();
 
-  const rows = useMemo(
-    () => topCustomersByDeadline(orders || [], (o) => o.status !== "delivered" && o.status !== "payment", 10),
-    [orders]
-  );
+  const rows = useMemo(() => topCustomersByDeadline(items, (o) => !finalStages.has(o.stageId), 10), [items, finalStages]);
 
   if (isLoading) return <Skeleton className="h-64 w-full" />;
 
@@ -97,19 +100,19 @@ export function UpcomingDeliveriesWidget() {
       <div className="flex shrink-0 items-center justify-between gap-2 border-b px-4 py-3">
         <div className="flex min-w-0 items-center gap-2">
           <AlarmClock className="size-4 shrink-0 text-muted-foreground" />
-          <h2 className="truncate text-sm font-semibold">Delivery Countdown</h2>
+          <h2 className="truncate text-sm font-semibold">Due Date Countdown</h2>
           {rows.length > 0 && (
             <span className="shrink-0 rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-medium text-red-700 dark:bg-red-950 dark:text-red-300">
               {rows.length}
             </span>
           )}
         </div>
-        <Link href="/orders?view=board" className="shrink-0 text-xs text-muted-foreground hover:text-foreground">
-          View board
+        <Link href="/flow" className="shrink-0 text-xs text-muted-foreground hover:text-foreground">
+          Open board
         </Link>
       </div>
       {rows.length === 0 ? (
-        <EmptyState icon={AlarmClock} title="No active orders" description="Nothing currently in the delivery pipeline." className="border-0 flex-1" />
+        <EmptyState icon={AlarmClock} title="Nothing due" description="No open items with a due date." className="border-0 flex-1" />
       ) : (
         <ul className="flex-1 divide-y overflow-y-auto">
           {rows.map(({ order, target }) => (
@@ -125,10 +128,10 @@ export function UpcomingDeliveriesWidget() {
  * carry a balance — reuses the same delivery-date deadline the rest of the app treats as the
  * payment-pressure reference point (see dueBadge() / DueBadge), scoped to unpaid orders only. */
 export function UpcomingPaymentsWidget() {
-  const { data: orders, isLoading } = useOrdersLight();
+  const { items, isLoading } = useOpenItems();
   const now = useTicker();
 
-  const rows = useMemo(() => topCustomersByDeadline(orders || [], isOrderOutstanding, 10), [orders]);
+  const rows = useMemo(() => topCustomersByDeadline(items, (o) => o.amount - o.advance > 0, 10), [items]);
 
   if (isLoading) return <Skeleton className="h-64 w-full" />;
 
@@ -149,11 +152,11 @@ export function UpcomingPaymentsWidget() {
         </Link>
       </div>
       {rows.length === 0 ? (
-        <EmptyState icon={WalletDuotoneIcon} title="All payments collected" description="No outstanding balances on any order." className="border-0 flex-1" />
+        <EmptyState icon={WalletDuotoneIcon} title="All payments collected" description="No outstanding balances." className="border-0 flex-1" />
       ) : (
         <ul className="flex-1 divide-y overflow-y-auto">
           {rows.map(({ order, target }) => (
-            <CountdownRow key={order.id} order={order} target={target} now={now} amount={order.balance} />
+            <CountdownRow key={order.id} order={order} target={target} now={now} amount={order.amount - order.advance} />
           ))}
         </ul>
       )}

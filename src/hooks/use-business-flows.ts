@@ -16,8 +16,8 @@ async function fetchFlows(): Promise<BusinessFlow[]> {
 }
 
 /** Every flow the owner has defined, each with its ordered stages. */
-export function useBusinessFlows() {
-  return useQuery({ queryKey: ["business-flows"], queryFn: fetchFlows, staleTime: 15_000 });
+export function useBusinessFlows(enabled = true) {
+  return useQuery({ queryKey: ["business-flows"], queryFn: fetchFlows, staleTime: 15_000, enabled });
 }
 
 async function fetchItems(): Promise<FlowItem[]> {
@@ -26,8 +26,8 @@ async function fetchItems(): Promise<FlowItem[]> {
   return (data ?? []).map(mapItemRow);
 }
 
-export function useFlowItems() {
-  return useQuery({ queryKey: ["flow-items"], queryFn: fetchItems, staleTime: 10_000 });
+export function useFlowItems(enabled = true) {
+  return useQuery({ queryKey: ["flow-items"], queryFn: fetchItems, staleTime: 10_000, enabled });
 }
 
 /** POST/PATCH/DELETE helper for the flow API routes — throws the server's error message. */

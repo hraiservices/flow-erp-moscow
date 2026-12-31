@@ -3,11 +3,11 @@ import { orderRisks } from "./order-risk";
 import { upcomingFestival } from "./festivals";
 import { buildWinModel, winChance, type ClosedLead } from "./win-chance";
 
-const o = (status: string, delivery_date: string) => ({ id: "1", name: "A", status, delivery_date });
+const o = (status: string, delivery_date: string, open = true) => ({ id: "1", name: "A", status, delivery_date, open });
 
 describe("orderRisks", () => {
-  it("flags late and tight orders, ignores safe and finished ones", () => {
-    const r = orderRisks([o("cutting", "2026-10-12"), o("stitching", "2026-10-09"), o("ready", "2026-10-10"), o("delivered", "2026-10-01"), o("received", "2026-10-30")], "2026-10-10");
+  it("flags late and tight items, ignores safe and finished ones", () => {
+    const r = orderRisks([o("Working", "2026-10-08"), o("Working", "2026-10-11"), o("Working", "2026-10-30"), o("Done", "2026-10-01", false)], "2026-10-10");
     expect(r.map((x) => x.level)).toEqual(["late", "tight"]);
   });
 });

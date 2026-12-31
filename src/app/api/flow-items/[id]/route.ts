@@ -9,6 +9,10 @@ const bodySchema = z.object({
   fields: z.record(z.string(), z.unknown()).optional(),
   /** Money received on top of what is already recorded. */
   addPayment: z.number().positive().optional(),
+  /** How and when the payment was received — kept in the payment ledger. */
+  payMethod: z.string().max(40).optional(),
+  note: z.string().max(500).optional(),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
 });
 
 /** Update an order's custom-field values and/or record a payment. */
@@ -19,14 +23,16 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
 
   const parsed = bodySchema.safeParse(await request.json());
   if (!parsed.success) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
-  const { fields, addPayment } = parsed.data;
+  const { fields, addPayment, payMethod, note, date } = parsed.data;
   if (addPayment !== undefined && !user.perms.managePayments) return NextResponse.json({ error: "No permission to record payments" }, { status: 403 });
   if (fields !== undefined && !user.perms.editOrder) return NextResponse.json({ error: "No permission to edit orders" }, { status: 403 });
 
   const db = flowServiceDb();
   if (!db) return NextResponse.json({ error: "Server is not configured — SUPABASE_SERVICE_ROLE_KEY is missing" }, { status: 501 });
 
-  const { data: item } = await db.from("flow_items").select("id, number, flow_id, amount, advance, fields").eq("id", id).maybeSingle();
+  // The URL carries either the item id or its number (older screens only know the number).
+  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+  const { data: item } = await db.from("flow_items").select("id, number, flow_id, amount, advance, fields").eq(isUuid ? "id" : "number", id).maybeSingle();
   if (!item) return NextResponse.json({ error: "Order not found" }, { status: 404 });
 
   const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
@@ -48,8 +54,12 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
     patch.advance = Math.round(next * 100) / 100;
   }
 
-  const { error } = await db.from("flow_items").update(patch).eq("id", id);
+  const { error } = await db.from("flow_items").update(patch).eq("id", item.id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  if (addPayment !== undefined) await logAction(supabase, user.email, `${item.number}: payment of ${addPayment} recorded`);
+  if (addPayment !== undefined) {
+    // Ledger row behind the running total; a failure here must not undo the payment itself.
+    await db.from("flow_payments").insert({ item_id: item.id, amount: addPayment, method: payMethod || "Cash", note: note || "", paid_on: date || new Date().toISOString().slice(0, 10), created_by: user.email });
+    await logAction(supabase, user.email, `${item.number}: payment of ${addPayment} recorded`);
+  }
   return NextResponse.json({ ok: true });
 }
