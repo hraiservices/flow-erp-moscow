@@ -21,7 +21,7 @@ import { logAction } from "@/lib/logging";
  */
 const bodySchema = z.object({
   email: z.string().min(1),
-  role: z.enum(["admin", "manager", "sales", "tailor"]),
+  role: z.enum(["admin", "manager", "sales", "staff", "tailor"]),
   custom: z.record(z.string(), z.boolean()).optional(),
 });
 

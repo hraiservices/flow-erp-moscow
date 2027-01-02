@@ -357,6 +357,8 @@ export interface WhatsAppOrder {
   balance?: number;
   deliveryDate: string;
   garments?: { type: string }[];
+  /** The item's title — what {item} in a WhatsApp template becomes. */
+  title?: string;
   /** Customer's public order-status link (/track/[token]), if the caller has one ready.
    *  Omitted entirely (rather than an empty {track_link} line) when absent. */
   trackUrl?: string;
@@ -372,7 +374,7 @@ function fmtDateIN(iso: string): string {
 export function buildWhatsAppMessage(order: WhatsAppOrder, type: WhatsAppMessageType, shop?: Shop, templates?: Record<WhatsAppMessageType, string>): string {
   const ph = shop?.phone || "";
   const sn = shop?.name || "Your Business";
-  const gs = (order.garments || []).map((g) => g.type).join(", ");
+  const gs = order.title || (order.garments || []).map((g) => g.type).join(", ");
   // Both lines are shop-configurable (Settings → Shop Profile) and omitted entirely when
   // unset — the original template hardcoded the original deployment's own domain and
   // Google review link, which every other shop running this app would otherwise send
@@ -386,6 +388,8 @@ export function buildWhatsAppMessage(order: WhatsAppOrder, type: WhatsAppMessage
     .replaceAll("{name}", order.name)
     .replaceAll("{order_id}", order.id)
     .replaceAll("{delivery_date}", fmtDateIN(order.deliveryDate))
+    .replaceAll("{item}", gs)
+    // {garments} is the old name for {item} — kept so templates saved earlier still work.
     .replaceAll("{garments}", gs)
     .replaceAll("{balance}", String(order.balance || 0))
     .replaceAll("{shop_name}", sn)

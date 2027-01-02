@@ -96,7 +96,7 @@ export async function updateSession(request: NextRequest) {
   // mount; a restricted role hitting these paths directly must be bounced here too.
   if (user?.email && isRestrictedRoute(request.nextUrl.pathname)) {
     const { data: roleRow } = await supabase.from("user_roles").select("role").eq("email", user.email).maybeSingle();
-    if (isRestrictedRole(roleRow?.role || "tailor")) {
+    if (isRestrictedRole(roleRow?.role || "staff")) {
       const url = request.nextUrl.clone();
       url.pathname = RESTRICTED_FALLBACK_ROUTE;
       return NextResponse.redirect(url);

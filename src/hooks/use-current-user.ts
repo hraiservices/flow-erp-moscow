@@ -48,7 +48,7 @@ async function fetchRoleContext(supabase: ReturnType<typeof createClient>, email
   const { data, error } = await supabase.rpc("get_current_user_context").maybeSingle();
   if (!error && data) {
     return {
-      role: data.role || "tailor",
+      role: data.role || "staff",
       customPermissions: data.custom_permissions as Partial<Permissions> | null,
       roleDefaultOverrides: data.role_default_overrides as RoleDefaultOverrides | null,
       employeeId: data.linked_employee_id,
@@ -72,7 +72,7 @@ async function fetchRoleContext(supabase: ReturnType<typeof createClient>, email
   }
 
   return {
-    role: roleRow?.role || "tailor",
+    role: roleRow?.role || "staff",
     customPermissions: roleRow?.custom_permissions as Partial<Permissions> | null,
     roleDefaultOverrides: overridesRow?.value as RoleDefaultOverrides | null,
     employeeId,

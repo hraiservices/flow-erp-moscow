@@ -34,7 +34,7 @@ export interface StageAutomations {
 
 export const NO_AUTOMATIONS: StageAutomations = { requirePayment: "none", requiredFields: [], allowedRoles: [], defaultAssignee: "", dueInDays: null, whatsappMessage: "" };
 
-export const ROLE_CHOICES = ["admin", "manager", "sales", "tailor"] as const;
+export const ROLE_CHOICES = ["admin", "manager", "sales", "staff", "tailor"] as const;
 
 /** Fills in anything missing, so rows saved before an option existed still load. */
 export function normalizeAutomations(raw: unknown): StageAutomations {

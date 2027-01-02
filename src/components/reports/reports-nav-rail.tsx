@@ -36,7 +36,7 @@ export function ReportsNavRail() {
     if (!entitlements) return [];
     return REPORTS_GROUP.children
       .filter((leaf) => !leaf.adminOnly || !!user?.perms.viewFinancialReports)
-      .filter((leaf) => isReportAllowedForRole(leaf.href, user?.role ?? "tailor", reportAccess))
+      .filter((leaf) => isReportAllowedForRole(leaf.href, user?.role ?? "staff", reportAccess))
       .map((leaf) => ({ href: leaf.href, label: leaf.label, category: resolveReportSection(leaf.href) || "" }))
       .filter((r) => isReportEnabled(entitlements, r.href, r.category));
   }, [entitlements, user?.role, reportAccess]);

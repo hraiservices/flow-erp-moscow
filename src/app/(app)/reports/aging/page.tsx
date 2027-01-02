@@ -9,7 +9,8 @@ import { useShopSettings } from "@/hooks/use-shop-settings";
 import { useAppSetting } from "@/hooks/use-app-setting";
 import { buildWhatsAppUrl } from "@/lib/business-rules";
 import { getAgingList } from "@/lib/analytics";
-import { DEFAULT_STITCHING_WHATSAPP_TEMPLATES } from "@/lib/stitching-whatsapp";
+import { defaultWhatsAppTemplates } from "@/lib/stitching-whatsapp";
+import { useFashionEnabled } from "@/hooks/use-business-flows";
 import { inr } from "@/lib/format";
 import { ReportShell, ReportTable, ReportTotalsRow, Th, Td } from "@/components/reports/report-shell";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -45,7 +46,8 @@ export default function BalanceAgingPage() {
   const router = useRouter();
   const { orders, isLoading } = useReportsData();
   const { data: shop } = useShopSettings();
-  const { data: waTemplates } = useAppSetting("stitchingWhatsAppTemplates", DEFAULT_STITCHING_WHATSAPP_TEMPLATES);
+  const fashion = useFashionEnabled();
+  const { data: waTemplates } = useAppSetting("stitchingWhatsAppTemplates", defaultWhatsAppTemplates(fashion));
   const { preset, setPreset, customFrom, setCustomFrom, customTo, setCustomTo, range } = useReportDateRange();
   const [band, setBand] = useState("all");
 

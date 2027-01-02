@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { useFashionEnabled } from "@/hooks/use-business-flows";
 import { toast } from "sonner";
 import { useAppSetting } from "@/hooks/use-app-setting";
-import { useSyncFromSource } from "@/hooks/use-synced-state";
 import {
-  DEFAULT_STITCHING_WHATSAPP_TEMPLATES,
+  defaultWhatsAppTemplates,
   STITCHING_WHATSAPP_LABELS,
   STITCHING_WHATSAPP_VARIABLES,
   type StitchingWhatsAppTemplates,
@@ -21,12 +21,13 @@ import { Badge } from "@/components/ui/badge";
 const TYPES: WhatsAppMessageType[] = ["received", "ready", "overdue", "delivered", "payment", "paymentDue"];
 
 export function WhatsAppStitchingSection() {
-  const { data, isLoading, save } = useAppSetting<StitchingWhatsAppTemplates>("stitchingWhatsAppTemplates", DEFAULT_STITCHING_WHATSAPP_TEMPLATES);
-  const [templates, setTemplates] = useState<StitchingWhatsAppTemplates>(DEFAULT_STITCHING_WHATSAPP_TEMPLATES);
-
-  useSyncFromSource(data, (d) => {
-    if (d) setTemplates(d);
-  });
+  const fashion = useFashionEnabled();
+  const defaults = defaultWhatsAppTemplates(fashion);
+  const { data, isLoading, save } = useAppSetting<StitchingWhatsAppTemplates>("stitchingWhatsAppTemplates", defaults);
+  // What is being edited; null until the user types or resets. Saved wording always wins over the defaults.
+  const [draft, setDraft] = useState<StitchingWhatsAppTemplates | null>(null);
+  const templates = draft ?? data ?? defaults;
+  const setTemplates = (t: StitchingWhatsAppTemplates) => setDraft(t);
 
   async function onSave() {
     try {
@@ -67,6 +68,16 @@ export function WhatsAppStitchingSection() {
 
         <Button className="h-12 px-6 text-base sm:h-8 sm:px-2.5 sm:text-sm" disabled={save.isPending} onClick={onSave}>
           {save.isPending ? "Saving…" : "Save templates"}
+        </Button>
+        <Button
+          variant="outline"
+          className="ml-2 h-12 px-6 text-base sm:h-8 sm:px-2.5 sm:text-sm"
+          onClick={() => {
+            setTemplates(defaults);
+            toast.success("Reset to the recommended wording — click Save to keep it");
+          }}
+        >
+          Reset to new defaults
         </Button>
       </CardContent>
     </Card>

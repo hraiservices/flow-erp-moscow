@@ -1,5 +1,6 @@
 "use client";
 
+import { useFashionEnabled } from "@/hooks/use-business-flows";
 import { Fragment, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -33,7 +34,8 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import {
   ROLE_DEFAULTS,
-  ROLE_OPTIONS,
+  roleLabelFor,
+  roleOptionsFor,
   PERMISSION_GROUPS,
   PERMISSION_LABELS,
   DEFAULT_ROLE_DEFAULT_OVERRIDES,
@@ -50,7 +52,6 @@ import {
 } from "@/components/app-shell/nav-config";
 
 /** Base UI renders the raw value unless given a formatter (would show "admin", not "Admin"). */
-const roleLabel = (v: unknown) => ROLE_OPTIONS.find(([val]) => val === v)?.[1] ?? String(v ?? "");
 
 function PermCheck({ on }: { on: boolean }) {
   return (
@@ -67,6 +68,9 @@ function PermCheck({ on }: { on: boolean }) {
 const ALL_PERMISSION_KEYS = PERMISSION_GROUPS.flatMap((g) => g.keys);
 
 function RoleReferenceCard() {
+  const fashion = useFashionEnabled();
+  const roleOptions = roleOptionsFor(fashion);
+  const roleLabel = (v: unknown) => roleLabelFor(String(v ?? ""), fashion);
   const qc = useQueryClient();
   const { data: overrides, isLoading } = useAppSetting<RoleDefaultOverrides>("roleDefaultOverrides", DEFAULT_ROLE_DEFAULT_OVERRIDES);
   const [saving, setSaving] = useState<string | null>(null);
@@ -133,7 +137,7 @@ function RoleReferenceCard() {
           <thead>
             <tr className="border-b text-xs text-muted-foreground">
               <th className="py-1.5 pr-2 text-left font-bold">Permission</th>
-              {ROLE_OPTIONS.map(([v, l]) => {
+              {roleOptions.map(([v, l]) => {
                 const allOn = ALL_PERMISSION_KEYS.every((key) => isOnFor(v, key));
                 return (
                   <th key={v} className="px-2 py-1.5 text-center font-bold">
@@ -158,14 +162,14 @@ function RoleReferenceCard() {
             {PERMISSION_GROUPS.map((group) => (
               <Fragment key={group.label}>
                 <tr>
-                  <td colSpan={ROLE_OPTIONS.length + 1} className="pt-3 pb-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                  <td colSpan={roleOptions.length + 1} className="pt-3 pb-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
                     {group.label}
                   </td>
                 </tr>
                 {group.keys.map((key) => (
                   <tr key={key} className="border-b last:border-0">
                     <td className="py-1.5 pr-2">{PERMISSION_LABELS[key]}</td>
-                    {ROLE_OPTIONS.map(([v]) => {
+                    {roleOptions.map(([v]) => {
                       const on = overrides?.[v]?.[key] ?? ROLE_DEFAULTS[v][key];
                       const isOverridden = overrides?.[v]?.[key] !== undefined;
                       return (
@@ -204,6 +208,9 @@ function RoleReferenceCard() {
 const ALL_REPORT_HREFS = REPORTS_GROUP.children.map((c) => c.href);
 
 function ReportAccessCard() {
+  const fashion = useFashionEnabled();
+  const roleOptions = roleOptionsFor(fashion);
+  const roleLabel = (v: unknown) => roleLabelFor(String(v ?? ""), fashion);
   const qc = useQueryClient();
   const { data: access, isLoading } = useAppSetting<ReportRoleAccess>("reportRoleAccess", DEFAULT_REPORT_ROLE_ACCESS);
   const [saving, setSaving] = useState<string | null>(null);
@@ -277,7 +284,7 @@ function ReportAccessCard() {
           <thead>
             <tr className="border-b text-xs text-muted-foreground">
               <th className="py-1.5 pr-2 text-left font-bold">Report</th>
-              {ROLE_OPTIONS.map(([v, l]) => {
+              {roleOptions.map(([v, l]) => {
                 const allOn = ALL_REPORT_HREFS.every((href) => isReportAllowedForRole(href, v, access));
                 return (
                   <th key={v} className="px-2 py-1.5 text-center font-bold">
@@ -304,14 +311,14 @@ function ReportAccessCard() {
                 <Fragment key={leaf.href}>
                   {showSectionHeader && section ? (
                     <tr>
-                      <td colSpan={ROLE_OPTIONS.length + 1} className="pt-3 pb-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                      <td colSpan={roleOptions.length + 1} className="pt-3 pb-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
                         {section}
                       </td>
                     </tr>
                   ) : null}
                   <tr className="border-b last:border-0">
                     <td className="py-1.5 pr-2">{leaf.label}</td>
-                    {ROLE_OPTIONS.map(([v]) => {
+                    {roleOptions.map(([v]) => {
                       const on = isReportAllowedForRole(leaf.href, v, access);
                       return (
                         <td key={v} className="px-2 py-1.5 text-center">
@@ -495,7 +502,7 @@ interface WizardState {
 }
 
 function blankWizardState(): WizardState {
-  return { mode: "add", editingRow: null, step: 0, identity: "employee", employeeId: null, email: "", mobile: "", pin: "", role: "tailor", custom: {} };
+  return { mode: "add", editingRow: null, step: 0, identity: "employee", employeeId: null, email: "", mobile: "", pin: "", role: "staff", custom: {} };
 }
 
 /** The onboarding/edit wizard — the one place a login's identity, role, and permissions get set,
@@ -518,6 +525,9 @@ function UserWizard({
   roleDefaultOverrides: RoleDefaultOverrides | undefined;
   maxStaffAccounts: number | null | undefined;
 }) {
+  const fashion = useFashionEnabled();
+  const roleOptions = roleOptionsFor(fashion);
+  const roleLabel = (v: unknown) => roleLabelFor(String(v ?? ""), fashion);
   const [s, setS] = useState<WizardState>(state);
   const [editingPhone, setEditingPhone] = useState(false);
   const [phoneVal, setPhoneVal] = useState(s.editingRow?.phone || "");
@@ -805,7 +815,7 @@ function UserWizard({
                 <SelectValue>{roleLabel}</SelectValue>
               </SelectTrigger>
               <SelectContent>
-                {ROLE_OPTIONS.map(([v, l]) => (
+                {roleOptions.map(([v, l]) => (
                   <SelectItem key={v} value={v}>
                     {l}
                   </SelectItem>
@@ -896,6 +906,9 @@ function UserWizard({
  *  row list, and the separate Employees -> "Dashboard access" toggle, with one wizard that
  *  handles onboarding a new login and editing an existing one the same way. */
 export function UsersSection() {
+  const fashion = useFashionEnabled();
+  const roleOptions = roleOptionsFor(fashion);
+  const roleLabel = (v: unknown) => roleLabelFor(String(v ?? ""), fashion);
   const { data: currentUser } = useCurrentUser();
   const { data: rows, isLoading } = useUserRoles();
   const { data: entitlements } = useModuleEntitlements();

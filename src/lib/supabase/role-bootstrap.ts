@@ -3,7 +3,7 @@ import type { Database } from "@/lib/supabase/database.types";
 import { DEFAULT_ENTITLEMENTS } from "@/lib/entitlements";
 
 /**
- * First-ever registered user becomes admin; everyone else defaults to "tailor".
+ * First-ever registered user becomes admin; everyone else defaults to "staff".
  * Ported from handleSignInResult / mobile-signup flow (~lines 3478-3618). Uses
  * ignoreDuplicates so an admin-assigned role is NEVER overwritten on a later login.
  *
@@ -25,7 +25,7 @@ export async function ensureUserRole(
   // so a plain `.select('email').limit(1)` under user_roles_select_scoped's "own row OR
   // manageUsers" policy would always see zero rows and incorrectly call every signup "first".
   const { data: isFirstUser } = await supabase.rpc("user_roles_is_empty");
-  const role = isFirstUser ? "admin" : "tailor";
+  const role = isFirstUser ? "admin" : "staff";
 
   await supabase
     .from("user_roles")

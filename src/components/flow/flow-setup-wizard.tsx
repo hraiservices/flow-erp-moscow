@@ -139,7 +139,7 @@ export function FlowSetupWizard({ firstTime, onDone, onCancel }: { firstTime?: b
           <Check className="size-4" /> Starting from {t.name}
         </span>
       </div>
-      <FlowEditor initial={{ name: t.flowName, description: "", stages: t.stages, fieldDefs: [] }} saveLabel="Create flow" busy={busy} onSave={save} />
+      <FlowEditor showTailor={t.category === "Fashion / Tailoring"} initial={{ name: t.flowName, description: "", stages: t.stages, fieldDefs: [] }} saveLabel="Create flow" busy={busy} onSave={save} />
     </div>
   );
 }

@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FlowEditor, type FlowDraft } from "@/components/flow/flow-editor";
+import { templateById } from "@/lib/flow-templates";
 import { FlowSetupWizard } from "@/components/flow/flow-setup-wizard";
 import type { BusinessFlow } from "@/lib/flow-types";
 
@@ -101,6 +102,7 @@ export default function ManageFlowsPage() {
             )}
             {open && (
               <FlowEditor
+                showTailor={templateById(flow.template).category === "Fashion / Tailoring"}
                 initial={{ name: flow.name, description: flow.description, fieldDefs: flow.fieldDefs, stages: flow.stages.map((s) => ({ id: s.id, name: s.name, color: s.color, isFinal: s.isFinal, isPaid: s.isPaid, countsAsLate: s.countsAsLate, automations: s.automations })) }}
                 itemCounts={counts}
                 busy={busy}

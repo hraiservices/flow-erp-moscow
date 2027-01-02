@@ -9,7 +9,7 @@ import { logAction } from "@/lib/logging";
 const reportHrefSchema = z.enum(REPORTS_GROUP.children.map((c) => c.href) as [string, ...string[]]);
 // partialRecord (not record) — the client only ever sends the roles/reports someone has
 // actually toggled off, never every role × every report. Same reasoning as role-defaults.
-const bodySchema = z.partialRecord(z.enum(["admin", "manager", "sales", "tailor"]), z.partialRecord(reportHrefSchema, z.boolean()));
+const bodySchema = z.partialRecord(z.enum(["admin", "manager", "sales", "staff", "tailor"]), z.partialRecord(reportHrefSchema, z.boolean()));
 
 /**
  * The only sanctioned way to write the reportRoleAccess app_settings key — see
