@@ -21,4 +21,9 @@ SELECT
 FROM flow_items i
 JOIN flow_stages s ON s.id = i.stage_id;
 
-GRANT SELECT ON v_chatbot_orders TO chatbot_readonly;
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'chatbot_readonly') THEN
+    GRANT SELECT ON v_chatbot_orders TO chatbot_readonly;
+  END IF;
+END $$;
