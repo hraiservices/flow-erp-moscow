@@ -36,7 +36,7 @@ export default function BusinessFlowPage() {
 
   if (!flows || flows.length === 0) {
     return (
-      <div className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
+      <div className="mx-auto max-w-6xl space-y-4 p-4 sm:p-6">
         {isOwner ? (
           <FlowSetupWizard firstTime onDone={() => qc.invalidateQueries({ queryKey: ["business-flows"] })} />
         ) : (
