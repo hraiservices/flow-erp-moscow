@@ -1,5 +1,6 @@
 "use client";
 
+import { templateById } from "@/lib/flow-templates";
 import { useQuery } from "@tanstack/react-query";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
@@ -24,6 +25,13 @@ async function fetchItems(): Promise<FlowItem[]> {
   const { data, error } = await untyped().from("flow_items").select("*").order("created_at", { ascending: false }).limit(20_000);
   if (error) throw error;
   return (data ?? []).map(mapItemRow);
+}
+
+/** True when any of the owner's flows was started from a Fashion / Tailoring template — the only
+ *  businesses that get the "Tailor" role and garment-style wording. */
+export function useFashionEnabled(): boolean {
+  const { data: flows } = useBusinessFlows();
+  return (flows ?? []).some((f) => templateById(f.template).category === "Fashion / Tailoring");
 }
 
 export function useFlowItems(enabled = true) {

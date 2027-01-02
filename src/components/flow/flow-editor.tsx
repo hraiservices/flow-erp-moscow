@@ -25,6 +25,8 @@ export interface FlowEditorProps {
   initial: FlowDraft;
   /** Orders per existing stage id — used to ask where orders go when a stage is removed. */
   itemCounts?: Record<string, number>;
+  /** Offer the "Tailor" role in stage rules — only for Fashion / Tailoring flows. */
+  showTailor?: boolean;
   saveLabel?: string;
   busy?: boolean;
   onSave: (draft: FlowDraft, moves: Record<string, string>) => void;
@@ -36,7 +38,7 @@ const newFieldKey = () => `f_${Math.random().toString(36).slice(2, 8)}`;
 
 const field = "h-9 rounded-md border bg-background px-2 text-sm";
 
-export function FlowEditor({ initial, itemCounts = {}, saveLabel = "Save flow", busy, onSave, onCancel }: FlowEditorProps) {
+export function FlowEditor({ initial, itemCounts = {}, showTailor = false, saveLabel = "Save flow", busy, onSave, onCancel }: FlowEditorProps) {
   const [name, setName] = useState(initial.name);
   const [description, setDescription] = useState(initial.description);
   const [stages, setStages] = useState<StageDraft[]>(initial.stages);
@@ -139,7 +141,7 @@ export function FlowEditor({ initial, itemCounts = {}, saveLabel = "Save flow", 
             <Button type="button" variant="ghost" size="sm" className="ml-auto" onClick={() => setOpenRules(openRules === i ? null : i)}>
               {openRules === i ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />} Rules{hasRules(s.automations) ? " •" : ""}
             </Button>
-            {openRules === i && <RulesPanel value={s.automations} fieldDefs={fieldDefs} onChange={(a) => patch(i, { automations: a })} />}
+            {openRules === i && <RulesPanel value={s.automations} fieldDefs={fieldDefs} showTailor={showTailor} onChange={(a) => patch(i, { automations: a })} />}
           </div>
         ))}
         <Button type="button" variant="outline" size="sm" onClick={add}>
@@ -218,7 +220,7 @@ function hasRules(a: StageAutomations): boolean {
   return a.requirePayment !== "none" || a.requiredFields.length > 0 || a.allowedRoles.length > 0 || !!a.defaultAssignee || a.dueInDays !== null || !!a.whatsappMessage;
 }
 
-function RulesPanel({ value, fieldDefs, onChange }: { value: StageAutomations; fieldDefs: FieldDef[]; onChange: (a: StageAutomations) => void }) {
+function RulesPanel({ value, fieldDefs, showTailor, onChange }: { value: StageAutomations; fieldDefs: FieldDef[]; showTailor: boolean; onChange: (a: StageAutomations) => void }) {
   const set = (p: Partial<StageAutomations>) => onChange({ ...value, ...p });
   const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
   return (
@@ -234,7 +236,7 @@ function RulesPanel({ value, fieldDefs, onChange }: { value: StageAutomations; f
       <div className="space-y-1">
         <span className="font-medium">Who can move orders in</span>
         <div className="flex flex-wrap gap-2">
-          {ROLE_CHOICES.map((r) => (
+          {ROLE_CHOICES.filter((r) => r !== "tailor" || showTailor || value.allowedRoles.includes("tailor")).map((r) => (
             <label key={r} className="flex items-center gap-1 text-xs capitalize">
               <input type="checkbox" checked={value.allowedRoles.includes(r)} onChange={() => set({ allowedRoles: toggle(value.allowedRoles, r) })} /> {r}
             </label>

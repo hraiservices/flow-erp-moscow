@@ -2,7 +2,9 @@
 // lines ~1982-2001 and ~17236-17239). Do not change the default matrix without confirming with
 // the business owner — tailor/sales roles intentionally have a narrower permission set.
 
-export type Role = "admin" | "manager" | "sales" | "tailor";
+/** "staff" is the general-purpose restricted role. "tailor" is kept for Fashion / Tailoring businesses
+ *  (it has the same permissions); other businesses never see it, and a stored "tailor" shows as Staff. */
+export type Role = "admin" | "manager" | "sales" | "staff" | "tailor";
 
 export interface Permissions {
   addOrder: boolean;
@@ -332,6 +334,53 @@ export const ROLE_DEFAULTS: Record<Role, Permissions> = {
     assignTasks: false,
     usePlanner: false,
   },
+  staff: {
+    addOrder: false,
+    deleteOrder: false,
+    editOrder: false,
+    managePayments: false,
+    editMeasurements: false,
+    changeStage: true,
+    viewReports: false,
+    manageCustomers: false,
+    manageUsers: false,
+    deleteCustomers: false,
+    manageInventory: false,
+    managePurchases: false,
+    manageManufacturing: true,
+    manageSales: false,
+    useChatbot: false,
+    manageEmployees: false,
+    usePOS: false,
+    managePayroll: false,
+    manageExpenses: false,
+    voidSales: false,
+    manageCreditNotes: false,
+    cancelPurchases: false,
+    payVendors: false,
+    adjustStock: false,
+    transferStock: false,
+    deleteInventory: false,
+    approveLeave: false,
+    viewFinancialReports: false,
+    manageWhatsappSettings: false,
+    manageLoyaltySettings: false,
+    manageDocumentTemplates: false,
+    managePriceLists: false,
+    manageNavigationSettings: false,
+    viewActivityLog: false,
+    useCostEstimator: false,
+    backdateOrders: false,
+    awardLoyaltyPoints: false,
+    sendWhatsappBroadcast: false,
+    closeRegister: false,
+    accessTargets: true,
+    manageLeads: false,
+    manageTargets: false,
+    viewAllTargets: false,
+    assignTasks: false,
+    usePlanner: false,
+  },
 };
 
 /** Groups PERMISSION_LABELS keys for a readable checklist, shown in both the role-reference
@@ -352,12 +401,20 @@ export const ROLE_OPTIONS: [Role, string][] = [
   ["admin", "Admin"],
   ["manager", "Manager"],
   ["sales", "Sales Staff"],
-  ["tailor", "Staff"],
+  ["staff", "Staff"],
+  ["tailor", "Tailor"],
 ];
+
+/** The roles to offer: "Tailor" only exists for Fashion / Tailoring businesses. */
+export function roleOptionsFor(fashion: boolean): [Role, string][] {
+  return ROLE_OPTIONS.filter(([v]) => v !== "tailor" || fashion);
+}
 
 /** "admin" -> "Admin", falling back to the raw value for a role string that isn't one of the
  *  four known ones (e.g. a stale/free-typed employees.role value). */
-export function roleLabelFor(role: string | null | undefined): string {
+export function roleLabelFor(role: string | null | undefined, fashion = true): string {
+  // Outside Fashion / Tailoring a stored "tailor" is simply Staff.
+  if (role === "tailor" && !fashion) return "Staff";
   return ROLE_OPTIONS.find(([val]) => val === role)?.[1] ?? String(role ?? "");
 }
 
@@ -371,7 +428,7 @@ export type RoleDefaultOverrides = Partial<Record<Role, Partial<Permissions>>>;
 export const DEFAULT_ROLE_DEFAULT_OVERRIDES: RoleDefaultOverrides = {};
 
 export function resolvePerms(role: string, custom?: Partial<Permissions> | null, roleDefaultOverrides?: RoleDefaultOverrides | null): Permissions {
-  const key = (ROLE_DEFAULTS[role as Role] ? role : "tailor") as Role;
+  const key = (ROLE_DEFAULTS[role as Role] ? role : "staff") as Role;
   const base = { ...ROLE_DEFAULTS[key], ...(roleDefaultOverrides?.[key] || {}) };
   if (custom && typeof custom === "object") Object.assign(base, custom);
   return base;
@@ -386,7 +443,7 @@ export function isRestrictedRoute(pathname: string): boolean {
 
 /** Only admin/manager get full access; everyone else (sales, tailor, unknown roles) is restricted. */
 export function isRestrictedRole(role: string): boolean {
-  const r = (role || "tailor").toLowerCase().trim();
+  const r = (role || "staff").toLowerCase().trim();
   return !(r === "admin" || r === "manager");
 }
 

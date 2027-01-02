@@ -10,7 +10,7 @@ import { logAction } from "@/lib/logging";
 const bodySchema = z.object({
   mobile: z.string().min(1),
   pin: z.string(),
-  role: z.enum(["admin", "manager", "sales", "tailor"]),
+  role: z.enum(["admin", "manager", "sales", "staff", "tailor"]),
   custom: z.record(z.string(), z.boolean()).optional(),
 });
 

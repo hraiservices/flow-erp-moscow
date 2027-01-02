@@ -7,7 +7,7 @@ import { logAction } from "@/lib/logging";
 const bodySchema = z.object({
   oldEmail: z.string().min(1),
   newEmail: z.string().min(1),
-  role: z.enum(["admin", "manager", "sales", "tailor"]),
+  role: z.enum(["admin", "manager", "sales", "staff", "tailor"]),
   phone: z.string().nullable().optional(),
   custom: z.record(z.string(), z.boolean()).nullable().optional(),
 });

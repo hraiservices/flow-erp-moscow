@@ -18,7 +18,7 @@ import { logAction } from "@/lib/logging";
  */
 const postSchema = z.object({
   enabled: z.boolean(),
-  role: z.enum(["admin", "manager", "sales", "tailor"]).optional(),
+  role: z.enum(["admin", "manager", "sales", "staff", "tailor"]).optional(),
   custom: z.record(z.string(), z.boolean()).optional(),
   // The mobile number as currently typed in the form, which may not be saved to the employee
   // record yet (the main "Save Changes" button is separate from this toggle). Auto-saving it

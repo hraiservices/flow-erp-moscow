@@ -31,7 +31,7 @@ export async function getServerUser(): Promise<{ supabase: Awaited<ReturnType<ty
     getCachedAppSetting(supabase, "roleDefaultOverrides"),
   ]);
 
-  const role = roleRow?.role || "tailor";
+  const role = roleRow?.role || "staff";
   const perms = resolvePerms(role, roleRow?.custom_permissions as Partial<Permissions> | null, overridesValue as RoleDefaultOverrides | null);
 
   return { supabase, user: { email: user.email, role, perms, employeeId: roleRow?.linked_employee_id ?? null } };

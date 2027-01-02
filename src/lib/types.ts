@@ -103,6 +103,8 @@ export interface Garment {
 
 export interface Order {
   id: string;
+  /** Business Flow item title (what the order is for). */
+  title?: string;
   name: string;
   mobile: string;
   inDate: string;

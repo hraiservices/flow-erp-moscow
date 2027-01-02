@@ -19,6 +19,7 @@ export function flowItemToOrder(item: FlowItem, stage: FlowStage | undefined, fi
   const inDate = (item.createdAt || "").slice(0, 10);
   return {
     id: item.number,
+    title: item.title,
     name: item.customerName || item.title,
     mobile: item.customerMobile,
     inDate,

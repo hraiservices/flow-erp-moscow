@@ -153,11 +153,11 @@ export const REPORTS_GROUP: NavGroup = {
  *  Stored in app_settings.reportRoleAccess — see add_report_role_access_lockdown.sql for why
  *  writes are routed through /api/settings/report-access rather than a direct app_settings
  *  upsert (same sensitivity as roleDefaultOverrides). */
-export type ReportRoleAccess = Partial<Record<"admin" | "manager" | "sales" | "tailor", Record<string, boolean>>>;
+export type ReportRoleAccess = Partial<Record<"admin" | "manager" | "sales" | "staff" | "tailor", Record<string, boolean>>>;
 export const DEFAULT_REPORT_ROLE_ACCESS: ReportRoleAccess = {};
 
 export function isReportAllowedForRole(href: string, role: string, access: ReportRoleAccess | null | undefined): boolean {
-  const key = (["admin", "manager", "sales", "tailor"] as const).includes(role as "admin" | "manager" | "sales" | "tailor") ? (role as "admin" | "manager" | "sales" | "tailor") : "tailor";
+  const key = (["admin", "manager", "sales", "staff", "tailor"] as const).includes(role as "admin" | "manager" | "sales" | "staff" | "tailor") ? (role as "admin" | "manager" | "sales" | "staff" | "tailor") : "tailor";
   return access?.[key]?.[href] !== false;
 }
 
