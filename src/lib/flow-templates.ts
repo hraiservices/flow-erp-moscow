@@ -72,7 +72,7 @@ export const FLOW_TEMPLATES: FlowTemplate[] = [
   },
   {
     id: "tailoring",
-    name: "Tailoring / Fashion",
+    name: "Fashion / Tailoring",
     description: "Custom garments from order to delivery.",
     flowName: "Tailoring Orders",
     stages: stages(["Received"], ["Cutting"], ["Stitching"], ["Finishing"], ["Ready"], ["Delivered", { isFinal: true }], ["Paid", { isFinal: true, isPaid: true, countsAsLate: false }]),
